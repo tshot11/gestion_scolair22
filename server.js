@@ -1,3 +1,4 @@
+import http from 'http';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -14,6 +15,7 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
+  const httpServer = http.createServer(app);
   const PORT = 3000;
 
   // Configuration de base
@@ -22,10 +24,10 @@ async function startServer() {
   app.use(express.urlencoded({ limit: '50mb', extended: true }));
   app.use(cookieParser());
 
-  // Initialisation de la Base de données (SQLite)
+  // Initialisation de la Base de données (Firestore)
   try {
     await sequelize.authenticate();
-    console.log('Connexion à SQLite réussie.');
+    console.log('Connexion à Firestore réussie.');
     await initDB();
   } catch (error) {
     console.error('Impossible de se connecter à la base de données:', error);
@@ -42,7 +44,11 @@ async function startServer() {
   // Intégration Vite pour le Frontend React (Mode dev)
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -55,7 +61,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`Serveur Full-Stack démarré sur le port ${PORT}`);
   });
 }

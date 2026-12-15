@@ -205,13 +205,14 @@ export const initialData = {
   "ecoleConfig": {
     "nom": "Complexe Scolaire TSHOT",
     "code_ministeriel": "CS-101/KIN-EST",
-    "province_educationnelle": "Kinshasa / Mont-Amba",
+    "province_educationnelle": "Province du Lualaba / Kolwezi",
     "annee_courante": "2025-2026",
     "periode_active": "3ème Période",
     "taux_change_usd": 2800,
     "devise_principale": "USD",
-    "adresse": "Av. de l'Université N° 210, Kinshasa - RDC",
-    "telephone": "+243 81 000 0000",
-    "email": "contact@complexe-tshot.com"
+    "adresse": "Province du Lualaba, Ville de Kolwezi, Quartier Biashara",
+    "telephone": "+243976121286",
+    "email": "contact@complexe-tshot.com",
+    "landingProfilePhoto": "/assets/landing_profile_avatar.jpg"
   }
 };

@@ -1,145 +1,332 @@
-import React, { useState } from 'react';
-import { useApp } from '../../context/AppContext';
-import { Search, Plus, GraduationCap, Users, Shield, MapPin, X, BookOpen, Trash2, Edit, Camera } from 'lucide-react';
+import React, { useState, useMemo } from "react";
+import { useApp } from "../../context/AppContext";
+import { Plus, Trash2, Camera, GraduationCap, Phone, Mail } from "lucide-react";
+import {
+  PageHeader,
+  Table,
+  Button,
+  Badge,
+  Modal,
+  ConfirmDeleteModal,
+  Input,
+  RequiredFieldsNotice,
+} from "../ui";
+import { getInitials } from "../../utils/format";
 
 export function TeachersView() {
-  const { data, setData, addTeacher, deleteTeacher, showToast } = useApp();
+  const { data, isSaving, addTeacher, deleteTeacher, showToast } = useApp();
   const [search, setSearch] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [teacherToDelete, setTeacherToDelete] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [form, setForm] = useState({ nom: '', prenom: '', telephone: '', email: '', photo: '' });
+  const [form, setForm] = useState({
+    nom: "",
+    prenom: "",
+    telephone: "",
+    email: "",
+    photo: "",
+  });
+
   const enseignants = data?.enseignants || [];
+  const classes = data?.classes || [];
+  const cours = data?.cours || [];
 
-  const filtered = enseignants.filter(e => 
-    (e.nom + ' ' + e.prenom + ' ' + e.email).toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return enseignants;
+    return enseignants.filter((e) =>
+      `${e.nom || ""} ${e.prenom || ""} ${e.email || ""} ${e.telephone || ""}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [enseignants, search]);
 
-  
   const handlePhotoUpload = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onloadend = () => setForm({ ...form, photo: reader.result });
+      reader.onloadend = () => setForm((prev) => ({ ...prev, photo: reader.result }));
       reader.readAsDataURL(file);
     }
   };
 
-    const handleDelete = (id) => {
-    if (window.confirm("Voulez-vous vraiment supprimer cet enseignant ?")) {
-      deleteTeacher(id);
+  const handleConfirmDelete = async () => {
+    if (!teacherToDelete) return;
+    await deleteTeacher(teacherToDelete.id);
+    setTeacherToDelete(null);
+  };
+
+  const handleAdd = async (e) => {
+    e.preventDefault();
+    if (!form.nom?.trim() || !form.prenom?.trim()) {
+      showToast("Veuillez saisir le nom et le prénom de l'enseignant.", "error");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const saved = await addTeacher(form);
+      if (saved) {
+        setIsModalOpen(false);
+        setForm({ nom: "", prenom: "", telephone: "", email: "", photo: "" });
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
-      const handleAdd = (e) => {
-    e.preventDefault();
-    setData(prev => ({
-        ...prev,
-        enseignants: [...(prev.enseignants || []), { id: Date.now(), ...form, is_active: true }]
-    }));
-    showToast("Enseignant ajouté");
-    setIsModalOpen(false);
-    setForm({ nom: '', prenom: '', telephone: '', email: '', photo: '' });
-  };
+  const columns = [
+    {
+      key: "nom",
+      label: "Enseignant",
+      sortable: true,
+      sortValue: (t) => `${t.nom || ""} ${t.prenom || ""}`,
+      render: (prof) => (
+        <div className="flex items-center gap-3 min-w-0">
+          {prof.photo ? (
+            <img
+              src={prof.photo}
+              alt={`${prof.nom} ${prof.prenom}`}
+              className="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shrink-0"
+            />
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[12px] font-semibold flex items-center justify-center shrink-0">
+              {getInitials(prof.prenom, prof.nom)}
+            </div>
+          )}
+          <div className="min-w-0">
+            <div className="font-medium text-[#111827] truncate">
+              {prof.nom} {prof.prenom}
+            </div>
+            <div className="text-[12px] text-[#6B7280] truncate">{prof.email || "—"}</div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "telephone",
+      label: "Téléphone",
+      numeric: true,
+      render: (prof) => (
+        <span className="text-[#374151] tabular-nums">{prof.telephone || "Non renseigné"}</span>
+      ),
+    },
+    {
+      key: "affectation",
+      label: "Classes & cours",
+      render: (prof) => {
+        const titulaireDe = classes.filter((c) => c.prof_id === prof.id);
+        const nbCours = cours.filter((c) => c.enseignant_id === prof.id).length;
+        return (
+          <div className="text-[13px] text-[#374151] tabular-nums">
+            {titulaireDe.length > 0
+              ? `Titulaire : ${titulaireDe.map((c) => c.nom).join(", ")}`
+              : `${nbCours} cours assigné${nbCours > 1 ? "s" : ""}`}
+          </div>
+        );
+      },
+    },
+    {
+      key: "is_active",
+      label: "Statut",
+      render: (prof) => (
+        <Badge variant={prof.is_active !== false ? "success" : "neutral"}>
+          {prof.is_active !== false ? "Actif" : "Inactif"}
+        </Badge>
+      ),
+    },
+  ];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 min-h-screen text-slate-200">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
-            <GraduationCap className="w-8 h-8 text-blue-500" />
-            Corps Professoral
-          </h1>
-          <p className="text-sm text-blue-200/70 mt-1">Gérez les enseignants et leurs affectations.</p>
-        </div>
-        <button onClick={() => setIsModalOpen(true)} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg shadow-blue-600/30 transition-all">
-          <Plus className="w-4 h-4" /> Nouvel Enseignant
-        </button>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Corps professoral"
+        subtitle={`${enseignants.length} enseignant${enseignants.length > 1 ? "s" : ""} enregistré${enseignants.length > 1 ? "s" : ""} et leurs affectations.`}
+        action={
+          <Button variant="primary" icon={Plus} onClick={() => setIsModalOpen(true)}>
+            Nouvel enseignant
+          </Button>
+        }
+      />
 
-      <div className="flex flex-col sm:flex-row gap-4 bg-[#12305A]/45 backdrop-blur-md p-4 rounded-2xl border border-[#94C5FF]/15">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-blue-300/50" />
-          <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher par nom, prénom ou email..." className="w-full bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl py-2 pl-9 pr-4 text-white text-sm focus:outline-none focus:border-blue-500" />
-        </div>
-      </div>
+      <Table
+        data={filtered}
+        columns={columns}
+        searchValue={search}
+        onSearchChange={(e) => setSearch(e.target.value)}
+        searchPlaceholder="Rechercher par nom, prénom ou email..."
+        emptyTitle="Aucun enseignant trouvé"
+        emptyDescription={
+          search
+            ? "Aucun enseignant ne correspond à votre recherche."
+            : "Ajoutez un premier enseignant pour démarrer."
+        }
+        emptyAction={
+          !search && (
+            <Button variant="primary" icon={Plus} onClick={() => setIsModalOpen(true)}>
+              Nouvel enseignant
+            </Button>
+          )
+        }
+        rowActions={(prof) => [
+          {
+            key: "delete",
+            label: "Supprimer",
+            icon: Trash2,
+            destructive: true,
+            onClick: () => setTeacherToDelete(prof),
+          },
+        ]}
+        mobileCardRender={(prof) => (
+          <div className="bg-white border border-[#E5E7EB] rounded-[8px] p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {prof.photo ? (
+                  <img
+                    src={prof.photo}
+                    alt={`${prof.nom} ${prof.prenom}`}
+                    className="w-10 h-10 rounded-full object-cover border border-[#E5E7EB] shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[13px] font-semibold flex items-center justify-center shrink-0">
+                    {getInitials(prof.prenom, prof.nom)}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="text-[14px] font-semibold text-[#111827] truncate">
+                    {prof.nom} {prof.prenom}
+                  </div>
+                  <Badge variant={prof.is_active !== false ? "success" : "neutral"} className="mt-1">
+                    {prof.is_active !== false ? "Actif" : "Inactif"}
+                  </Badge>
+                </div>
+              </div>
+              <Button
+                variant="destructiveOutline"
+                size="sm"
+                icon={Trash2}
+                iconOnly
+                aria-label={`Supprimer ${prof.nom} ${prof.prenom}`}
+                onClick={() => setTeacherToDelete(prof)}
+              />
+            </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map(prof => (
-          <div key={prof.id} className="bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-2xl p-5 hover:bg-[#12305A]/70 transition-colors">
-            <div className="flex items-center gap-3 mb-4">
-              
-              {prof.photo ? (
-                <img src={prof.photo} alt={prof.nom} className="w-12 h-12 rounded-xl object-cover" />
+            <div className="pt-2 border-t border-[#E5E7EB] space-y-1 text-[13px] text-[#6B7280]">
+              <div className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{prof.email || "—"}</span>
+              </div>
+              <div className="flex items-center gap-2 tabular-nums">
+                <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{prof.telephone || "Non renseigné"}</span>
+              </div>
+            </div>
+          </div>
+        )}
+      />
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="Ajouter un enseignant"
+        subtitle="Renseignez les coordonnées du professeur pour le rattacher aux classes."
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
+              Annuler
+            </Button>
+            <Button
+              type="submit"
+              form="teacher-create-form"
+              variant="primary"
+              loading={submitting || isSaving}
+              disabled={submitting || isSaving}
+            >
+              {submitting || isSaving ? "Enregistrement..." : "Enregistrer l'enseignant"}
+            </Button>
+          </>
+        }
+      >
+        <form id="teacher-create-form" onSubmit={handleAdd} className="space-y-4">
+          <RequiredFieldsNotice />
+
+          <div>
+            <span className="block text-[12px] font-medium text-[#374151] mb-1.5">
+              Photo de profil
+            </span>
+            <div className="flex items-center gap-3">
+              {form.photo ? (
+                <img
+                  src={form.photo}
+                  alt="Aperçu"
+                  className="w-12 h-12 rounded-full object-cover border border-[#E5E7EB]"
+                />
               ) : (
-                <div className="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg font-bold">
-                  {prof.nom.charAt(0)}{prof.prenom.charAt(0)}
+                <div className="w-12 h-12 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] flex items-center justify-center text-[#6B7280]">
+                  <Camera className="w-5 h-5" aria-hidden="true" />
                 </div>
               )}
-
-              
-                <div className="flex-1 flex justify-between items-start">
-                  <div>
-                    <h3 className="text-white font-bold text-sm">{prof.nom} {prof.prenom}</h3>
-                    <span className="text-xs text-blue-300/70">{prof.email}</span>
-                  </div>
-                  <button onClick={() => handleDelete(prof.id)} className="p-1.5 text-rose-400 hover:bg-rose-500/20 rounded-lg transition-colors">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-
-            </div>
-            <div className="text-xs text-blue-200/80 mb-1">
-              Tel: <span className="text-white">{prof.telephone || 'Non renseigné'}</span>
+              <label className="inline-flex items-center gap-2 h-9 px-3 rounded-[6px] border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-[13px] font-medium text-[#111827] cursor-pointer transition-colors">
+                <GraduationCap className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+                <span>Choisir une photo</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoUpload}
+                  className="sr-only"
+                />
+              </label>
             </div>
           </div>
-        ))}
-      </div>
 
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#12305A]/90 border border-[#94C5FF]/15 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-[#94C5FF]/15 flex justify-between items-center">
-              <h2 className="text-lg font-bold text-white">Ajouter un enseignant</h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-blue-300 hover:text-white"><X className="w-5 h-5" /></button>
-            </div>
-            <form onSubmit={handleAdd} className="p-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-blue-300 mb-1">Photo de profil</label>
-                <div className="flex items-center gap-3">
-                  {form.photo ? (
-                    <img src={form.photo} alt="Preview" className="w-12 h-12 rounded-xl object-cover" />
-                  ) : (
-                    <div className="w-12 h-12 rounded-xl bg-[#0B1736]/60 border border-[#94C5FF]/15 flex items-center justify-center text-blue-300/50">
-                      <Camera className="w-5 h-5" />
-                    </div>
-                  )}
-                  <input type="file" accept="image/*" onChange={handlePhotoUpload} className="text-xs text-blue-200 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-500/20 file:text-blue-300 hover:file:bg-blue-500/30" />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-blue-300 mb-1">Nom</label>
-                <input required type="text" value={form.nom} onChange={e => setForm({...form, nom: e.target.value})} className="w-full bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500" />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-blue-300 mb-1">Prénom</label>
-                <input required type="text" value={form.prenom} onChange={e => setForm({...form, prenom: e.target.value})} className="w-full bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500" />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-blue-300 mb-1">Email</label>
-                <input required type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} className="w-full bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500" />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-blue-300 mb-1">Téléphone</label>
-                <input required type="text" value={form.telephone} onChange={e => setForm({...form, telephone: e.target.value})} className="w-full bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500" />
-              </div>
-              <button type="submit" className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold shadow-lg shadow-blue-600/30 transition-colors">
-                Enregistrer l'enseignant
-              </button>
-            </form>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Nom"
+              required
+              value={form.nom}
+              onChange={(e) => setForm({ ...form, nom: e.target.value })}
+              placeholder="Ex : Mukendi"
+            />
+            <Input
+              label="Prénom"
+              required
+              value={form.prenom}
+              onChange={(e) => setForm({ ...form, prenom: e.target.value })}
+              placeholder="Ex : Jean-Pierre"
+            />
           </div>
-        </div>
-      )}
+
+          <Input
+            label="Adresse email"
+            type="email"
+            required
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="enseignant@ecole.cd"
+          />
+
+          <Input
+            label="Téléphone"
+            type="tel"
+            required
+            value={form.telephone}
+            onChange={(e) => setForm({ ...form, telephone: e.target.value })}
+            placeholder="+243..."
+          />
+        </form>
+      </Modal>
+
+      <ConfirmDeleteModal
+        isOpen={Boolean(teacherToDelete)}
+        onClose={() => setTeacherToDelete(null)}
+        onConfirm={handleConfirmDelete}
+        title="Supprimer l'enseignant"
+        objectName={
+          teacherToDelete ? `${teacherToDelete.nom} ${teacherToDelete.prenom}` : ""
+        }
+        description="L'enseignant sera retiré du répertoire. Les cours associés resteront enregistrés."
+      />
     </div>
   );
 }

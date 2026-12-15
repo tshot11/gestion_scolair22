@@ -1,19 +1,15 @@
 import React, { useState } from "react";
 import { useApp } from "../../context/AppContext";
-import {
-  Calendar,
-  Clock,
-  MapPin,
-  GraduationCap,
-  ChevronRight,
-  BookOpen,
-} from "lucide-react";
+import { GraduationCap } from "lucide-react";
+import { PageHeader, Card, CardHeader, Select, Badge } from "../ui";
+
 export function TimetableView() {
   const { data, currentUser } = useApp();
-  let displayedClasses = (data?.classes || []);
+
+  let displayedClasses = data?.classes || [];
   if (currentUser?.role === "ENSEIGNANT") {
     const teacherRecord = (data?.enseignants || []).find(
-      (t) => t.email === currentUser.email,
+      (t) => t.email === currentUser.email
     );
     if (teacherRecord) {
       displayedClasses = (data?.classes || []).filter(
@@ -22,100 +18,102 @@ export function TimetableView() {
           (data?.cours || []).some(
             (cours) =>
               cours.enseignant_id === teacherRecord.id &&
-              (cours.classe_id === c.id || !cours.classe_id),
-          ),
+              (cours.classe_id === c.id || !cours.classe_id)
+          )
       );
     } else {
       displayedClasses = [];
     }
   }
-  const [selectedClassId, setSelectedClassId] = useState(6);
-  const currentClass = (data?.classes || []).find((c) => c.id === selectedClassId);
+
+  const [selectedClassId, setSelectedClassId] = useState(
+    displayedClasses.find((c) => c.id === 6)?.id || displayedClasses[0]?.id || 6
+  );
+
   const classSchedules = (data?.horaires || []).filter(
-    (h) => h.classe_id === selectedClassId,
+    (h) => h.classe_id === selectedClassId
   );
   const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
   return (
-    <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto pb-24 sm:pb-8">
-      
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><h2 className="text-xl sm:text-2xl font-extrabold text-white font-heading">
-            
-            Emploi du Temps Hebdomadaire
-          </h2><p className="text-xs sm:text-sm text-blue-300/70">
-            
-            Planning des cours et occupation des salles par classe
-          </p></div><div className="w-full sm:w-64"><select
+    <div className="space-y-6">
+      <PageHeader
+        title="Emploi du temps hebdomadaire"
+        subtitle="Planning des cours et occupation des salles par classe."
+        action={
+          <Select
+            aria-label="Sélectionner une classe"
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(Number(e.target.value))}
-            className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-          >
-            
-            {displayedClasses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nom}
-              </option>
-            ))}
-          </select></div></div>
-      {/* Timetable Schedule Grid */}
+            options={displayedClasses.map((c) => ({
+              value: String(c.id),
+              label: c.nom,
+            }))}
+            containerClassName="w-full sm:w-64"
+          />
+        }
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        
         {days.map((day) => {
           const dayItems = classSchedules.filter(
-            (h) => h.jour.toLowerCase() === day.toLowerCase(),
+            (h) => (h.jour || "").toLowerCase() === day.toLowerCase()
           );
+
           return (
-            <div
-              key={day}
-              className="bg-[#12305A]/45 backdrop-blur-md rounded-2xl border border-[#94C5FF]/15 p-4 space-y-3"
-            ><div className="flex items-center justify-between pb-2 border-b border-[#94C5FF]/15"><span className="text-sm font-bold text-white font-heading">
-                  {day}
-                </span><span className="text-xs text-blue-300/70">
-                  {dayItems.length} cours
-                </span></div>
+            <Card key={day} className="flex flex-col">
+              <CardHeader
+                title={day}
+                action={
+                  <Badge variant={dayItems.length > 0 ? "info" : "neutral"}>
+                    {dayItems.length} cours
+                  </Badge>
+                }
+                className="pb-3 border-b border-[#E5E7EB]"
+              />
+
               {dayItems.length === 0 ? (
-                <div className="py-8 text-center text-blue-300/50 text-xs">
-                  
+                <div className="py-8 text-center text-[13px] text-[#6B7280]">
                   Aucun cours programmé
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  
                   {dayItems.map((item) => {
-                    const course = (data?.cours || []).find(
-                      (c) => c.id === item.cours_id,
-                    );
+                    const course = (data?.cours || []).find((c) => c.id === item.cours_id);
                     const teacher = (data?.enseignants || []).find(
-                      (t) => t.id === item.enseignant_id,
+                      (t) => t.id === item.enseignant_id
                     );
-                    const room = (data?.salles || []).find(
-                      (s) => s.id === item.salle_id,
-                    );
+                    const room = (data?.salles || []).find((s) => s.id === item.salle_id);
+
                     return (
                       <div
                         key={item.id}
-                        className="p-3 rounded-2xl bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 space-y-1.5"
-                      ><div className="flex items-center justify-between text-xs"><span className="font-bold text-blue-400 font-mono">
-                            
-                            {item.heure_debut} - {item.heure_fin}
-                          </span><span className="text-[10px] px-2 py-0.5 rounded-[14px] bg-[#12305A]/45 backdrop-blur-md text-slate-700 border border-[#94C5FF]/15">
-                            
-                            {room ? room.code : "Salle"}
-                          </span></div><div className="text-xs font-bold text-white">
-                          
+                        className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[12px] font-mono font-medium text-[#1D4ED8] tabular-nums">
+                            {item.heure_debut} – {item.heure_fin}
+                          </span>
+                          <Badge variant="neutral">{room ? room.code : "Salle"}</Badge>
+                        </div>
+                        <div className="text-[14px] font-medium text-[#111827]">
                           {course ? course.nom : "Matière"}
-                        </div><div className="flex items-center gap-1.5 text-[11px] text-blue-300/70"><GraduationCap className="w-3 h-3 text-purple-400" /><span>
-                            {teacher
-                              ? `${teacher.nom} ${teacher.prenom}`
-                              : "Prof"}
-                          </span></div></div>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-[12px] text-[#6B7280]">
+                          <GraduationCap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>
+                            {teacher ? `${teacher.nom} ${teacher.prenom}` : "Enseignant"}
+                          </span>
+                        </div>
+                      </div>
                     );
                   })}
                 </div>
               )}
-            </div>
+            </Card>
           );
         })}
-      </div></div>
+      </div>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import React from "react";
-import { AlertTriangle, AlertCircle, Info, CheckCircle2, ChevronRight, UserX, Building, School } from "lucide-react";
+import { AlertTriangle, AlertCircle, Info, ChevronRight } from "lucide-react";
+import { Card, Badge } from "../ui";
 
 export function ClassAlertsBanner({ alerts = [], onSelectClass, onSelectRoom }) {
   if (!alerts || alerts.length === 0) return null;
@@ -9,27 +10,21 @@ export function ClassAlertsBanner({ alerts = [], onSelectClass, onSelectRoom }) 
   const infoAlerts = alerts.filter((a) => a.type === "info");
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <h4 className="text-xs font-bold text-blue-200 uppercase tracking-wider flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-amber-400" />
-          Alertes Pédagogiques & Capacités ({alerts.length})
-        </h4>
-        <div className="flex items-center gap-2 text-[11px]">
+    <Card className="p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-[#111827]">
+          <AlertCircle className="w-4 h-4 text-[#D97706]" aria-hidden="true" />
+          <span>Alertes pédagogiques et capacités ({alerts.length})</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           {dangerAlerts.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-semibold border border-rose-500/30">
-              {dangerAlerts.length} critique(s)
-            </span>
+            <Badge variant="error">{dangerAlerts.length} critique(s)</Badge>
           )}
           {warningAlerts.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30">
-              {warningAlerts.length} attention
-            </span>
+            <Badge variant="warning">{warningAlerts.length} attention</Badge>
           )}
           {infoAlerts.length > 0 && (
-            <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/30">
-              {infoAlerts.length} information(s)
-            </span>
+            <Badge variant="info">{infoAlerts.length} information(s)</Badge>
           )}
         </div>
       </div>
@@ -42,42 +37,40 @@ export function ClassAlertsBanner({ alerts = [], onSelectClass, onSelectRoom }) 
           return (
             <div
               key={alert.id}
-              className={`p-3 rounded-xl border backdrop-blur-md flex items-start justify-between gap-2.5 transition ${
+              className={`p-3 rounded-[6px] border flex items-start justify-between gap-2.5 ${
                 isDanger
-                  ? "bg-rose-950/40 border-rose-500/40 text-rose-200"
+                  ? "bg-[#FEF2F2] border-[#FECACA]"
                   : isWarning
-                  ? "bg-amber-950/40 border-amber-500/40 text-amber-200"
-                  : "bg-blue-950/40 border-blue-500/40 text-blue-200"
+                  ? "bg-[#FFFBEB] border-[#FDE68A]"
+                  : "bg-[#EFF6FF] border-[#BFDBFE]"
               }`}
             >
               <div className="flex items-start gap-2.5 min-w-0">
                 <div
-                  className={`p-1.5 rounded-lg shrink-0 ${
+                  className={`mt-0.5 shrink-0 ${
                     isDanger
-                      ? "bg-rose-500/20 text-rose-400"
+                      ? "text-[#DC2626]"
                       : isWarning
-                      ? "bg-amber-500/20 text-amber-400"
-                      : "bg-blue-500/20 text-blue-400"
+                      ? "text-[#D97706]"
+                      : "text-[#1D4ED8]"
                   }`}
                 >
                   {isDanger ? (
-                    <AlertTriangle className="w-4 h-4" />
+                    <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                   ) : isWarning ? (
-                    <AlertCircle className="w-4 h-4" />
+                    <AlertCircle className="w-4 h-4" aria-hidden="true" />
                   ) : (
-                    <Info className="w-4 h-4" />
+                    <Info className="w-4 h-4" aria-hidden="true" />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider opacity-75">
-                      {alert.category}
-                    </span>
-                  </div>
-                  <h5 className="text-xs font-bold text-white truncate mt-0.5">
+                  <span className="text-[11px] font-medium text-[#6B7280] block">
+                    {alert.category}
+                  </span>
+                  <h5 className="text-[13px] font-semibold text-[#111827] truncate mt-0.5">
                     {alert.title}
                   </h5>
-                  <p className="text-[11px] opacity-80 line-clamp-2 mt-0.5 leading-relaxed">
+                  <p className="text-[12px] text-[#374151] line-clamp-2 mt-0.5 leading-[1.4]">
                     {alert.message}
                   </p>
                 </div>
@@ -90,16 +83,16 @@ export function ClassAlertsBanner({ alerts = [], onSelectClass, onSelectRoom }) 
                     if (alert.classId && onSelectClass) onSelectClass(alert.classId);
                     if (alert.roomId && onSelectRoom) onSelectRoom(alert.roomId);
                   }}
-                  className="shrink-0 p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-white transition self-center"
-                  title="Voir les détails"
+                  aria-label="Voir les détails"
+                  className="shrink-0 w-7 h-7 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#374151] flex items-center justify-center transition-colors self-center cursor-pointer"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               )}
             </div>
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 }

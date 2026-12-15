@@ -1,17 +1,40 @@
 const fs = require('fs');
 let content = fs.readFileSync('src/components/views/BulletinView.jsx', 'utf8');
 
-const parentCheck = `  const isParent = currentUser?.role_id === "parent" || currentUser?.role_id === "TUTEUR" || currentUser?.role === "TUTEUR" || currentUser?.role === "PARENT";
-  
-  let validStudents = data?.eleves || [];
-  if (isParent) {
-    validStudents = validStudents.filter((e) => e.email_tuteur === currentUser.email || e.id === currentUser.eleve_id);
-  }
-`;
+// Replace Evaluation Comportementale block
+const evalOld = `<strong className="text-blue-400 print:text-black font-bold">Très Bonne (TB)</strong>
+              </div>
+              <div className="flex justify-between">
+                <span>Conduite :</span>
+                <strong className="text-blue-400 print:text-black font-bold">Exemplaire (A)</strong>
+              </div>
+              <div className="flex justify-between">
+                <span>Assiduité :</span>
+                <strong className="text-white print:text-black font-bold">98% de présence</strong>`;
 
-content = content.replace(`  const eleve = getEleveDetail(currentStudentId);`, parentCheck + '\n  const eleve = getEleveDetail(currentStudentId);');
+const evalNew = `<strong className="text-blue-400 print:text-black font-bold"> - </strong>
+              </div>
+              <div className="flex justify-between">
+                <span>Conduite :</span>
+                <strong className="text-blue-400 print:text-black font-bold"> - </strong>
+              </div>
+              <div className="flex justify-between">
+                <span>Assiduité :</span>
+                <strong className="text-white print:text-black font-bold"> - </strong>`;
 
-content = content.replace(`{(data?.eleves || []).map((e) => (`, `{validStudents.map((e) => (`);
+content = content.replace(evalOld, evalNew);
+
+// What if the student has no results? The table body would be empty. Let's add a "Pas de résultats" message.
+const tableBody = `<tbody>
+              {(eleve.resultats || []).map((res) => {`;
+
+const tableBodyNew = `<tbody>
+              {(eleve.resultats || []).length === 0 && (
+                 <tr><td colSpan="10" className="text-center py-6 text-blue-300/50 italic">Pas de résultats.</td></tr>
+              )}
+              {(eleve.resultats || []).map((res) => {`;
+
+content = content.replace(tableBody, tableBodyNew);
 
 fs.writeFileSync('src/components/views/BulletinView.jsx', content);
-console.log("BulletinView patched!");
+console.log("Patched BulletinView");

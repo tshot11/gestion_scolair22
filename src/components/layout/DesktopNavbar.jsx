@@ -1,19 +1,43 @@
-import React from "react";
+import React, { useState } from "react";
 import { useApp } from "../../context/AppContext";
 import {
-  ArrowLeft,
   Search,
   Bell,
   Smartphone,
   Monitor,
-  Plus,
-  RotateCcw,
-  Sparkles,
-  ChevronDown,
   Globe,
-  LogOut,
-  Lock,
+  RotateCcw,
+  User,
 } from "lucide-react";
+import { ConfirmDeleteModal } from "../ui/Modal";
+import { ThemeToggle } from "../ui/ThemeToggle";
+import { getInitials } from "../../utils/format";
+
+const VIEW_METADATA = {
+  dashboard: { section: "Scolarité", title: "Tableau de bord" },
+  eleves: { section: "Scolarité", title: "Élèves" },
+  "eleve-detail": { section: "Scolarité", title: "Dossier de l'élève" },
+  enseignants: { section: "Scolarité", title: "Enseignants" },
+  classes: { section: "Scolarité", title: "Classes et salles" },
+  cours: { section: "Scolarité", title: "Cours et matières" },
+  horaires: { section: "Scolarité", title: "Emploi du temps" },
+  presences: { section: "Vie scolaire", title: "Présences et pointage" },
+  discipline: { section: "Vie scolaire", title: "Discipline et sanctions" },
+  resultats: { section: "Vie scolaire", title: "Palmarès des cotes" },
+  palmares: { section: "Vie scolaire", title: "Palmarès des cotes" },
+  bulletin: { section: "Vie scolaire", title: "Bulletins scolaires RDC" },
+  visio: { section: "Vie scolaire", title: "Visioconférence" },
+  bibliotheque: { section: "Vie scolaire", title: "Bibliothèque numérique" },
+  finance: { section: "Finances", title: "Trésorerie et minervals" },
+  recu: { section: "Finances", title: "Reçu de paiement" },
+  parents: { section: "Administration", title: "Parents et tuteurs" },
+  communication: { section: "Administration", title: "Messagerie et alertes" },
+  utilisateurs: { section: "Administration", title: "Comptes utilisateurs" },
+  parametres: { section: "Administration", title: "Paramètres de l'établissement" },
+  settings: { section: "Administration", title: "Paramètres de l'établissement" },
+  eleve_portal: { section: "Portail élève", title: "Vue d'ensemble" },
+};
+
 export function DesktopNavbar() {
   const {
     currentView,
@@ -24,132 +48,163 @@ export function DesktopNavbar() {
     setIsMobileSimulator,
     data,
     currentUser,
-    logout,
     resetToDefaultData,
-    goBack,
-    canGoBack,
   } = useApp();
-  
-  const isParentOrStudent = currentUser?.role_id === "parent" || currentUser?.role_id === "TUTEUR" || currentUser?.role === "TUTEUR" || currentUser?.role === "PARENT" || currentUser?.role_id === "eleve" || currentUser?.role === "ELEVE" || currentUser?.role === "Élève";
 
-  const getTitle = () => {
-    switch (currentView) {
-      case "dashboard":
-        return "Tableau de Bord & Métriques Clés";
-      case "eleves":
-        return "Annuaire des Élèves & Inscriptions";
-      case "eleve-detail":
-        return "Fiche & Dossier Individuel Élève";
-      case "enseignants":
-        return "Répertoire du Corps Enseignant";
-      case "classes":
-        return "Structure des Classes & Salles de Cours";
-      case "cours":
-        return "Programme des Cours & Coefficients";
-      case "horaires":
-        return "Grille des Emplois du Temps";
-      case "presences":
-        return "Pointage Quotidien & Taux d’Assiduité";
-      case "discipline":
-        return "Discipline & Registre des Sanctions";
-      case "resultats":
-      case "palmares":
-        return "Palmarès des Cotes & Notes Périodiques";
-      case "bulletin":
-        return "Bulletin Scolaire Officiel RDC";
-      case "finance":
-        return "Trésorerie, Minervals & Caisse Centrale";
-      case "recu":
-        return "Quittance Officielle de Paiement";
-      case "parents":
-        return "Espace Parents & Tuteurs";
-      case "communication":
-        return "Centre de Messagerie & Diffusion d’Alertes";
-      case "parametres":
-      case "settings":
-        return "Configuration de l’Établissement";
-      default:
-        return "Gestion Scolaire RDC";
-    }
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+
+  const isParentOrStudent =
+    currentUser?.role_id === "parent" ||
+    currentUser?.role_id === "TUTEUR" ||
+    currentUser?.role === "TUTEUR" ||
+    currentUser?.role === "PARENT" ||
+    currentUser?.role_id === "eleve" ||
+    currentUser?.role === "ELEVE" ||
+    currentUser?.role === "Élève";
+
+  const meta = VIEW_METADATA[currentView] || {
+    section: "Gestion scolaire",
+    title: "Espace de travail",
   };
+
+  const userName = currentUser
+    ? `${currentUser.first_name || currentUser.nom || ""} ${currentUser.last_name || ""}`.trim()
+    : "Utilisateur";
+  const initials = currentUser?.avatar || getInitials(currentUser?.first_name || currentUser?.nom, currentUser?.last_name);
+
   return (
-    <header className="hidden lg:flex h-16 border-b border-[#94C5FF]/15 bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md/80 backdrop-blur-md px-6 items-center justify-between sticky top-0 z-30">
-      
-      {/* Title & Path */}
-      <div className="flex items-center gap-4">
-        
-        {canGoBack && (
+    <>
+      <header className="hidden lg:flex h-16 border-b border-[#E5E7EB] bg-white px-6 items-center justify-between gap-6 sticky top-0 z-30 no-print">
+        {/* Left: Breadcrumb / Title */}
+        <div className="min-w-0 flex items-center gap-2 text-[13px]">
+          <span className="text-[#6B7280] font-medium truncate">
+            {meta.section}
+          </span>
+          <span className="text-[var(--border-strong)]">/</span>
+          <span className="text-[#111827] font-semibold truncate">
+            {meta.title}
+          </span>
+          {data?.ecoleConfig?.periode_active && (
+            <span className="ml-2 hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[12px] font-medium text-[#374151] tabular-nums">
+              {data.ecoleConfig.periode_active}
+            </span>
+          )}
+        </div>
+
+        {/* Center: Global Search Trigger */}
+        <div className="flex-1 flex justify-center max-w-md">
+          {!isParentOrStudent && (
+            <button
+              type="button"
+              onClick={() => setIsCommandPaletteOpen(true)}
+              className="w-full h-9 px-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] hover:border-[#D1D5DB] text-[#6B7280] hover:text-[#111827] flex items-center justify-between gap-3 text-[13px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Search className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+                <span className="truncate">Rechercher un élève, enseignant, page...</span>
+              </span>
+              <kbd className="px-1.5 py-0.5 rounded-[4px] bg-white border border-[#E5E7EB] text-[11px] font-mono text-[#6B7280] shrink-0">
+                ⌘K
+              </kbd>
+            </button>
+          )}
+        </div>
+
+        {/* Right: Actions & User Menu */}
+        <div className="flex items-center gap-2 shrink-0">
+          {!isParentOrStudent && (
+            <button
+              type="button"
+              onClick={() => setIsMobileSimulator(!isMobileSimulator)}
+              title="Basculer entre aperçu mobile et plein écran web"
+              className={`h-9 px-3 rounded-[6px] border text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                isMobileSimulator
+                  ? "bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]"
+                  : "bg-white border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
+              }`}
+            >
+              {isMobileSimulator ? (
+                <Smartphone className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Monitor className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+              )}
+              <span className="hidden xl:inline">Aperçu mobile</span>
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={goBack}
-            className="p-2 rounded-xl bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md hover:bg-blue-500/20 active:bg-slate-600 border border-[#94C5FF]/15 flex items-center justify-center text-blue-100 hover:text-white transition shadow-sm shrink-0"
-            aria-label="Retour"
-          ><ArrowLeft className="w-4 h-4 text-blue-400" /></button>
-        )}
-        <div><h1 className="text-base font-bold text-white font-heading">
-            
-            {getTitle()}
-          </h1><div className="flex items-center gap-2 text-xs text-blue-300/70 "><span>{(data?.ecoleConfig || {}).province_educationnelle}</span><span>•</span><span className="text-blue-400 font-medium">
-              {(data?.ecoleConfig || {}).periode_active}
-            </span>
-            {currentUser && (
-              <><span>•</span><span className="text-emerald-400 font-semibold">
-                  {currentUser.role}
-                </span></>
+            onClick={() => setCurrentView("landing")}
+            title="Page d'accueil de l'école"
+            className="h-9 px-3 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#374151] text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Globe className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+            <span className="hidden xl:inline">Vitrine</span>
+          </button>
+
+          <ThemeToggle showLabel />
+
+          <button
+            type="button"
+            onClick={() => setCurrentView("communication")}
+            title="Messagerie et alertes"
+            aria-label="Notifications et messages"
+            className="relative h-9 w-9 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#374151] inline-flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <Bell className="w-4 h-4" aria-hidden="true" />
+            {stats.unread_notifications > 0 && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#DC2626] rounded-full ring-2 ring-white" />
             )}
-          </div></div></div>
-      {/* Action Controls */}
-            <div className="flex items-center gap-3">
-        {!isParentOrStudent && (
-          <>
-            {/* Command Search Bar Trigger */}
+          </button>
+
+          {currentUser?.role_id === "admin" && (
             <button
-              onClick={() => setIsCommandPaletteOpen(true)}
-              className="flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md border border-[#94C5FF]/15 text-blue-300/70  hover:text-white hover:border-[#94C5FF]/15 transition w-56 text-xs shadow-inner"
-            ><Search className="w-4 h-4 text-blue-300/70 " /><span className="flex-1 text-left">Recherche globale...</span><kbd className="px-1.5 py-0.5 rounded bg-slate-700 text-[10px] font-mono text-slate-700  border border-[#94C5FF]/15">
-                
-                ⌘K
-              </kbd></button>
-            {/* Device Switcher (Mobile vs Desktop Frame) */}
-            <button
-              onClick={() => setIsMobileSimulator(!isMobileSimulator)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${isMobileSimulator ? "bg-blue-600/20 text-blue-400 border-[#94C5FF]/15 shadow-sm shadow-blue-500/20" : "bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md/70 text-slate-700  border-[#94C5FF]/15 hover:bg-blue-500/20"}`}
-              title="Basculer entre la vue smartphone et la vue plein écran web"
+              type="button"
+              onClick={() => setIsResetModalOpen(true)}
+              title="Réinitialiser les données par défaut"
+              aria-label="Réinitialiser les données par défaut"
+              className="h-9 w-9 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#6B7280] hover:text-[#DC2626] inline-flex items-center justify-center transition-colors cursor-pointer"
             >
-              
-              {isMobileSimulator ? (
-                <><Smartphone className="w-4 h-4 text-blue-400" /><span className="hidden lg:inline">Mode Mobile</span></>
-              ) : (
-                <><Monitor className="w-4 h-4 text-blue-300/70 " /><span className="hidden lg:inline">Simulateur Mobile</span></>
-              )}
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
             </button>
-          </>
-        )}
-        {/* Public Landing Button */}
-        <button
-          onClick={() => setCurrentView("landing")}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md/70 text-slate-700  border border-[#94C5FF]/15 hover:text-white hover:bg-blue-500/20 text-xs font-medium transition"
-          title="Page d'accueil de l'école (Vitrine)"
-        ><Globe className="w-4 h-4 text-blue-400" /><span className="hidden xl:inline">Vitrine École</span></button>
-        {/* Notifications */}
-        <button
-          onClick={() => setCurrentView("communication")}
-          className="relative p-2 rounded-xl bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md border border-[#94C5FF]/15 text-slate-700  hover:text-white hover:bg-blue-500/20 transition"
-          title="Notifications & Messages"
-        ><Bell className="w-4 h-4" />
-          {stats.unread_notifications > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-[14px] ring-2 ring-slate-900"></span>
           )}
-        </button>
-        {/* Reset Demo Data Button */}
-        <button
-          onClick={() => {
-            if (true) {
-              resetToDefaultData();
-            }
-          }}
-          className="p-2 rounded-xl bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md border border-[#94C5FF]/15 text-blue-300/70  hover:text-rose-400 hover:bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md transition"
-          title="Réinitialiser données d'exemple"
-        ><RotateCcw className="w-4 h-4" /></button></div></header>
+
+          {currentUser && (
+            <div className="ml-1 pl-3 border-l border-[#E5E7EB] flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[12px] font-semibold flex items-center justify-center overflow-hidden shrink-0">
+                {currentUser?.photo ? (
+                  <img src={currentUser.photo} alt={userName} className="w-full h-full object-cover" />
+                ) : initials ? (
+                  initials
+                ) : (
+                  <User className="w-4 h-4" aria-hidden="true" />
+                )}
+              </div>
+              <div className="hidden xl:block leading-tight">
+                <div className="text-[13px] font-medium text-[#111827] max-w-[140px] truncate">
+                  {userName}
+                </div>
+                <div className="text-[11px] text-[#6B7280] max-w-[140px] truncate">
+                  {currentUser.role}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <ConfirmDeleteModal
+        isOpen={isResetModalOpen}
+        onClose={() => setIsResetModalOpen(false)}
+        onConfirm={() => {
+          resetToDefaultData();
+          setIsResetModalOpen(false);
+        }}
+        title="Réinitialiser les données"
+        objectName="l'état actuel de l'établissement"
+        description="Cette action restaure les données de base du système. Les modifications non sauvegardées localement seront remplacées."
+        confirmLabel="Réinitialiser"
+      />
+    </>
   );
 }

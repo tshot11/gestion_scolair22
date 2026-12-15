@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { useApp } from "./context/AppContext"; /* Layout Components */
+import { useApp } from "./context/AppContext";
 import { DesktopSidebar } from "./components/layout/DesktopSidebar";
 import { DesktopNavbar } from "./components/layout/DesktopNavbar";
 import { MobileHeader } from "./components/layout/MobileHeader";
 import { MobileBottomNav } from "./components/layout/MobileBottomNav";
 import { MobileDrawerMenu } from "./components/layout/MobileDrawerMenu";
-import { CommandPalette } from "./components/layout/CommandPalette"; /* View Components */
+import { CommandPalette } from "./components/layout/CommandPalette";
 import { LandingPageView } from "./components/views/LandingPageView";
 import { LoginView } from "./components/views/LoginView";
 import { AccessDeniedView } from "./components/views/AccessDeniedView";
@@ -29,43 +29,41 @@ import { SettingsView } from "./components/views/SettingsView";
 import { UserManagementView } from "./components/views/UserManagementView";
 import { LibraryView } from "./components/views/LibraryView";
 import { VideoConferenceView } from "./components/views/VideoConferenceView";
-import { CheckCircle2, Smartphone, Monitor } from "lucide-react";
+import { Smartphone } from "lucide-react";
 import { Chatbot } from "./components/Chatbot";
+import { Toast, Button } from "./components/ui";
+
 export function App() {
   const {
     currentView,
-    toastMessage,
     isMobileSimulator,
     setIsMobileSimulator,
     isAuthenticated,
     hasPermission,
   } = useApp();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] =
-    useState(
-      false,
-    ); /* If on Landing Page or Login View, show standalone full-width page */
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
   if (currentView === "landing") {
     return (
-      <div className="min-h-screen bg-[#0B1736] text-blue-100 flex flex-col antialiased">
-        
-        {toastMessage && (
-          <div className="fixed top-4 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#12305A]/45/95 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shadow-2xl backdrop-blur-md animate-in slide-in-from-top-2 duration-200"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /><span>{toastMessage}</span></div>
-        )}
-        <LandingPageView /> <Chatbot /></div>
+      <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col antialiased">
+        <Toast />
+        <LandingPageView />
+        <Chatbot />
+      </div>
     );
   }
+
   if (currentView === "login") {
     return (
-      <div className="min-h-screen bg-[#0B1736] text-blue-100 flex flex-col antialiased">
-        
-        {toastMessage && (
-          <div className="fixed top-4 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#12305A]/45/95 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shadow-2xl backdrop-blur-md animate-in slide-in-from-top-2 duration-200"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /><span>{toastMessage}</span></div>
-        )}
-        <LoginView /> <Chatbot /></div>
+      <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col antialiased">
+        <Toast />
+        <LoginView />
+        <Chatbot />
+      </div>
     );
   }
+
   const renderView = () => {
-    /* Check permission */
     if (!hasPermission(currentView)) {
       if (!isAuthenticated) {
         return <LoginView />;
@@ -119,70 +117,57 @@ export function App() {
         return <DashboardView />;
     }
   };
+
   return (
-    <div className="min-h-screen bg-[#0B1736] text-blue-100 flex flex-col antialiased">
-      
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#12305A]/45/95 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shadow-2xl backdrop-blur-md animate-in slide-in-from-top-2 duration-200"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /><span>{toastMessage}</span></div>
-      )}
-      {/* Global Command Palette */} <CommandPalette />
-      {/* Mobile Drawer Menu */}
+    <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col antialiased">
+      <Toast />
+      <CommandPalette />
       <MobileDrawerMenu
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
       />
-      {/* Mobile Simulator Mode Wrapper or Standard Responsive App */}
+
       {isMobileSimulator ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-2 sm:p-6 bg-[#0B1736]/90">
-          
-          {/* Top Bar Switcher */}
-          <div className="mb-3 flex items-center gap-3 bg-[#12305A]/45 border border-[#94C5FF]/15 px-4 py-2 rounded-2xl"><span className="text-xs text-blue-300/50 font-semibold flex items-center gap-1.5"><Smartphone className="w-4 h-4 text-blue-400" /> Simulateur Mobile
-              React Native (iPhone / Android)
-            </span><button
+        <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 bg-[#F6F7F9]">
+          <div className="mb-3 flex items-center gap-3 bg-white border border-[#E5E7EB] px-4 py-2 rounded-[8px]">
+            <span className="text-[13px] text-[#374151] font-medium flex items-center gap-2">
+              <Smartphone className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
+              Aperçu mobile
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => setIsMobileSimulator(false)}
-              className="text-[11px] px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-blue-300/50 transition"
             >
-              
-              Passer en Plein Écran Web
-            </button></div>
-          {/* Smartphone Mockup Frame */}
-          <div className="w-full max-w-[420px] h-[860px] max-h-[92vh] bg-[#0B1736] border-[6px] border-[#94C5FF]/15 rounded-[48px] shadow-2xl flex flex-col overflow-hidden relative">
-            
-            {/* Dynamic Island / Camera Notch */}
-            <div className="w-28 h-5 bg-[#12305A]/45 rounded-[14px] mx-auto mt-2 shrink-0 border border-[#94C5FF]/15"></div>
-            {/* Mobile Header */}
+              Passer en plein écran web
+            </Button>
+          </div>
+          <div className="w-full max-w-[420px] h-[860px] max-h-[92vh] bg-[#F6F7F9] border-[8px] border-[#1F2937] rounded-[36px] shadow-xl flex flex-col overflow-hidden relative">
+            <div className="w-24 h-4 bg-[#1F2937] rounded-full mx-auto mt-2 shrink-0" />
             <MobileHeader onOpenMenu={() => setIsMobileMenuOpen(true)} />
-            {/* Scrollable View Area */}
-            <main className="flex-1 overflow-y-auto no-scrollbar pb-24">
-              
-              {renderView()}
-            </main>
-            {/* Mobile Bottom Navigation */}
+            <main className="flex-1 overflow-y-auto pb-24">{renderView()}</main>
             <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
-            {/* Home Indicator bar */}
-            <div className="w-32 h-1 bg-slate-700/60 rounded-[14px] mx-auto my-1.5 shrink-0"></div></div></div>
+            <div className="w-28 h-1 bg-[#D1D5DB] rounded-full mx-auto my-1.5 shrink-0" />
+          </div>
+        </div>
       ) : (
-        /* Standard Responsive Layout (Full 100% width on Mobile, Sidebar + Navbar on Desktop) */ <div className="flex-1 flex flex-row min-h-screen w-full max-w-full overflow-x-hidden">
-          
-          {/* Desktop Left Sidebar: hidden on mobile (< lg), flex on desktop (lg:flex) */}
-          <DesktopSidebar /> {/* Main Content Area: 100% width on mobile */}
+        <div className="flex-1 flex flex-row min-h-screen w-full max-w-full overflow-x-hidden">
+          <div className="hidden lg:flex h-screen sticky top-0 z-30 no-print">
+            <DesktopSidebar />
+          </div>
+
           <div className="flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden">
-            
-            {/* Top Desktop Navbar */}
             <DesktopNavbar onOpenMenu={() => setIsMobileMenuOpen(true)} />
-            {/* Top Mobile Header */}
             <MobileHeader onOpenMenu={() => setIsMobileMenuOpen(true)} />
-            {/* Page View Container */}
             <main className="flex-1 overflow-y-auto w-full max-w-full overflow-x-hidden pb-24 lg:pb-8">
-              
               {renderView()}
             </main>
-            {/* Fixed Mobile Bottom Navigation */}
-            <MobileBottomNav
-              onOpenMenu={() => setIsMobileMenuOpen(true)}
-            /></div></div>
+            <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
+          </div>
+        </div>
       )}
-      <Chatbot /></div>
+
+      <Chatbot />
+    </div>
   );
 }

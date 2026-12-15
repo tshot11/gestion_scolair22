@@ -1,215 +1,250 @@
-import React, { useState } from 'react';
-import { useApp } from '../../context/AppContext';
-import { Clock, CheckCircle2, XCircle, Users, ArrowLeft, Calendar, FileText } from 'lucide-react';
+import React, { useState, useMemo } from "react";
+import { useApp } from "../../context/AppContext";
+import { CheckCircle2, XCircle, Clock, Users, FileText } from "lucide-react";
+import { PageHeader, Card, CardHeader, Select, Badge, EmptyState, Table } from "../ui";
+import { formatDateFR, getInitials } from "../../utils/format";
 
 export function AttendanceView() {
   const { data, currentUser, selectedEleveId, togglePointage, setCurrentView } = useApp();
-  const [selectedClassId, setSelectedClassId] = useState(1);
-  
+
   const classes = data?.classes || [];
   const eleves = data?.eleves || [];
   const pointages = data?.pointages || [];
-  
-  const isParentOrStudent = currentUser?.role_id === "parent" || currentUser?.role_id === "TUTEUR" || currentUser?.role === "TUTEUR" || currentUser?.role === "PARENT" || currentUser?.role_id === "eleve" || currentUser?.role === "ELEVE" || currentUser?.role === "Élève";
-  
-  if (isParentOrStudent) {
-    const targetEleveId = selectedEleveId || currentUser?.eleve_id;
-    
-    // Parent sees only their children or the specific child selected
-    const parentChildren = eleves.filter(
-      (e) => e.email_tuteur === currentUser?.email || e.id === currentUser?.eleve_id || e.id === targetEleveId
-    );
-    
-    const [currentChildId, setCurrentChildId] = useState(
-       parentChildren.length > 0 ? (parentChildren.find(c => c.id === targetEleveId)?.id || parentChildren[0].id) : null
-    );
-    
-    const child = eleves.find(e => e.id === currentChildId);
-    const childPointages = pointages.filter(p => p.eleve_id === currentChildId).sort((a, b) => new Date(b.date) - new Date(a.date));
-    
-    return (
-      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 min-h-screen text-slate-200">
-        <div className="flex flex-col gap-4">
-          <button 
-            onClick={() => setCurrentView(currentUser?.role_id === "eleve" ? "eleve_portal" : "parents")}
-            className="flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 w-fit transition-colors font-semibold"
-          >
-            <ArrowLeft className="w-4 h-4" /> Retour à l'espace principal
-          </button>
-          
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
-              <Clock className="w-8 h-8 text-blue-400" />
-              Historique des Présences
-            </h1>
-            <p className="text-sm text-blue-200/70 mt-1">Consultez le relevé de présences et d'absences.</p>
-          </div>
-        </div>
 
-        {parentChildren.length > 1 && (
-          <div className="bg-[#12305A]/45 backdrop-blur-md p-4 rounded-2xl border border-[#94C5FF]/15 flex items-center gap-4">
-            <label className="text-sm font-semibold text-blue-300">Enfant :</label>
-            <select 
-              value={currentChildId || ""} 
-              onChange={e => setCurrentChildId(Number(e.target.value))} 
-              className="bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl py-2 px-4 text-white text-sm focus:outline-none focus:border-blue-500"
-            >
-              {parentChildren.map(c => <option key={c.id} value={c.id}>{c.nom} {c.prenom}</option>)}
-            </select>
-          </div>
-        )}
-        
+  const isParentOrStudent =
+    currentUser?.role_id === "parent" ||
+    currentUser?.role_id === "TUTEUR" ||
+    currentUser?.role === "TUTEUR" ||
+    currentUser?.role === "PARENT" ||
+    currentUser?.role_id === "eleve" ||
+    currentUser?.role === "ELEVE" ||
+    currentUser?.role === "Élève";
+
+  const targetEleveId = selectedEleveId || currentUser?.eleve_id;
+
+  const parentChildren = useMemo(
+    () =>
+      eleves.filter(
+        (e) =>
+          e.email_tuteur === currentUser?.email ||
+          e.id === currentUser?.eleve_id ||
+          e.id === targetEleveId
+      ),
+    [eleves, currentUser?.email, currentUser?.eleve_id, targetEleveId]
+  );
+
+  const [selectedClassId, setSelectedClassId] = useState(classes[0]?.id || 1);
+  const [currentChildId, setCurrentChildId] = useState(() =>
+    parentChildren.length > 0
+      ? parentChildren.find((c) => c.id === targetEleveId)?.id || parentChildren[0].id
+      : null
+  );
+
+  if (isParentOrStudent) {
+    const child = eleves.find((e) => e.id === currentChildId);
+    const childPointages = pointages
+      .filter((p) => p.eleve_id === currentChildId)
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    const columns = [
+      {
+        key: "date",
+        label: "Date",
+        sortable: true,
+        render: (p) => (
+          <span className="font-medium text-[#111827] tabular-nums">
+            {formatDateFR(p.date)}
+          </span>
+        ),
+      },
+      {
+        key: "statut",
+        label: "Statut",
+        render: (p) => (
+          <Badge
+            variant={
+              p.statut === "present"
+                ? "success"
+                : p.statut === "retard"
+                ? "warning"
+                : "error"
+            }
+          >
+            {p.statut === "present"
+              ? "Présent"
+              : p.statut === "retard"
+              ? "Retard"
+              : "Absent"}
+          </Badge>
+        ),
+      },
+      {
+        key: "heure_arrivee",
+        label: "Heure d'arrivée",
+        numeric: true,
+        render: (p) => (
+          <span className="tabular-nums text-[#374151]">{p.heure_arrivee || "—"}</span>
+        ),
+      },
+      {
+        key: "motif",
+        label: "Motif",
+        render: (p) => <span className="text-[#6B7280]">{p.motif || "—"}</span>,
+      },
+    ];
+
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Historique des présences"
+          subtitle="Consultez le relevé de présences, retards et absences."
+          onBack={() =>
+            setCurrentView(currentUser?.role_id === "eleve" ? "eleve_portal" : "parents")
+          }
+          action={
+            parentChildren.length > 1 && (
+              <Select
+                aria-label="Sélectionner un enfant"
+                value={currentChildId || ""}
+                onChange={(e) => setCurrentChildId(Number(e.target.value))}
+                options={parentChildren.map((c) => ({
+                  value: String(c.id),
+                  label: `${c.nom} ${c.prenom}`,
+                }))}
+                containerClassName="w-56"
+              />
+            )
+          }
+        />
+
         {!child ? (
-          <div className="p-8 text-center text-blue-300/50 bg-[#12305A]/45 rounded-2xl border border-[#94C5FF]/15">
-            Aucun élève associé trouvé.
-          </div>
+          <EmptyState
+            icon={FileText}
+            title="Aucun élève associé"
+            description="Aucun profil élève n'est rattaché à votre compte pour le moment."
+          />
         ) : (
-          <div className="bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-2xl p-6 shadow-lg">
-            <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-               <Calendar className="w-5 h-5 text-blue-400" />
-               Relevé pour {child.nom} {child.prenom}
-            </h2>
-            
-            {childPointages.length === 0 ? (
-               <div className="text-center py-10 text-blue-300/60 flex flex-col items-center gap-3 bg-[#0B1736]/40 rounded-xl border border-[#94C5FF]/10">
-                 <FileText className="w-10 h-10 opacity-50" />
-                 <p className="text-sm font-semibold">Aucune donnée de présence enregistrée pour le moment.</p>
-               </div>
-            ) : (
-               <div className="space-y-3">
-                 {childPointages.map(p => (
-                    <div key={p.id} className="flex items-center justify-between p-4 rounded-xl bg-[#0B1736]/60 border border-[#94C5FF]/10 hover:border-[#94C5FF]/20 transition-colors">
-                      <div className="flex items-center gap-4">
-                         {p.statut === 'present' ? (
-                           <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                             <CheckCircle2 className="w-5 h-5" />
-                           </div>
-                         ) : p.statut === 'retard' ? (
-                           <div className="w-10 h-10 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                             <Clock className="w-5 h-5" />
-                           </div>
-                         ) : (
-                           <div className="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center">
-                             <XCircle className="w-5 h-5" />
-                           </div>
-                         )}
-                         <div>
-                           <div className="text-sm font-bold text-slate-100">
-                             {new Date(p.date).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                           </div>
-                           <div className="text-xs font-semibold mt-0.5 capitalize flex items-center gap-2">
-                             Statut: <span className={
-                               p.statut === 'present' ? 'text-emerald-400' : 
-                               p.statut === 'retard' ? 'text-amber-400' : 'text-rose-400'
-                             }>{p.statut}</span>
-                             {p.heure_arrivee && <span className="text-blue-300/50 ml-2">Arrivée: {p.heure_arrivee}</span>}
-                           </div>
-                         </div>
-                      </div>
-                      {p.motif && (
-                        <div className="hidden sm:block text-xs font-medium text-slate-300 bg-slate-800/80 px-4 py-2 rounded-lg max-w-xs truncate border border-slate-700">
-                          {p.motif}
-                        </div>
-                      )}
-                    </div>
-                 ))}
-               </div>
-            )}
-          </div>
+          <Card noPadding>
+            <div className="px-5 py-4 border-b border-[#E5E7EB]">
+              <CardHeader
+                title={`Relevé de ${child.nom} ${child.prenom}`}
+                subtitle={`${childPointages.length} enregistrement${childPointages.length > 1 ? "s" : ""}`}
+                className="mb-0"
+              />
+            </div>
+            <div className="p-4">
+              <Table
+                data={childPointages}
+                columns={columns}
+                emptyTitle="Aucune donnée de présence"
+                emptyDescription="Aucune donnée de présence enregistrée pour le moment."
+              />
+            </div>
+          </Card>
         )}
       </div>
     );
   }
 
-  // ==========================================
-  // Admin / Teacher View (Appel)
-  // ==========================================
-  const classStudents = eleves.filter(e => e.classe_id === selectedClassId);
+  // Admin / Teacher Roll Call View
+  const classStudents = eleves.filter((e) => e.classe_id === selectedClassId);
   const today = new Date().toISOString().split("T")[0];
 
-  const isStudentPresent = (id) => {
-    return pointages.some(p => p.eleve_id === id && (p.date === today || p.date === "2026-08-20") && p.statut === "present");
-  };
+  const isStudentPresent = (id) =>
+    pointages.some(
+      (p) =>
+        p.eleve_id === id &&
+        (p.date === today || p.date === "2026-08-20") &&
+        p.statut === "present"
+    );
 
-  const isStudentAbsent = (id) => {
-    return pointages.some(p => p.eleve_id === id && (p.date === today || p.date === "2026-08-20") && p.statut === "absent");
-  };
+  const isStudentAbsent = (id) =>
+    pointages.some(
+      (p) =>
+        p.eleve_id === id &&
+        (p.date === today || p.date === "2026-08-20") &&
+        p.statut === "absent"
+    );
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 min-h-screen text-slate-200">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
-            <Clock className="w-8 h-8 text-blue-400" />
-            Appel & Présences
-          </h1>
-          <p className="text-sm text-blue-200/70 mt-1">Enregistrement quotidien des présences (Cahier d'appel numérique).</p>
+    <div className="space-y-6">
+      <PageHeader
+        title="Appel et présences"
+        subtitle={`Enregistrement quotidien des présences — ${formatDateFR(today)}`}
+        action={
+          <Select
+            aria-label="Sélectionner une classe"
+            value={selectedClassId}
+            onChange={(e) => setSelectedClassId(Number(e.target.value))}
+            options={classes.map((c) => ({ value: String(c.id), label: c.nom }))}
+            containerClassName="w-full sm:w-64"
+          />
+        }
+      />
+
+      {classStudents.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="Aucun élève dans cette classe"
+          description="Sélectionnez une autre classe ou inscrivez des élèves dans cette promotion."
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {classStudents.map((eleve) => {
+            const present = isStudentPresent(eleve.id);
+            const absent = isStudentAbsent(eleve.id);
+
+            return (
+              <Card key={eleve.id} className="p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[13px] font-semibold flex items-center justify-center shrink-0">
+                    {getInitials(eleve.prenom, eleve.nom)}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-medium text-[#111827] truncate">
+                      {eleve.nom} {eleve.prenom}
+                    </div>
+                    <div className="text-[12px] text-[#6B7280] font-mono tabular-nums truncate">
+                      {eleve.matricule}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => togglePointage && togglePointage(eleve.id, "present")}
+                    aria-label={`Marquer ${eleve.nom} présent`}
+                    aria-pressed={present}
+                    className={`h-8 px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                      present
+                        ? "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
+                        : "bg-white text-[#6B7280] border-[#E5E7EB] hover:bg-[#F9FAFB] hover:text-[#111827]"
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Présent</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => togglePointage && togglePointage(eleve.id, "absent")}
+                    aria-label={`Marquer ${eleve.nom} absent`}
+                    aria-pressed={absent}
+                    className={`h-8 px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                      absent
+                        ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
+                        : "bg-white text-[#6B7280] border-[#E5E7EB] hover:bg-[#F9FAFB] hover:text-[#111827]"
+                    }`}
+                  >
+                    <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Absent</span>
+                  </button>
+                </div>
+              </Card>
+            );
+          })}
         </div>
-      </div>
-
-      <div className="bg-[#12305A]/45 backdrop-blur-md p-4 rounded-2xl border border-[#94C5FF]/15 flex flex-col sm:flex-row sm:items-center gap-4">
-        <label className="text-sm font-semibold text-blue-300">Sélectionner une classe :</label>
-        <select 
-          value={selectedClassId} 
-          onChange={e => setSelectedClassId(Number(e.target.value))} 
-          className="bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl py-2 px-4 text-white text-sm focus:outline-none focus:border-blue-500 flex-1 sm:flex-none sm:w-64"
-        >
-          {classes.map(c => <option key={c.id} value={c.id}>{c.nom}</option>)}
-        </select>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {classStudents.map(eleve => {
-          const present = isStudentPresent(eleve.id);
-          const absent = isStudentAbsent(eleve.id);
-
-          return (
-            <div key={eleve.id} className="bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-2xl p-4 flex items-center justify-between hover:bg-[#12305A]/70 transition-colors shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold">
-                  {eleve.nom.charAt(0)}{eleve.prenom.charAt(0)}
-                </div>
-                <div>
-                  <div className="text-white font-bold text-sm">{eleve.nom} {eleve.prenom}</div>
-                  <div className="text-xs text-blue-300/70">Matricule: {eleve.matricule}</div>
-                </div>
-              </div>
-              
-              <div className="flex gap-2">
-                <button 
-                  onClick={() => togglePointage && togglePointage(eleve.id, "present")}
-                  className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all ${
-                    present 
-                      ? "bg-emerald-500 text-white border-emerald-400 shadow-lg shadow-emerald-500/20 scale-110" 
-                      : "bg-blue-500/10 text-blue-400 border-blue-500/20 hover:bg-emerald-500/20 hover:text-emerald-400 hover:border-emerald-500/30"
-                  }`} 
-                  title="Présent"
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                </button>
-                <button 
-                  onClick={() => togglePointage && togglePointage(eleve.id, "absent")}
-                  className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all ${
-                    absent 
-                      ? "bg-rose-500 text-white border-rose-400 shadow-lg shadow-rose-500/20 scale-110" 
-                      : "bg-blue-500/10 text-blue-400 border-blue-500/20 hover:bg-rose-500/20 hover:text-rose-400 hover:border-rose-500/30"
-                  }`} 
-                  title="Absent"
-                >
-                  <XCircle className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          );
-        })}
-        
-        {classStudents.length === 0 && (
-          <div className="col-span-full p-10 text-center text-blue-300/50 bg-[#12305A]/30 rounded-2xl border border-[#94C5FF]/10 flex flex-col items-center gap-3">
-            <Users className="w-10 h-10 opacity-30" />
-            <p>Aucun élève trouvé dans cette classe.</p>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 }

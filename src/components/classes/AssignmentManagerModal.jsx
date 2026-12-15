@@ -1,29 +1,21 @@
 import React, { useState, useEffect } from "react";
 import { useApp } from "../../context/AppContext";
-import {
-  X,
-  MapPin,
-  GraduationCap,
-  AlertTriangle,
-  CheckCircle2,
-  Building,
-  Users,
-  ShieldAlert,
-  ArrowRight,
-  Info,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { Modal, Select, Input, Button, RequiredFieldsNotice } from "../ui";
 
 export function AssignmentManagerModal({
   isOpen,
   onClose,
   targetClass = null,
   targetRoom = null,
-  type = "room", // 'room' | 'titulaire' | 'both'
+  type = "room",
 }) {
   const { data, assignClassRoom, updateClass, showToast, currentUser } = useApp();
 
   const [selectedClassId, setSelectedClassId] = useState(targetClass?.id || "");
-  const [selectedRoomId, setSelectedRoomId] = useState(targetClass?.salle_id || targetRoom?.id || "");
+  const [selectedRoomId, setSelectedRoomId] = useState(
+    targetClass?.salle_id || targetRoom?.id || ""
+  );
   const [selectedProfId, setSelectedProfId] = useState(targetClass?.prof_id || "");
   const [motif, setMotif] = useState("Réorganisation pédagogique");
 
@@ -49,20 +41,18 @@ export function AssignmentManagerModal({
 
   const currentSelectedClass = classes.find((c) => c.id === Number(selectedClassId));
   const currentSelectedRoom = salles.find((s) => s.id === Number(selectedRoomId));
-  const currentSelectedProf = enseignants.find((p) => p.id === Number(selectedProfId));
 
   const classStudentsCount = currentSelectedClass
     ? (data?.eleves || []).filter((e) => e.classe_id === currentSelectedClass.id).length
     : 0;
 
-  // Capacity / conflict checks
   const isRoomOverloaded =
-    currentSelectedRoom &&
-    currentSelectedRoom.capacite_max < classStudentsCount;
+    currentSelectedRoom && currentSelectedRoom.capacite_max < classStudentsCount;
 
   const isRoomInMaintenance =
     currentSelectedRoom &&
-    (currentSelectedRoom.etat === "maintenance" || currentSelectedRoom.etat === "hors_service");
+    (currentSelectedRoom.etat === "maintenance" ||
+      currentSelectedRoom.etat === "hors_service");
 
   const otherClassesInRoom =
     currentSelectedRoom &&
@@ -81,7 +71,12 @@ export function AssignmentManagerModal({
     }
 
     if (type === "room" || type === "both") {
-      assignClassRoom(selectedClassId, selectedRoomId, motif, currentUser?.first_name || "Direction");
+      assignClassRoom(
+        selectedClassId,
+        selectedRoomId,
+        motif,
+        currentUser?.first_name || "Direction"
+      );
     }
 
     if (type === "titulaire" || type === "both") {
@@ -96,177 +91,128 @@ export function AssignmentManagerModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-[#070F26]/85 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-[#10224D] border border-blue-400/25 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-auto">
-        {/* Header */}
-        <div className="p-5 border-b border-blue-400/20 bg-gradient-to-r from-blue-900/40 to-[#10224D] flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 text-blue-300 flex items-center justify-center font-bold">
-              {type === "titulaire" ? (
-                <GraduationCap className="w-5 h-5 text-purple-400" />
-              ) : (
-                <MapPin className="w-5 h-5 text-blue-400" />
-              )}
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white font-heading">
-                {type === "titulaire"
-                  ? "Affectation du Titulaire de Classe"
-                  : type === "room"
-                  ? "Affectation Salle Pédagogique"
-                  : "Affectation Classe & Espace"}
-              </h2>
-              <p className="text-xs text-blue-300/70">
-                Gestion des ressources avec contrôle de capacité en temps réel
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-blue-300/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={
+        type === "titulaire"
+          ? "Affectation du titulaire de classe"
+          : type === "room"
+          ? "Affectation de salle pédagogique"
+          : "Affectation classe et espace"
+      }
+      subtitle="Gestion des ressources avec contrôle de capacité."
+      size="md"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button type="submit" form="assign-manager-form" variant="primary" icon={CheckCircle2}>
+            Confirmer l&apos;affectation
+          </Button>
+        </>
+      }
+    >
+      <form id="assign-manager-form" onSubmit={handleSubmit} className="space-y-4">
+        <RequiredFieldsNotice />
+
+        <div>
+          <Select
+            label="Classe pédagogique cible"
+            required
+            value={selectedClassId}
+            onChange={(e) => setSelectedClassId(e.target.value)}
+            options={[
+              { value: "", label: "Choisir une classe..." },
+              ...classes.map((cls) => ({
+                value: String(cls.id),
+                label: `${cls.nom} (${cls.cycle})`,
+              })),
+            ]}
+          />
+          {currentSelectedClass && (
+            <p className="text-[12px] text-[#6B7280] mt-1 tabular-nums">
+              Effectif actuel :{" "}
+              <strong className="font-medium text-[#111827]">{classStudentsCount} élèves</strong>
+            </p>
+          )}
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
-          {/* Step 1: Select Class */}
-          <div>
-            <label className="text-xs font-semibold text-blue-200 block mb-1">
-              Classe Pédagogique Cible *
-            </label>
-            <select
-              value={selectedClassId}
-              onChange={(e) => setSelectedClassId(e.target.value)}
-              className="w-full bg-[#0B1736] border border-blue-400/20 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-400 font-bold"
-            >
-              <option value="">-- Choisir une classe --</option>
-              {classes.map((cls) => (
-                <option key={cls.id} value={cls.id}>
-                  {cls.nom} ({cls.cycle})
-                </option>
-              ))}
-            </select>
-            {currentSelectedClass && (
-              <span className="text-[11px] text-blue-300/70 block mt-1">
-                Effectif actuel : <strong className="text-white">{classStudentsCount} élèves</strong>
+        {(type === "room" || type === "both") && (
+          <Select
+            label="Salle physique à affecter"
+            value={selectedRoomId}
+            onChange={(e) => setSelectedRoomId(e.target.value)}
+            options={[
+              { value: "", label: "Aucune salle (désaffecter)" },
+              ...salles.map((s) => ({
+                value: String(s.id),
+                label: `${s.nom} (${s.code}) — ${s.capacite_max} places [${s.batiment}]`,
+              })),
+            ]}
+          />
+        )}
+
+        {(type === "titulaire" || type === "both") && (
+          <Select
+            label="Enseignant titulaire à nommer"
+            value={selectedProfId}
+            onChange={(e) => setSelectedProfId(e.target.value)}
+            options={[
+              { value: "", label: "Aucun titulaire (vacant)" },
+              ...enseignants.map((ens) => ({
+                value: String(ens.id),
+                label: `${ens.nom} ${ens.prenom}`,
+              })),
+            ]}
+          />
+        )}
+
+        {isRoomOverloaded && (
+          <div className="p-3 rounded-[6px] bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-[13px] flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <strong className="font-semibold block">Risque de surcharge d&apos;effectif</strong>
+              <span className="text-[12px]">
+                La salle offre {currentSelectedRoom.capacite_max} places alors que la classe
+                compte {classStudentsCount} élèves.
               </span>
-            )}
+            </div>
           </div>
+        )}
 
-          {/* Step 2: Room selection (if applicable) */}
-          {(type === "room" || type === "both") && (
+        {isRoomInMaintenance && (
+          <div className="p-3 rounded-[6px] bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[13px] flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <label className="text-xs font-semibold text-blue-200 block mb-1">
-                Salle Physique à Affecter
-              </label>
-              <select
-                value={selectedRoomId}
-                onChange={(e) => setSelectedRoomId(e.target.value)}
-                className="w-full bg-[#0B1736] border border-blue-400/20 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-400"
-              >
-                <option value="">-- Aucune salle (Désaffecter) --</option>
-                {salles.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.nom} ({s.code}) - Capacité : {s.capacite_max} places [{s.batiment}]
-                  </option>
-                ))}
-              </select>
+              <strong className="font-semibold block">Salle en maintenance</strong>
+              <span className="text-[12px]">
+                Cette salle est signalée en état &laquo; {currentSelectedRoom.etat} &raquo;.
+              </span>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Step 3: Titulaire selection (if applicable) */}
-          {(type === "titulaire" || type === "both") && (
+        {otherClassesInRoom && otherClassesInRoom.length > 0 && (
+          <div className="p-3 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E40AF] text-[13px] flex items-start gap-2">
+            <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <label className="text-xs font-semibold text-blue-200 block mb-1">
-                Enseignant Titulaire à Nommer
-              </label>
-              <select
-                value={selectedProfId}
-                onChange={(e) => setSelectedProfId(e.target.value)}
-                className="w-full bg-[#0B1736] border border-blue-400/20 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-400"
-              >
-                <option value="">-- Aucun titulaire (Vacant) --</option>
-                {enseignants.map((ens) => (
-                  <option key={ens.id} value={ens.id}>
-                    {ens.nom} {ens.prenom} ({ens.specialite || "Enseignant"})
-                  </option>
-                ))}
-              </select>
+              <strong className="font-semibold block">Espace partagé</strong>
+              <span className="text-[12px]">
+                Également affectée à : {otherClassesInRoom.map((c) => c.nom).join(", ")}.
+              </span>
             </div>
-          )}
-
-          {/* Warnings and Conflicts Display */}
-          {isRoomOverloaded && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <div>
-                <strong className="block text-rose-300 font-bold">Risque de Surcharge d'Effectif !</strong>
-                <p className="text-[11px] opacity-90 mt-0.5">
-                  La salle offre <strong>{currentSelectedRoom.capacite_max} places</strong>, alors que la classe compte déjà <strong>{classStudentsCount} élèves inscrits</strong>.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {isRoomInMaintenance && (
-            <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-200 flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <div>
-                <strong className="block text-amber-300 font-bold">Salle en Travaux ou Maintenance</strong>
-                <p className="text-[11px] opacity-90 mt-0.5">
-                  Cette salle est actuellement signalée en état "{currentSelectedRoom.etat}".
-                </p>
-              </div>
-            </div>
-          )}
-
-          {otherClassesInRoom && otherClassesInRoom.length > 0 && (
-            <div className="p-3 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-200 flex items-start gap-2.5">
-              <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-              <div>
-                <strong className="block text-blue-300 font-bold">Espace Partagé</strong>
-                <p className="text-[11px] opacity-90 mt-0.5">
-                  Cette salle est également affectée à : {otherClassesInRoom.map((c) => c.nom).join(", ")}.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Reason / Motif */}
-          <div>
-            <label className="text-xs font-semibold text-blue-200 block mb-1">
-              Motif de l'affectation / Remarque d'audit
-            </label>
-            <input
-              type="text"
-              placeholder="ex: Rentrée scolaire, augmentation effectif, rotation de locaux..."
-              value={motif}
-              onChange={(e) => setMotif(e.target.value)}
-              className="w-full bg-[#0B1736] border border-blue-400/20 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-400"
-            />
           </div>
+        )}
 
-          {/* Footer Buttons */}
-          <div className="pt-3 border-t border-blue-400/20 flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-blue-400/25 text-blue-300 hover:bg-white/5"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold shadow-lg shadow-blue-500/25 transition flex items-center gap-2"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              Confirmer l'Affectation
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <Input
+          label="Motif de l'affectation"
+          placeholder="Ex : Rentrée scolaire, réorganisation..."
+          value={motif}
+          onChange={(e) => setMotif(e.target.value)}
+        />
+      </form>
+    </Modal>
   );
 }

@@ -1,111 +1,117 @@
 import React from "react";
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+
+const BADGE_VARIANTS = {
+  success: "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]",
+  emerald: "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]",
+  warning: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]",
+  amber: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]",
+  error: "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]",
+  rose: "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]",
+  info: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]",
+  blue: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]",
+  neutral: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]",
+  slate: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]",
+  purple: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]",
+};
+
 export function Badge({
   children,
-  variant = "slate",
-  size = "md",
-  dot = false,
+  variant = "neutral",
+  icon: Icon,
   className = "",
-  ...props
 }) {
-  const variantStyles = {
-    slate:
-      "bg-[#12305A]/45 backdrop-blur-md text-slate-700  border-[#94C5FF]/15",
-    blue: "bg-blue-500/15 text-blue-300 border-[#94C5FF]/15",
-    emerald: "bg-blue-600/15 text-emerald-300 border-emerald-500/30",
-    amber: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-    rose: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-    purple: "bg-purple-500/15 text-purple-300 border-purple-500/30",
-    indigo: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
-    sky: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-  };
-  const dotColorStyles = {
-    slate: "bg-slate-400",
-    blue: "bg-blue-400",
-    emerald: "bg-emerald-400",
-    amber: "bg-amber-400",
-    rose: "bg-rose-400",
-    purple: "bg-purple-400",
-    indigo: "bg-indigo-400",
-    sky: "bg-sky-400",
-  };
-  const sizeStyles = {
-    sm: "text-[10px] px-2 py-0.5 font-semibold tracking-wide",
-    md: "text-xs px-2.5 py-1 font-semibold",
-    lg: "text-xs sm:text-sm px-3 py-1.5 font-bold",
-  };
+  const variantClasses = BADGE_VARIANTS[variant] || BADGE_VARIANTS.neutral;
+
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[14px] border whitespace-nowrap select-none ${variantStyles[variant] || variantStyles.slate} ${sizeStyles[size]} ${className}`}
-      {...props}
+      className={`inline-flex items-center gap-1 h-[22px] px-2 rounded-full border text-[12px] font-medium leading-none whitespace-nowrap ${variantClasses} ${className}`}
     >
-      
-      {dot && (
-        <span
-          className={`w-1.5 h-1.5 rounded-[14px] shrink-0 ${dotColorStyles[variant] || dotColorStyles.slate}`}
-        />
-      )}
-      {children}
+      {Icon && <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />}
+      <span>{children}</span>
     </span>
   );
 }
+
 export function StatCard({
-  title,
+  label,
   value,
-  subtitle,
+  subvalue,
+  delta,
+  deltaLabel,
+  deltaPositive,
   icon: Icon,
-  iconColor = "blue",
-  trend,
-  trendPositive = true,
   onClick,
+  loading = false,
   className = "",
 }) {
-  const colorMap = {
-    blue: "bg-blue-500/15 text-blue-400 border-[#94C5FF]/15 group-hover:bg-blue-500/25",
-    emerald:
-      "bg-blue-600/15 text-emerald-400 border-emerald-500/20 group-hover:bg-blue-600/25",
-    amber:
-      "bg-amber-500/15 text-amber-400 border-amber-500/20 group-hover:bg-amber-500/25",
-    purple:
-      "bg-purple-500/15 text-purple-400 border-purple-500/20 group-hover:bg-purple-500/25",
-    rose: "bg-rose-500/15 text-rose-400 border-rose-500/20 group-hover:bg-rose-500/25",
-    sky: "bg-sky-500/15 text-sky-400 border-sky-500/20 group-hover:bg-sky-500/25",
-  };
+  if (loading) {
+    return (
+      <div
+        className={`bg-white border border-[#E5E7EB] rounded-[8px] p-4 flex flex-col justify-between min-h-[112px] ${className}`}
+      >
+        <div className="h-3.5 w-28 bg-[#F3F4F6] rounded animate-pulse" />
+        <div className="h-7 w-24 bg-[#F3F4F6] rounded animate-pulse mt-3" />
+        <div className="h-3 w-36 bg-[#F3F4F6] rounded animate-pulse mt-2" />
+      </div>
+    );
+  }
+
+  const hasDelta = delta !== undefined && delta !== null && delta !== "";
+  const numericDelta = typeof delta === "number" ? delta : parseFloat(String(delta));
+  const isNeutralDelta = Number.isNaN(numericDelta) || numericDelta === 0;
+  const isUp = deltaPositive !== undefined ? deltaPositive : numericDelta > 0;
+
+  const deltaColor = isNeutralDelta
+    ? "text-[#6B7280]"
+    : isUp
+    ? "text-[#065F46]"
+    : "text-[#991B1B]";
+
+  const Tag = onClick ? "button" : "div";
+
   return (
-    <div
+    <Tag
+      type={onClick ? "button" : undefined}
       onClick={onClick}
-      className={`p-3.5 sm:p-5 rounded-2xl bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 shadow-sm backdrop-blur-sm transition-all duration-200 group flex flex-col justify-between ${onClick ? "cursor-pointer hover:border-[#94C5FF]/15 hover:bg-[#12305A]/60 active:scale-[0.99]" : ""} ${className}`}
-    ><div><div className="flex items-start justify-between gap-2 mb-2"><span className="text-[11px] sm:text-xs font-semibold text-blue-300/70 tracking-wide line-clamp-1">
-            
-            {title}
-          </span>
-          {Icon && (
-            <div
-              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${colorMap[iconColor] || colorMap.blue}`}
-            ><Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" /></div>
-          )}
-        </div><div className="text-sm xs:text-base sm:text-xl lg:text-2xl font-black text-white font-heading tracking-tight truncate">
-          
+      className={`w-full text-left bg-white border border-[#E5E7EB] rounded-[8px] p-4 flex flex-col justify-between min-h-[112px] transition-colors ${
+        onClick
+          ? "hover:border-[#D1D5DB] hover:bg-[#F9FAFB] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+          : ""
+      } ${className}`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[13px] font-medium text-[#6B7280] leading-snug truncate">
+          {label}
+        </span>
+        {Icon && <Icon className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />}
+      </div>
+
+      <div className="mt-2 flex items-baseline justify-between gap-2 flex-wrap">
+        <span className="text-[24px] font-semibold text-[#111827] leading-[1.2] tabular-nums">
           {value}
-        </div></div>
-      {(subtitle || trend) && (
-        <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-2.5 pt-2 border-t border-[#94C5FF]/15 text-[10px] sm:text-[11px] text-blue-300/70">
-          
-          {trend && (
-            <span
-              className={`font-bold flex items-center gap-0.5 ${trendPositive ? "text-emerald-400" : "text-rose-400"}`}
-            >
-              
-              {trend}
+        </span>
+        {hasDelta && (
+          <span className={`inline-flex items-center gap-0.5 text-[12px] font-medium tabular-nums ${deltaColor}`}>
+            {isNeutralDelta ? (
+              <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : isUp ? (
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <ArrowDownRight className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+            <span>
+              {typeof delta === "number" && delta > 0 ? `+${delta}%` : typeof delta === "number" ? `${delta}%` : delta}
             </span>
-          )}
-          {subtitle && (
-            <span className="text-blue-300/70 truncate max-w-full">
-              
-              {trend ? `• ${subtitle}` : subtitle}
-            </span>
-          )}
-        </div>
+          </span>
+        )}
+      </div>
+
+      {(subvalue || deltaLabel) && (
+        <p className="mt-1.5 text-[12px] text-[#6B7280] truncate">
+          {subvalue || deltaLabel}
+        </p>
       )}
-    </div>
+    </Tag>
   );
 }

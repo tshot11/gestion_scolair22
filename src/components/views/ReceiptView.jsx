@@ -1,150 +1,195 @@
 import React from "react";
 import { useApp } from "../../context/AppContext";
-import {
-  ArrowLeft,
-  Printer,
-  CheckCircle2,
-  Sparkles,
-  QrCode,
-  Building2,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowLeft, Printer } from "lucide-react";
+import { Button, Card } from "../ui";
+import { formatDateFR } from "../../utils/format";
+
 export function ReceiptView() {
   const { selectedPaiementId, setCurrentView, data, currentUser } = useApp();
-  const isParentOrStudent = currentUser?.role_id === "parent" || currentUser?.role_id === "TUTEUR" || currentUser?.role === "TUTEUR" || currentUser?.role === "PARENT" || currentUser?.role_id === "eleve" || currentUser?.role === "ELEVE" || currentUser?.role === "Élève";
+  const isParentOrStudent =
+    currentUser?.role_id === "parent" ||
+    currentUser?.role_id === "TUTEUR" ||
+    currentUser?.role === "TUTEUR" ||
+    currentUser?.role === "PARENT" ||
+    currentUser?.role_id === "eleve" ||
+    currentUser?.role === "ELEVE" ||
+    currentUser?.role === "Élève";
 
   const paiement =
     (data?.paiements || []).find((p) => p.id === Number(selectedPaiementId)) ||
     (data?.paiements || [])[0];
-  const eleve = paiement
-    ? (data?.eleves || []).find((e) => e.id === paiement.eleve_id)
-    : null;
-  const classe = eleve
-    ? (data?.classes || []).find((c) => c.id === eleve.classe_id)
-    : null;
-  const frais = paiement
-    ? (data?.frais || []).find((f) => f.id === paiement.frais_id)
-    : null;
+  const eleve = paiement ? (data?.eleves || []).find((e) => e.id === paiement.eleve_id) : null;
+  const classe = eleve ? (data?.classes || []).find((c) => c.id === eleve.classe_id) : null;
+  const frais = paiement ? (data?.frais || []).find((f) => f.id === paiement.frais_id) : null;
+
   if (!paiement || !eleve) {
     return (
-      <div className="p-8 text-center"><p className="text-blue-300/70">
-          Quittance introuvable.
-        </p><button
+      <Card className="p-8 text-center max-w-md mx-auto">
+        <p className="text-[14px] text-[#6B7280]">Quittance introuvable.</p>
+        <Button
+          variant="primary"
+          size="sm"
+          icon={ArrowLeft}
           onClick={() => setCurrentView(isParentOrStudent ? "parents" : "finance")}
-          className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs"
+          className="mt-4"
         >
-          
           Retour
-        </button></div>
+        </Button>
+      </Card>
     );
   }
+
   return (
-    <div className="p-4 sm:p-6 space-y-6 max-w-3xl mx-auto pb-24 sm:pb-8">
-      
-      {/* Action Bar */}
-      <div className="flex items-center justify-between no-print"><button
+    <div className="space-y-6 max-w-3xl mx-auto pb-20 sm:pb-8">
+      <div className="flex items-center justify-between no-print">
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={ArrowLeft}
           onClick={() => setCurrentView(isParentOrStudent ? "parents" : "finance")}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-blue-300 hover:text-white px-3 py-1.5 rounded-xl bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 transition"
-        ><ArrowLeft className="w-4 h-4" /><span>Retour</span></button><button
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition active:scale-95"
-        ><Printer className="w-4 h-4" /><span>Imprimer la Quittance</span></button></div>
-      {/* Official Receipt Card (Figma / Material Print-Ready Style) */}
-      <div className="bg-[#12305A]/45 backdrop-blur-md border-2 border-[#94C5FF]/15 rounded-2xl p-6 sm:p-8 shadow-2xl text-blue-100 relative overflow-hidden bulletin-page">
-        
-        {/* DRC Emblem & Header */}
-        <div className="text-center border-b-2 border-[#94C5FF]/15 pb-5 mb-6 space-y-1"><div className="text-[11px] font-bold uppercase tracking-widest text-blue-300/70">
-            
+        >
+          Retour
+        </Button>
+        <Button variant="primary" size="sm" icon={Printer} onClick={() => window.print()}>
+          Imprimer la quittance
+        </Button>
+      </div>
+
+      <div className="bg-white border border-[#E5E7EB] print:border-slate-300 rounded-[8px] print:rounded-none p-6 sm:p-8 text-[#111827] relative overflow-hidden bulletin-page">
+        <div className="text-center border-b-2 border-[#E5E7EB] print:border-slate-300 pb-5 mb-6 space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#374151]">
             RÉPUBLIQUE DÉMOCRATIQUE DU CONGO
-          </div><div className="text-xs text-blue-300/70">
-            
-            Ministère de l'Éducation Nationale et Nouvelle Citoyenneté
-          </div><h2 className="text-xl sm:text-2xl font-black text-white uppercase font-heading tracking-tight mt-1">
-            
+          </div>
+          <div className="text-[12px] text-[#6B7280]">
+            Ministère de l&apos;Éducation Nationale et Nouvelle Citoyenneté
+          </div>
+          <h2 className="text-[20px] sm:text-[22px] font-semibold text-[#111827] uppercase tracking-tight mt-1">
             {(data?.ecoleConfig || {}).nom}
-          </h2><div className="text-xs text-blue-400 font-mono">
-            
-            {(data?.ecoleConfig || {}).code_ministeriel} •
+          </h2>
+          <div className="text-[12px] text-[#1D4ED8] print:text-slate-700 font-mono">
+            {(data?.ecoleConfig || {}).code_ministeriel} •{" "}
             {(data?.ecoleConfig || {}).province_educationnelle}
-          </div><div className="inline-block mt-3 px-4 py-1 rounded-[14px] bg-blue-500/15 border border-blue-500/30 text-blue-400 font-bold text-xs uppercase tracking-wider">
-            
+          </div>
+          <div className="inline-block mt-3 px-4 py-1 rounded-[6px] bg-[#EFF6FF] print:bg-slate-100 border border-[#BFDBFE] print:border-slate-300 text-[#1E40AF] print:text-black font-semibold text-[12px] uppercase tracking-wider">
             QUITTANCE OFFICIELLE DE PAIEMENT
-          </div></div>
-        {/* Reference & Date Banner */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 mb-6 text-xs font-mono"><div><span className="text-blue-300/70 text-[10px] block">
-              N° DE QUITTANCE
-            </span><span className="font-bold text-white text-sm">
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-[6px] bg-[#F9FAFB] print:bg-transparent border border-[#E5E7EB] print:border-slate-300 mb-6 text-[13px]">
+          <div>
+            <span className="text-[#6B7280] text-[11px] block">N° DE QUITTANCE</span>
+            <span className="font-mono font-semibold text-[#111827] tabular-nums">
               {paiement.reference}
-            </span></div><div><span className="text-blue-300/70 text-[10px] block">
-              DATE D'ENCAISSEMENT
-            </span><span className="font-bold text-white">
-              {paiement.date_paiement}
-            </span></div><div className="col-span-2 sm:col-span-1"><span className="text-blue-300/70 text-[10px] block">
-              MODE DE RÈGLEMENT
-            </span><span className="font-bold text-blue-400">
-              {paiement.mode}
-            </span></div></div>
-        {/* Student & Guardian Info */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-xs"><div className="p-4 rounded-2xl bg-[#12305A]/45 backdrop-blur-md/30 border border-[#94C5FF]/15 space-y-1.5"><span className="text-[10px] font-bold uppercase text-blue-300/70 tracking-wider">
+            </span>
+          </div>
+          <div>
+            <span className="text-[#6B7280] text-[11px] block">DATE D&apos;ENCAISSEMENT</span>
+            <span className="font-semibold text-[#111827] tabular-nums">
+              {formatDateFR(paiement.date_paiement)}
+            </span>
+          </div>
+          <div className="col-span-2 sm:col-span-1">
+            <span className="text-[#6B7280] text-[11px] block">MODE DE RÈGLEMENT</span>
+            <span className="font-semibold text-[#1D4ED8] print:text-black">{paiement.mode}</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-[13px]">
+          <div className="p-4 rounded-[6px] bg-[#F9FAFB] print:bg-transparent border border-[#E5E7EB] print:border-slate-300 space-y-1.5">
+            <span className="text-[11px] font-semibold uppercase text-[#6B7280] tracking-wider">
               IDENTIFICATION ÉLÈVE
-            </span><div className="text-base font-extrabold text-white font-heading">
-              
+            </span>
+            <div className="text-[15px] font-semibold text-[#111827]">
               {eleve.nom} {eleve.prenom}
-            </div><div className="text-slate-700">
-              
-              Matricule :
-              <strong className="font-mono text-blue-400">
+            </div>
+            <div className="text-[#374151]">
+              Matricule :{" "}
+              <strong className="font-mono text-[#1D4ED8] print:text-black tabular-nums">
                 {eleve.matricule}
-              </strong></div><div className="text-slate-700">
-              
-              Classe : <strong>{classe?.nom}</strong></div></div><div className="p-4 rounded-2xl bg-[#12305A]/45 backdrop-blur-md/30 border border-[#94C5FF]/15 space-y-1.5"><span className="text-[10px] font-bold uppercase text-blue-300/70 tracking-wider">
+              </strong>
+            </div>
+            <div className="text-[#374151]">
+              Classe : <strong className="font-medium text-[#111827]">{classe?.nom}</strong>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-[6px] bg-[#F9FAFB] print:bg-transparent border border-[#E5E7EB] print:border-slate-300 space-y-1.5">
+            <span className="text-[11px] font-semibold uppercase text-[#6B7280] tracking-wider">
               PARENT / PAYEUR
-            </span><div className="text-sm font-bold text-white">
-              
-              {eleve.nom_parent || "Tuteur Légal"}
-            </div><div className="text-slate-700">
-              
-              Téléphone : {eleve.telephone}
-            </div><div className="text-blue-300/70">
-              
-              Adresse : {eleve.adresse}
-            </div></div></div>
-        {/* Payment Line Item Table */}
-        <div className="border border-[#94C5FF]/15 rounded-2xl overflow-hidden mb-6"><table className="w-full text-left text-xs"><thead className="bg-[#12305A]/45 backdrop-blur-md text-slate-700 font-bold border-b border-[#94C5FF]/15"><tr><th className="p-3">Description du Frais Scolaire</th><th className="p-3">Période / Échéance</th><th className="p-3 text-right">Montant Encaissé</th></tr></thead><tbody className="divide-y divide-blue-500/20"><tr><td className="p-3 font-semibold text-white">
-                  
-                  {frais?.nom || "Frais de Minerval / Scolarité"}
-                </td><td className="p-3 text-blue-300/70">
-                  
+            </span>
+            <div className="text-[14px] font-semibold text-[#111827]">
+              {eleve.nom_parent || "Tuteur légal"}
+            </div>
+            <div className="text-[#374151] tabular-nums">Téléphone : {eleve.telephone}</div>
+            <div className="text-[#6B7280]">Adresse : {eleve.adresse}</div>
+          </div>
+        </div>
+
+        <div className="border border-[#E5E7EB] print:border-slate-300 rounded-none overflow-hidden mb-6">
+          <table className="w-full text-left text-[13px] border-collapse">
+            <thead className="bg-[#F9FAFB] print:bg-slate-100 text-[#374151] font-semibold border-b border-[#E5E7EB] print:border-slate-300">
+              <tr>
+                <th className="p-3">Description du frais scolaire</th>
+                <th className="p-3">Période / Échéance</th>
+                <th className="p-3 text-right">Montant encaissé</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5E7EB]">
+              <tr>
+                <td className="p-3 font-medium text-[#111827]">
+                  {frais?.nom || "Frais de minerval / scolarité"}
+                </td>
+                <td className="p-3 text-[#6B7280] tabular-nums">
                   Année {(data?.ecoleConfig || {}).annee_courante}
-                </td><td className="p-3 text-right font-mono font-extrabold text-blue-400 text-sm">
-                  
-                  {Number(paiement.montant_paye).toLocaleString("fr-FR")}
-                  CDF
-                </td></tr></tbody><tfoot className="bg-blue-500/10 font-bold border-t border-[#94C5FF]/15"><tr><td
-                  colSpan={2}
-                  className="p-3 text-right uppercase text-slate-700"
-                >
+                </td>
+                <td className="p-3 text-right font-mono font-semibold text-[#1D4ED8] print:text-black tabular-nums">
+                  {Number(paiement.montant_paye).toLocaleString("fr-FR")} CDF
+                </td>
+              </tr>
+            </tbody>
+            <tfoot className="bg-[#EFF6FF] print:bg-slate-100 font-semibold border-t border-[#E5E7EB] print:border-slate-300">
+              <tr>
+                <td colSpan={2} className="p-3 text-right uppercase text-[#374151]">
                   TOTAL PAYÉ :
-                </td><td className="p-3 text-right text-base text-blue-400 font-mono">
-                  
-                  {Number(paiement.montant_paye).toLocaleString("fr-FR")}
-                  CDF
-                </td></tr></tfoot></table></div>
-        {/* Footer with Signatures & QR Code */}
-        <div className="pt-4 border-t-2 border-[#94C5FF]/15 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-blue-300/70"><div className="flex items-center gap-3"><div className="w-16 h-16 rounded-xl bg-white p-1 flex items-center justify-center">
-              
-              {/* QR Code Symbol */}
-              <div className="w-full h-full border border-black flex flex-col items-center justify-center text-[7px] text-black font-mono font-bold leading-tight text-center"><span>RDC-SEC</span> <span>{paiement.reference}</span><span>OK</span></div></div><div className="text-[11px] leading-tight"><span className="text-white font-bold block">
-                Vérification de Sécurité
-              </span><span>
-                Scannez pour authentifier la quittance sur le serveur de
-                l'établissement.
-              </span></div></div><div className="text-center sm:text-right space-y-1"><div className="text-[11px] text-blue-300/70">
-              Pour la Direction / Caisse Centrale
-            </div><div className="font-bold text-white uppercase text-xs pt-4">
-              Le Comptable de l'École
-            </div><div className="text-[10px] text-blue-400 font-mono">
+                </td>
+                <td className="p-3 text-right text-[15px] text-[#1D4ED8] print:text-black font-mono tabular-nums">
+                  {Number(paiement.montant_paye).toLocaleString("fr-FR")} CDF
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div className="pt-4 border-t-2 border-[#E5E7EB] print:border-slate-300 flex flex-col sm:flex-row items-center justify-between gap-6 text-[12px] text-[#6B7280]">
+          <div className="flex items-center gap-3">
+            <div className="w-16 h-16 rounded-[6px] bg-white border border-[#E5E7EB] p-1 flex items-center justify-center">
+              <div className="w-full h-full border border-[#111827] flex flex-col items-center justify-center text-[7px] text-[#111827] font-mono font-bold leading-tight text-center">
+                <span>RDC-SEC</span>
+                <span>{paiement.reference}</span>
+                <span>OK</span>
+              </div>
+            </div>
+            <div className="leading-tight">
+              <span className="text-[#111827] font-semibold block">
+                Vérification de sécurité
+              </span>
+              <span>
+                Scannez pour authentifier la quittance sur le serveur de l&apos;établissement.
+              </span>
+            </div>
+          </div>
+
+          <div className="text-center sm:text-right space-y-1">
+            <div>Pour la Direction / Caisse Centrale</div>
+            <div className="font-semibold text-[#111827] uppercase pt-4">
+              Le Comptable de l&apos;École
+            </div>
+            <div className="text-[11px] text-[#1D4ED8] print:text-slate-700 font-mono">
               SCEAU & SIGNATURE NUMÉRIQUE
-            </div></div></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

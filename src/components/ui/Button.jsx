@@ -1,66 +1,82 @@
 import React from "react";
+import { Loader2 } from "lucide-react";
+
+const VARIANT_CLASSES = {
+  primary:
+    "bg-[#1D4ED8] text-white border border-transparent hover:bg-[#1E40AF] active:bg-[#1E3A8A] disabled:bg-[#1D4ED8]/50",
+  secondary:
+    "bg-white text-[#111827] border border-[#E5E7EB] hover:bg-[#F9FAFB] active:bg-[#F3F4F6] disabled:text-[#9CA3AF]",
+  outline:
+    "bg-white text-[#111827] border border-[#E5E7EB] hover:bg-[#F9FAFB] active:bg-[#F3F4F6] disabled:text-[#9CA3AF]",
+  tertiary:
+    "bg-transparent text-[#374151] border border-transparent hover:bg-[#F3F4F6] hover:text-[#111827] active:bg-[#E5E7EB]/60",
+  ghost:
+    "bg-transparent text-[#6B7280] border border-transparent hover:bg-[#F3F4F6] hover:text-[#111827] active:bg-[#E5E7EB]/60",
+  destructive:
+    "bg-[#DC2626] text-white border border-transparent hover:bg-[#B91C1C] active:bg-[#991B1B] disabled:bg-[#DC2626]/50",
+  danger:
+    "bg-[#DC2626] text-white border border-transparent hover:bg-[#B91C1C] active:bg-[#991B1B] disabled:bg-[#DC2626]/50",
+  destructiveOutline:
+    "bg-white text-[#DC2626] border border-[#FECACA] hover:bg-[#FEF2F2] active:bg-[#FEE2E2]",
+};
+
+const SIZE_CLASSES = {
+  sm: "h-8 px-3 text-[13px] gap-1.5",
+  md: "h-10 px-4 text-[14px] gap-2",
+  lg: "h-11 px-4 text-[14px] gap-2",
+};
+
+const ICON_ONLY_SIZE_CLASSES = {
+  sm: "h-8 w-8 p-0",
+  md: "h-10 w-10 p-0",
+  lg: "h-11 w-11 p-0",
+};
+
 export function Button({
   children,
   variant = "primary",
   size = "md",
   className = "",
-  disabled = false,
   isLoading = false,
+  loading = false,
+  disabled = false,
+  disabledReason,
   icon: Icon,
-  iconPosition = "left",
-  onClick,
+  iconOnly = false,
+  title,
+  "aria-label": ariaLabel,
   type = "button",
-  fullWidth = false,
   ...props
 }) {
-  const baseStyles =
-    "inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 select-none";
-  const sizeStyles = {
-    sm: "text-xs px-3 py-1.5 gap-1.5",
-    md: "text-xs sm:text-sm px-4 py-2.5 gap-2",
-    lg: "text-sm sm:text-base px-5 py-3 gap-2.5",
-  };
-  const variantStyles = {
-    primary:
-      "bg-blue-600/90 hover:bg-emerald-400 backdrop-blur-md text-white shadow-sm hover:shadow-md focus:ring-emerald-400 border border-emerald-400/50",
-    secondary:
-      "bg-[#12305A]/45 hover:bg-[#12305A]/45 backdrop-blur-md text-blue-900 hover:text-blue-600 :text-white border border-[#94C5FF]/15 focus:ring-blue-400/50 shadow-sm",
-    outline:
-      "bg-transparent hover:bg-[#12305A]/45 backdrop-blur-md text-slate-700  hover:text-white border border-[#94C5FF]/15 focus:ring-blue-400/50",
-    ghost:
-      "bg-transparent hover:bg-blue-500/10 text-blue-300/70  hover:text-blue-100 border border-transparent focus:ring-slate-700",
-    danger:
-      "bg-rose-600 hover:bg-rose-500 text-white shadow-md shadow-rose-600/25 focus:ring-rose-500 border border-rose-500/30",
-    success:
-      "bg-blue-700 hover:bg-blue-600 text-white shadow-md shadow-emerald-600/25 focus:ring-emerald-500 border border-emerald-500/30",
-    amber:
-      "bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-600/25 focus:ring-amber-500 border border-amber-500/30",
-    white:
-      "bg-white hover:bg-slate-100 text-blue-100 shadow-md shadow-black/10 focus:ring-white border border-[#94C5FF]/15 font-semibold",
-  };
-  const widthStyle = fullWidth ? "w-full" : "";
+  const effectiveLoading = Boolean(isLoading || loading);
+  const isDisabled = disabled || effectiveLoading;
+  const variantClass = VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary;
+  const sizeClass = iconOnly
+    ? ICON_ONLY_SIZE_CLASSES[size] || ICON_ONLY_SIZE_CLASSES.md
+    : SIZE_CLASSES[size] || SIZE_CLASSES.md;
+
+  const resolvedTitle = isDisabled && disabledReason ? disabledReason : title || (iconOnly ? ariaLabel : undefined);
+
   return (
     <button
       type={type}
-      disabled={disabled || isLoading}
-      onClick={onClick}
-      className={`${baseStyles} ${sizeStyles[size]} ${variantStyles[variant]} ${widthStyle} ${className}`}
+      disabled={isDisabled}
+      title={resolvedTitle}
+      aria-label={ariaLabel || (iconOnly && typeof children === "string" ? children : undefined)}
+      aria-busy={effectiveLoading ? "true" : undefined}
+      className={`inline-flex items-center justify-center rounded-[6px] font-medium transition-colors duration-150 select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
+        isDisabled ? "opacity-55 cursor-not-allowed" : "cursor-pointer"
+      } ${variantClass} ${sizeClass} ${className}`}
       {...props}
     >
-      
-      {isLoading ? (
-        <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-[14px] animate-spin shrink-0"></span>
-      ) : Icon && iconPosition === "left" ? (
-        <Icon
-          className={`${size === "sm" ? "w-3.5 h-3.5" : size === "lg" ? "w-5 h-5" : "w-4 h-4"} shrink-0`}
-        />
+      {effectiveLoading ? (
+        <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+      ) : Icon ? (
+        <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
       ) : null}
-      <span>{children}</span>
-      {!isLoading && Icon && iconPosition === "right" ? (
-        <Icon
-          className={`${size === "sm" ? "w-3.5 h-3.5" : size === "lg" ? "w-5 h-5" : "w-4 h-4"} shrink-0`}
-        />
-      ) : null}
+      {!iconOnly && children !== undefined && children !== null && (
+        <span className="truncate">{children}</span>
+      )}
     </button>
   );
 }

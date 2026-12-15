@@ -1,37 +1,38 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useApp } from "../../context/AppContext";
+import { ShieldAlert, Plus, CheckCircle2 } from "lucide-react";
 import {
-  ShieldAlert,
-  Plus,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
-  X,
-  Search,
-  UserX,
-} from "lucide-react";
-export function DisciplineView() {
-  const {
-    data,
-    addIncident,
-    closeIncident,
-    setCurrentView,
-    setSelectedEleveId,
-    currentUser,
-  } = useApp();
-  
-  const isParent = currentUser?.role_id === "parent" || currentUser?.role_id === "TUTEUR" || currentUser?.role === "TUTEUR" || currentUser?.role === "PARENT";
-  
-  let incidentsToDisplay = data?.incidents || [];
-  
-  if (isParent) {
-    const parentChildrenIds = (data?.eleves || [])
-      .filter((e) => e.email_tuteur === currentUser.email || e.id === currentUser.eleve_id)
-      .map(e => e.id);
-      
-    incidentsToDisplay = incidentsToDisplay.filter(inc => parentChildrenIds.includes(inc.eleve_id));
-  }
+  PageHeader,
+  Table,
+  Button,
+  Badge,
+  Modal,
+  Input,
+  Select,
+  Textarea,
+  RequiredFieldsNotice,
+} from "../ui";
+import { formatDateFR } from "../../utils/format";
 
+const SANCTION_LABELS = {
+  avertissement: "Avertissement",
+  blâme: "Blâme officiel",
+  retenue: "Retenue",
+  exclusion_temporaire: "Exclusion temporaire",
+  exclusion_definitive: "Exclusion définitive",
+};
+
+export function DisciplineView() {
+  const { data, addIncident, closeIncident, currentUser } = useApp();
+
+  const isParent =
+    currentUser?.role_id === "parent" ||
+    currentUser?.role_id === "TUTEUR" ||
+    currentUser?.role === "TUTEUR" ||
+    currentUser?.role === "PARENT";
+
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState({
     eleve_id: (data?.eleves || [])[0]?.id || 1,
@@ -40,9 +41,38 @@ export function DisciplineView() {
     sanction: "",
     rapporte_par: "Préfet des Études",
   });
+
+  const incidentsToDisplay = useMemo(() => {
+    let list = data?.incidents || [];
+    if (isParent) {
+      const parentChildrenIds = (data?.eleves || [])
+        .filter((e) => e.email_tuteur === currentUser.email || e.id === currentUser.eleve_id)
+        .map((e) => e.id);
+      list = list.filter((inc) => parentChildrenIds.includes(inc.eleve_id));
+    }
+
+    return list.filter((inc) => {
+      const eleve = (data?.eleves || []).find((e) => e.id === inc.eleve_id);
+      const q = search.trim().toLowerCase();
+      const matchSearch =
+        !q ||
+        `${eleve?.nom || ""} ${eleve?.prenom || ""} ${inc.description || ""} ${
+          inc.sanction || ""
+        }`
+          .toLowerCase()
+          .includes(q);
+      const isClosed = Boolean(inc.date_cloture);
+      const matchStatus =
+        statusFilter === "all" ||
+        (statusFilter === "closed" && isClosed) ||
+        (statusFilter === "open" && !isClosed);
+      return matchSearch && matchStatus;
+    });
+  }, [data?.incidents, data?.eleves, isParent, currentUser, search, statusFilter]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.description) return;
+    if (!form.description.trim()) return;
     addIncident(form);
     setIsModalOpen(false);
     setForm({
@@ -53,149 +83,214 @@ export function DisciplineView() {
       rapporte_par: "Préfet des Études",
     });
   };
-  return (
-    <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto pb-24 sm:pb-8">
-      
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">        <div><h2 className="text-xl sm:text-2xl font-extrabold text-white font-heading">
-            
-            {isParent ? "Dossier Disciplinaire" : "Discipline & Registre des Sanctions"}
-          </h2><p className="text-xs sm:text-sm text-blue-300/70">
-            
-            {isParent ? "Historique de conduite de votre enfant." : "Suivi des conduites scolaires, avertissements et décisions du conseil"}
-          </p></div>{ !isParent && <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition active:scale-95"
-        ><Plus className="w-4 h-4" /> Consigner un Incident
-        </button>}</div>
-      {/* Incidents List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        
-        {incidentsToDisplay.length === 0 && (
-          <div className="col-span-full p-10 text-center text-blue-300/50 bg-[#12305A]/30 rounded-2xl border border-[#94C5FF]/10 flex flex-col items-center gap-3">
-            <ShieldAlert className="w-10 h-10 opacity-30" />
-            <p>Aucun dossier disciplinaire disponible.</p>
+
+  const columns = [
+    {
+      key: "eleve_id",
+      label: "Élève",
+      render: (inc) => {
+        const eleve = (data?.eleves || []).find((e) => e.id === inc.eleve_id);
+        const classe = eleve
+          ? (data?.classes || []).find((c) => c.id === eleve.classe_id)
+          : null;
+        return (
+          <div>
+            <div className="font-medium text-[#111827]">
+              {eleve ? `${eleve.nom} ${eleve.prenom}` : "Élève"}
+            </div>
+            <div className="text-[12px] text-[#6B7280]">{classe?.nom || "—"}</div>
           </div>
-        )}
-        {incidentsToDisplay.map((inc) => {
-          const eleve = (data?.eleves || []).find((e) => e.id === inc.eleve_id);
-          const classe = eleve
-            ? (data?.classes || []).find((c) => c.id === eleve.classe_id)
-            : null;
-          const isClosed = !!inc.date_cloture;
-          return (
-            <div
-              key={inc.id}
-              className="bg-blue-500/10 rounded-2xl border border-[#94C5FF]/15 p-5 space-y-4 flex flex-col justify-between"
-            ><div className="space-y-3"><div className="flex items-start justify-between gap-2"><div className="flex items-center gap-2.5"><div className="w-10 h-10 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xs shrink-0"><ShieldAlert className="w-5 h-5" /></div><div><h3 className="text-sm font-bold text-white font-heading">
-                        
-                        {eleve ? `${eleve.nom} ${eleve.prenom}` : "Élève"}
-                      </h3><div className="text-[11px] text-blue-300/70">
-                        
-                        {classe?.nom} • {inc.date}
-                      </div></div></div><span
-                    className={`px-2.5 py-0.5 rounded-[14px] text-[10px] font-bold uppercase tracking-wider ${isClosed ? "bg-blue-500/20 text-blue-300 border border-blue-500/30" : "bg-blue-500/20 text-blue-300 border border-blue-500/30"}`}
-                  >
-                    
-                    {isClosed ? "Régularisé" : inc.type}
-                  </span></div><p className="text-xs text-blue-100 bg-[#12305A]/45 backdrop-blur-md p-3 rounded-2xl border border-[#94C5FF]/15">
-                  
-                  {inc.description}
-                </p><div className="text-xs text-blue-300 bg-blue-500/10 p-3 rounded-2xl border border-blue-500/20"><strong className="block text-[10px] uppercase text-blue-400 mb-0.5">
-                    Sanction / Mesure :
-                  </strong>
-                  {inc.sanction}
-                </div></div><div className="flex items-center justify-between pt-3 border-t border-[#94C5FF]/15 text-xs text-blue-300/70"><span>
-                  Rapporté par : <strong>{inc.rapporte_par}</strong>
-                </span>
-                {!isClosed && !isParent ? (
-                  <button
-                    onClick={() => closeIncident(inc.id)}
-                    className="px-3 py-1 rounded-xl bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white font-semibold transition border border-blue-500/30"
-                  >
-                    
-                    Clôturer dossier
-                  </button>
-                ) : isClosed ? (
-                  <span className="text-blue-400 font-mono text-[10px]">
-                    Clôturé le {inc.date_cloture}
-                  </span>
-                ) : <span className="text-rose-400 font-mono text-[10px]">Dossier Actif</span>}
-              </div></div>
-          );
-        })}
-      </div>
-      {/* Modal: New Incident */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"><div className="bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-2xl w-full max-w-lg shadow-2xl p-6"><div className="flex items-center justify-between pb-4 border-b border-[#94C5FF]/15"><h3 className="text-base font-bold text-white font-heading">
-                Consigner un Incident Disciplinaire
-              </h3><button
-                onClick={() => setIsModalOpen(false)}
-                className="text-blue-300 hover:text-white"
-              ><X className="w-5 h-5" /></button></div><form onSubmit={handleSubmit} className="space-y-4 py-4"><div><label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Élève concerné *
-                </label><select
-                  value={form.eleve_id}
-                  onChange={(e) =>
-                    setForm({ ...form, eleve_id: Number(e.target.value) })
-                  }
-                  className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                >
-                  
-                  {(data?.eleves || []).map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.nom} {e.prenom} ({e.matricule})
-                    </option>
-                  ))}
-                </select></div><div><label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Type de sanction
-                </label><select
-                  value={form.type}
-                  onChange={(e) => setForm({ ...form, type: e.target.value })}
-                  className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                ><option value="avertissement">
-                    Avertissement verbal / écrit
-                  </option><option value="blâme">Blâme officiel</option><option value="retenue">Retenue / Consigne</option><option value="exclusion_temporaire">
-                    Exclusion temporaire (1-3 jours)
-                  </option><option value="exclusion_definitive">
-                    Exclusion définitive
-                  </option></select></div><div><label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Description des faits *
-                </label><textarea
-                  required
-                  rows={3}
-                  value={form.description}
-                  onChange={(e) =>
-                    setForm({ ...form, description: e.target.value })
-                  }
-                  placeholder="Circonstances, lieu, comportement..."
-                  className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                /></div><div><label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Sanction / Mesure réparatrice *
-                </label><input
-                  type="text"
-                  required
-                  value={form.sanction}
-                  onChange={(e) =>
-                    setForm({ ...form, sanction: e.target.value })
-                  }
-                  placeholder="Ex: Travail d'intérêt général et convocation des parents"
-                  className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                /></div><div className="flex justify-end gap-2 pt-4 border-t border-[#94C5FF]/15"><button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-[#12305A]/45 backdrop-blur-md text-slate-700 text-xs font-semibold"
-                >
-                  
-                  Annuler
-                </button><button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-500 transition"
-                >
-                  
-                  Enregistrer l'Incident
-                </button></div></form></div></div>
-      )}
+        );
+      },
+    },
+    {
+      key: "date",
+      label: "Date",
+      sortable: true,
+      render: (inc) => (
+        <span className="tabular-nums text-[#374151]">{formatDateFR(inc.date)}</span>
+      ),
+    },
+    {
+      key: "type",
+      label: "Nature",
+      render: (inc) => (
+        <Badge
+          variant={
+            inc.type === "exclusion_definitive" || inc.type === "exclusion_temporaire"
+              ? "error"
+              : "warning"
+          }
+        >
+          {SANCTION_LABELS[inc.type] || inc.type}
+        </Badge>
+      ),
+    },
+    {
+      key: "description",
+      label: "Faits et sanction",
+      render: (inc) => (
+        <div className="max-w-sm">
+          <div className="text-[13px] text-[#111827] truncate">{inc.description}</div>
+          {inc.sanction && (
+            <div className="text-[12px] text-[#6B7280] truncate">
+              Mesure : {inc.sanction}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "rapporte_par",
+      label: "Rapporté par",
+      render: (inc) => <span className="text-[#374151]">{inc.rapporte_par || "—"}</span>,
+    },
+    {
+      key: "statut",
+      label: "Statut",
+      render: (inc) =>
+        inc.date_cloture ? (
+          <Badge variant="success">Régularisé ({formatDateFR(inc.date_cloture)})</Badge>
+        ) : (
+          <Badge variant="error">Actif</Badge>
+        ),
+    },
+  ];
+
+  const activeChips = [];
+  if (statusFilter !== "all") {
+    activeChips.push({
+      key: "status",
+      label: statusFilter === "open" ? "Statut : Actif" : "Statut : Régularisé",
+      onRemove: () => setStatusFilter("all"),
+    });
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={isParent ? "Dossier disciplinaire" : "Discipline et registre des sanctions"}
+        subtitle={
+          isParent
+            ? "Historique de conduite de votre enfant."
+            : "Suivi des conduites scolaires, avertissements et décisions du conseil."
+        }
+        action={
+          !isParent && (
+            <Button variant="primary" icon={Plus} onClick={() => setIsModalOpen(true)}>
+              Consigner un incident
+            </Button>
+          )
+        }
+      />
+
+      <Table
+        data={incidentsToDisplay}
+        columns={columns}
+        searchValue={search}
+        onSearchChange={(e) => setSearch(e.target.value)}
+        searchPlaceholder="Rechercher un élève, un motif ou une sanction..."
+        filters={[
+          {
+            key: "status",
+            label: "Statut",
+            value: statusFilter,
+            onChange: setStatusFilter,
+            options: [
+              { value: "all", label: "Tous les statuts" },
+              { value: "open", label: "Dossiers actifs" },
+              { value: "closed", label: "Dossiers régularisés" },
+            ],
+          },
+        ]}
+        activeFilterChips={activeChips}
+        onResetFilters={() => {
+          setSearch("");
+          setStatusFilter("all");
+        }}
+        emptyTitle="Aucun dossier disciplinaire"
+        emptyDescription="Aucun incident disciplinaire enregistré pour ces critères."
+        rowActions={
+          !isParent
+            ? (inc) =>
+                !inc.date_cloture
+                  ? [
+                      {
+                        key: "close",
+                        label: "Clôturer le dossier",
+                        icon: CheckCircle2,
+                        onClick: () => closeIncident(inc.id),
+                      },
+                    ]
+                  : []
+            : undefined
+        }
+      />
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="Consigner un incident disciplinaire"
+        subtitle="Enregistrez les faits et la mesure prise."
+        size="md"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
+              Annuler
+            </Button>
+            <Button type="submit" form="incident-create-form" variant="primary">
+              Enregistrer l&apos;incident
+            </Button>
+          </>
+        }
+      >
+        <form id="incident-create-form" onSubmit={handleSubmit} className="space-y-4">
+          <RequiredFieldsNotice />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Select
+              label="Élève concerné"
+              required
+              value={form.eleve_id}
+              onChange={(e) => setForm({ ...form, eleve_id: Number(e.target.value) })}
+              options={(data?.eleves || []).map((e) => ({
+                value: String(e.id),
+                label: `${e.nom} ${e.prenom} (${e.matricule})`,
+              }))}
+            />
+
+            <Select
+              label="Type de sanction"
+              value={form.type}
+              onChange={(e) => setForm({ ...form, type: e.target.value })}
+              options={[
+                { value: "avertissement", label: "Avertissement verbal / écrit" },
+                { value: "blâme", label: "Blâme officiel" },
+                { value: "retenue", label: "Retenue / Consigne" },
+                { value: "exclusion_temporaire", label: "Exclusion temporaire (1-3 jours)" },
+                { value: "exclusion_definitive", label: "Exclusion définitive" },
+              ]}
+            />
+          </div>
+
+          <Textarea
+            label="Description des faits"
+            required
+            rows={3}
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="Circonstances, lieu, comportement..."
+          />
+
+          <Input
+            label="Sanction / Mesure réparatrice"
+            required
+            value={form.sanction}
+            onChange={(e) => setForm({ ...form, sanction: e.target.value })}
+            placeholder="Ex : Travail d'intérêt général et convocation des parents"
+          />
+        </form>
+      </Modal>
     </div>
   );
 }

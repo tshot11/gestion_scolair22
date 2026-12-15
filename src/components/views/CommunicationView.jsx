@@ -1,27 +1,32 @@
 import React, { useState } from "react";
 import { useApp } from "../../context/AppContext";
+import { CheckCheck, Plus, Mail } from "lucide-react";
 import {
-  MessageSquare,
-  Send,
-  Search,
-  Bell,
-  Mail,
-  CheckCheck,
-  Sparkles,
-  Plus,
-} from "lucide-react";
+  PageHeader,
+  Card,
+  SearchInput,
+  Badge,
+  Button,
+  Modal,
+  Select,
+  Input,
+  Textarea,
+  EmptyState,
+  RequiredFieldsNotice,
+} from "../ui";
+import { formatDateFR } from "../../utils/format";
+
 export function CommunicationView() {
-  const { data, addMessage, showToast } = useApp();
+  const { data, addMessage } = useApp();
   const [search, setSearch] = useState("");
-  const [selectedMsgId, setSelectedMsgId] = useState(
-    (data?.messages || [])[0]?.id || 1,
-  ); /* New Message Form */
+  const [selectedMsgId, setSelectedMsgId] = useState((data?.messages || [])[0]?.id || 1);
   const [isComposeOpen, setIsComposeOpen] = useState(false);
   const [form, setForm] = useState({
     destinataire: "Tous les Parents d’Élèves",
     sujet: "",
     contenu: "",
   });
+
   const handleSend = (e) => {
     e.preventDefault();
     if (!form.sujet || !form.contenu) return;
@@ -39,143 +44,167 @@ export function CommunicationView() {
       contenu: "",
     });
   };
-  const filteredMessages = (data?.messages || []).filter((m) => {
-    return `${m.sujet} ${m.expediteur} ${m.destinataire} ${m.contenu}`
+
+  const filteredMessages = (data?.messages || []).filter((m) =>
+    `${m.sujet} ${m.expediteur} ${m.destinataire} ${m.contenu}`
       .toLowerCase()
-      .includes(search.toLowerCase());
-  });
+      .includes(search.toLowerCase())
+  );
+
   const activeMsg =
     (data?.messages || []).find((m) => m.id === selectedMsgId) || (data?.messages || [])[0];
+
   return (
-    <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto pb-24 sm:pb-8">
-      
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div><h2 className="text-xl sm:text-2xl font-extrabold text-white font-heading">
-            
-            Messagerie & Alertes Scolaires
-          </h2><p className="text-xs sm:text-sm text-blue-300/70">
-            
-            Circulaires officielles, convocations et communications
-            parents-direction
-          </p></div><button
-          onClick={() => setIsComposeOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition active:scale-95"
-        ><Plus className="w-4 h-4" /> Rédiger une Circulaire
-        </button></div>
-      {/* Message List and Reading Panel */}
+    <div className="space-y-6 pb-20 sm:pb-8">
+      <PageHeader
+        title="Messagerie et alertes scolaires"
+        subtitle="Circulaires officielles, convocations et communications parents-direction"
+        action={
+          <Button variant="primary" size="sm" icon={Plus} onClick={() => setIsComposeOpen(true)}>
+            Rédiger une circulaire
+          </Button>
+        }
+      />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        
-        {/* Left: Message Thread List */}
-        <div className="bg-[#12305A]/45 backdrop-blur-md rounded-2xl border border-[#94C5FF]/15 p-4 space-y-3"><div className="relative"><Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-blue-300/70" /><input
-              type="text"
-              placeholder="Filtrer les messages..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl pl-9 pr-3 py-1.5 text-xs text-white placeholder-blue-200/40 focus:outline-none focus:border-blue-500"
-            /></div><div className="space-y-2 max-h-[550px] overflow-y-auto pr-1">
-            
-            {filteredMessages.map((msg) => (
-              <div
-                key={msg.id}
-                onClick={() => setSelectedMsgId(msg.id)}
-                className={`p-3.5 rounded-2xl border transition cursor-pointer space-y-1.5 ${selectedMsgId === msg.id ? "bg-blue-600/20 border-[#94C5FF]/15" : "bg-[#12305A]/45 backdrop-blur-md/70 border-[#94C5FF]/15 hover:bg-[#12305A]/45 backdrop-blur-md"}`}
-              ><div className="flex items-center justify-between text-[10px] text-blue-300/70"><span className="font-semibold text-blue-400 truncate max-w-[140px]">
-                    {msg.expediteur}
-                  </span><span>{(msg.date || "").split(" ")[0]}</span></div><div className="text-xs font-bold text-white truncate">
-                  {msg.sujet}
-                </div><p className="text-[11px] text-slate-700 line-clamp-2">
-                  {msg.contenu}
-                </p></div>
-            ))}
-          </div></div>
-        {/* Right: Message Reader */}
-        <div className="lg:col-span-2 bg-[#12305A]/45 backdrop-blur-md rounded-2xl border border-[#94C5FF]/15 p-6 space-y-4 flex flex-col justify-between">
-          
+        <Card className="space-y-3 p-4">
+          <SearchInput
+            placeholder="Filtrer les messages..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+
+          <div className="space-y-2 max-h-[550px] overflow-y-auto pr-1">
+            {filteredMessages.length === 0 ? (
+              <p className="text-[13px] text-[#6B7280] text-center py-8">
+                Aucun message trouvé.
+              </p>
+            ) : (
+              filteredMessages.map((msg) => {
+                const isSelected = selectedMsgId === msg.id;
+                return (
+                  <button
+                    key={msg.id}
+                    type="button"
+                    onClick={() => setSelectedMsgId(msg.id)}
+                    className={`w-full text-left p-3.5 rounded-[6px] border transition-colors space-y-1.5 cursor-pointer ${
+                      isSelected
+                        ? "bg-[#EFF6FF] border-[#BFDBFE]"
+                        : "bg-white border-[#E5E7EB] hover:bg-[#F9FAFB]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[12px] text-[#6B7280]">
+                      <span className="font-medium text-[#1D4ED8] truncate max-w-[160px]">
+                        {msg.expediteur}
+                      </span>
+                      <span className="tabular-nums">
+                        {formatDateFR((msg.date || "").split(" ")[0])}
+                      </span>
+                    </div>
+                    <div className="text-[13px] font-semibold text-[#111827] truncate">
+                      {msg.sujet}
+                    </div>
+                    <p className="text-[12px] text-[#6B7280] line-clamp-2">{msg.contenu}</p>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-2 flex flex-col justify-between space-y-4">
           {activeMsg ? (
-            <div className="space-y-4"><div className="pb-4 border-b border-[#94C5FF]/15 space-y-2"><div className="flex items-center justify-between"><span className="px-3 py-1 rounded-[14px] bg-blue-500/20 text-blue-300 text-[11px] font-bold border border-[#94C5FF]/15">
-                    
-                    Circulaire Officielle
-                  </span><span className="text-xs text-blue-300/70 font-mono">
+            <div className="space-y-4">
+              <div className="pb-4 border-b border-[#E5E7EB] space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <Badge variant="info">Circulaire officielle</Badge>
+                  <span className="text-[12px] text-[#6B7280] font-mono tabular-nums">
                     {activeMsg.date}
-                  </span></div><h3 className="text-lg font-bold text-white font-heading">
+                  </span>
+                </div>
+                <h3 className="text-[18px] font-semibold text-[#111827] leading-[1.2]">
                   {activeMsg.sujet}
-                </h3><div className="flex items-center gap-4 text-xs text-slate-700"><div>
-                    De : <strong>{activeMsg.expediteur}</strong>
-                  </div><div>
-                    À : <strong>{activeMsg.destinataire}</strong>
-                  </div></div></div><div className="text-xs text-blue-100 leading-relaxed whitespace-pre-line bg-[#12305A]/45 backdrop-blur-md p-5 rounded-2xl border border-[#94C5FF]/15">
-                
+                </h3>
+                <div className="flex flex-wrap items-center gap-4 text-[13px] text-[#6B7280]">
+                  <div>
+                    De : <strong className="font-medium text-[#111827]">{activeMsg.expediteur}</strong>
+                  </div>
+                  <div>
+                    À : <strong className="font-medium text-[#111827]">{activeMsg.destinataire}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-[14px] text-[#111827] leading-[1.6] whitespace-pre-line bg-[#F9FAFB] p-5 rounded-[8px] border border-[#E5E7EB]">
                 {activeMsg.contenu}
-              </div></div>
-          ) : (
-            <div className="text-center py-16 text-blue-300/50 text-xs">
-              
-              Sélectionnez un message pour le lire
+              </div>
             </div>
+          ) : (
+            <EmptyState
+              icon={Mail}
+              title="Aucun message sélectionné"
+              description="Sélectionnez un message dans la liste de gauche pour l'afficher."
+            />
           )}
-          <div className="pt-4 border-t border-[#94C5FF]/15 flex items-center justify-between text-xs text-blue-300/70"><span className="flex items-center gap-1.5 text-blue-400"><CheckCheck className="w-4 h-4" /> Diffusé sur l'application
-              mobile des parents
-            </span></div></div></div>
-      {/* Modal Compose Message */}
-      {isComposeOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"><div className="bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-2xl w-full max-w-lg shadow-2xl p-6"><div className="flex items-center justify-between pb-4 border-b border-[#94C5FF]/15"><h3 className="text-base font-bold text-white font-heading">
-                Nouvelle Circulaire aux Familles
-              </h3><button
-                onClick={() => setIsComposeOpen(false)}
-                className="text-blue-300 hover:text-white"
-              >
-                ✕
-              </button></div><form onSubmit={handleSend} className="space-y-4 py-4"><div><label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Destinataires
-                </label><select
-                  value={form.destinataire}
-                  onChange={(e) =>
-                    setForm({ ...form, destinataire: e.target.value })
-                  }
-                  className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                ><option value="Tous les Parents d’Élèves">
-                    Tous les Parents d’Élèves
-                  </option><option value="Parents 6ème Secondaire">
-                    Parents 6ème Secondaire
-                  </option><option value="Parents 4ème Éducation de Base">
-                    Parents 4ème Éducation de Base
-                  </option><option value="Corps Enseignant">
-                    Corps Enseignant
-                  </option></select></div><div><label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Objet du message *
-                </label><input
-                  type="text"
-                  required
-                  value={form.sujet}
-                  onChange={(e) => setForm({ ...form, sujet: e.target.value })}
-                  placeholder="Ex: Calendrier des Examens du 2ème Semestre"
-                  className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                /></div><div><label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Contenu de la circulaire *
-                </label><textarea
-                  required
-                  rows={4}
-                  value={form.contenu}
-                  onChange={(e) =>
-                    setForm({ ...form, contenu: e.target.value })
-                  }
-                  placeholder="Rédigez le communiqué officiel..."
-                  className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                /></div><div className="flex justify-end gap-2 pt-4 border-t border-[#94C5FF]/15"><button
-                  type="button"
-                  onClick={() => setIsComposeOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-[#12305A]/45 backdrop-blur-md text-slate-700 text-xs font-semibold"
-                >
-                  
-                  Annuler
-                </button><button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-500 transition shadow-lg shadow-blue-600/25"
-                >
-                  
-                  Diffuser le message
-                </button></div></form></div></div>
-      )}
+
+          <div className="pt-4 border-t border-[#E5E7EB] flex items-center text-[12px] text-[#6B7280]">
+            <span className="inline-flex items-center gap-1.5 text-[#1D4ED8] font-medium">
+              <CheckCheck className="w-4 h-4" aria-hidden="true" />
+              Diffusé sur le portail des parents
+            </span>
+          </div>
+        </Card>
+      </div>
+
+      <Modal
+        isOpen={isComposeOpen}
+        onClose={() => setIsComposeOpen(false)}
+        title="Nouvelle circulaire aux familles"
+        subtitle="Rédigez une communication officielle destinée aux parents ou enseignants"
+        size="md"
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={() => setIsComposeOpen(false)}>
+              Annuler
+            </Button>
+            <Button type="submit" form="compose-message-form" variant="primary">
+              Diffuser le message
+            </Button>
+          </>
+        }
+      >
+        <form id="compose-message-form" onSubmit={handleSend} className="space-y-4">
+          <RequiredFieldsNotice />
+
+          <Select
+            label="Destinataires"
+            value={form.destinataire}
+            onChange={(e) => setForm({ ...form, destinataire: e.target.value })}
+          >
+            <option value="Tous les Parents d’Élèves">Tous les parents d’élèves</option>
+            <option value="Parents 6ème Secondaire">Parents 6ème Secondaire</option>
+            <option value="Parents 4ème Éducation de Base">Parents 4ème Éducation de Base</option>
+            <option value="Corps Enseignant">Corps enseignant</option>
+          </Select>
+
+          <Input
+            label="Objet du message"
+            required
+            value={form.sujet}
+            onChange={(e) => setForm({ ...form, sujet: e.target.value })}
+            placeholder="Ex : Calendrier des examens du 2ème semestre"
+          />
+
+          <Textarea
+            label="Contenu de la circulaire"
+            required
+            rows={5}
+            value={form.contenu}
+            onChange={(e) => setForm({ ...form, contenu: e.target.value })}
+            placeholder="Rédigez le communiqué officiel..."
+          />
+        </form>
+      </Modal>
     </div>
   );
 }

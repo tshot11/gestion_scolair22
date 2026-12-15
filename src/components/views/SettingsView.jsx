@@ -1,35 +1,69 @@
 import React, { useState } from "react";
 import { useApp } from "../../context/AppContext";
 import {
-  Settings,
   School,
   Smartphone,
   Database,
   RefreshCw,
   Download,
-  Image, 
-  Trash2, 
-  Plus, 
-  Edit2, 
-  X,
+  Image,
+  Trash2,
+  Plus,
+  Edit2,
+  Pencil,
   CheckCircle2,
-  DollarSign,
-  Sparkles,
+  Package,
+  Sun,
+  Moon,
+  Laptop,
 } from "lucide-react";
-
+import { useTheme } from "../../context/ThemeContext";
 import { compressImage } from "../../imageCompressor";
+import {
+  PageHeader,
+  Tabs,
+  Card,
+  CardHeader,
+  Input,
+  Select,
+  Textarea,
+  Button,
+  Badge,
+  Modal,
+  ConfirmDeleteModal,
+  RequiredFieldsNotice,
+} from "../ui";
+import { formatMoney } from "../../utils/format";
 
 export function SettingsView() {
   const {
     data,
+    isSaving,
     updateEcoleConfig,
+    addEquipement,
+    updateEquipement,
+    deleteEquipement,
     resetToInitialData,
     isMobileSimulator,
     setIsMobileSimulator,
     showToast,
   } = useApp();
+  const { themePreference, resolvedTheme, systemTheme, setThemePreference } = useTheme();
 
-  const [activeTab, setActiveTab] = useState('general');
+  const [activeTab, setActiveTab] = useState("general");
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+
+  // Equipment catalog modal state
+  const [isEquipModalOpen, setIsEquipModalOpen] = useState(false);
+  const [editingEquip, setEditingEquip] = useState(null);
+  const [equipToDelete, setEquipToDelete] = useState(null);
+  const [equipForm, setEquipForm] = useState({
+    nom: "",
+    categorie: "Fournitures",
+    prix_unitaire: "",
+    devise: "USD",
+  });
+  const equipements = data?.equipements || [];
 
   const [configForm, setConfigForm] = useState({
     nom: (data?.ecoleConfig || {}).nom || "",
@@ -38,69 +72,138 @@ export function SettingsView() {
     annee_courante: (data?.ecoleConfig || {}).annee_courante || "",
     periode_active: (data?.ecoleConfig || {}).periode_active || "",
     taux_change_usd: (data?.ecoleConfig || {}).taux_change_usd || 0,
+    adresse:
+      (data?.ecoleConfig || {}).adresse ||
+      "Province du Lualaba, Ville de Kolwezi, Quartier Biashara",
+    telephone: (data?.ecoleConfig || {}).telephone || "+243976121286",
   });
 
   const defaultSlides = [
     {
       title: "Rentrée scolaire",
       desc: "Préparez la rentrée en toute sérénité. Découvrez les dates clés, les modalités d'inscription et les réunions d'information.",
-      image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=1200&auto=format&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=1200&auto=format&fit=crop",
       badge: "Information",
       action: "Voir le calendrier",
     },
     {
       title: "Inscriptions ouvertes",
       desc: "Les inscriptions sont ouvertes. Retrouvez les documents nécessaires, les tarifs et les informations par section.",
-      image: "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?q=80&w=1200&auto=format&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?q=80&w=1200&auto=format&fit=crop",
       badge: "Admission",
       action: "Dossier d'inscription",
     },
     {
       title: "Excellence académique",
       desc: "Découvrez les résultats et les informations importantes concernant la réussite de nos élèves.",
-      image: "https://images.unsplash.com/photo-1522661067900-ab828854a284?q=80&w=1200&auto=format&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1522661067900-ab828854a284?q=80&w=1200&auto=format&fit=crop",
       badge: "Palmarès",
       action: "Voir les résultats",
     },
   ];
 
-  const [slides, setSlides] = useState((data?.ecoleConfig?.landingSlides || []).length > 0 ? data.ecoleConfig.landingSlides : defaultSlides);
-  
+  const [slides, setSlides] = useState(
+    (data?.ecoleConfig?.landingSlides || []).length > 0
+      ? data.ecoleConfig.landingSlides
+      : defaultSlides
+  );
+
   const defaultCycles = [
     {
       titre: "École maternelle",
       badge: "3 à 5 ans",
       desc: "Un environnement sécurisant et stimulant pour les premiers apprentissages, l'éveil social et le développement de la créativité.",
-      image: "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?q=80&w=1000&auto=format&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?q=80&w=1000&auto=format&fit=crop",
     },
     {
       titre: "École primaire",
       badge: "6 à 11 ans",
       desc: "Acquisition solide des savoirs fondamentaux, apprentissage de la rigueur et développement du sens critique.",
-      image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1000&auto=format&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1000&auto=format&fit=crop",
     },
     {
       titre: "Humanités & secondaire",
       badge: "12 à 18 ans",
       desc: "Préparation aux examens d'État avec accompagnement personnalisé et suivi pédagogique.",
-      image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=1000&auto=format&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=1000&auto=format&fit=crop",
     },
   ];
-  const [cycles, setCycles] = useState((data?.ecoleConfig?.landingCycles || []).length === 3 ? data.ecoleConfig.landingCycles : defaultCycles);
-  const [logo, setLogo] = useState(data?.ecoleConfig?.logo || '');
 
-  const handleSaveConfig = (e) => {
+  const [cycles, setCycles] = useState(
+    (data?.ecoleConfig?.landingCycles || []).length === 3
+      ? data.ecoleConfig.landingCycles
+      : defaultCycles
+  );
+  const [logo, setLogo] = useState(data?.ecoleConfig?.logo || "");
+  const [landingProfilePhoto, setLandingProfilePhoto] = useState(
+    data?.ecoleConfig?.landingProfilePhoto || "/assets/landing_profile_avatar.jpg"
+  );
+
+  const handleSaveConfig = async (e) => {
     e.preventDefault();
-    updateEcoleConfig({
+    await updateEcoleConfig({
       ...configForm,
       taux_change_usd: Number(configForm.taux_change_usd),
     });
   };
 
+  const handleOpenEquipCreate = () => {
+    setEditingEquip(null);
+    setEquipForm({
+      nom: "",
+      categorie: "Fournitures",
+      prix_unitaire: "",
+      devise: "USD",
+    });
+    setIsEquipModalOpen(true);
+  };
+
+  const handleOpenEquipEdit = (eq) => {
+    setEditingEquip(eq);
+    setEquipForm({
+      nom: eq.nom || "",
+      categorie: eq.categorie || "Fournitures",
+      prix_unitaire: String(eq.prix_unitaire ?? ""),
+      devise: eq.devise || "USD",
+    });
+    setIsEquipModalOpen(true);
+  };
+
+  const handleSaveEquipement = async (e) => {
+    e.preventDefault();
+    if (!equipForm.nom?.trim() || Number(equipForm.prix_unitaire) <= 0) {
+      showToast("Veuillez saisir un nom et un prix unitaire valide.", "error");
+      return;
+    }
+    const payload = {
+      nom: equipForm.nom.trim(),
+      categorie: equipForm.categorie.trim() || "Fournitures",
+      prix_unitaire: Number(equipForm.prix_unitaire),
+      devise: equipForm.devise || "USD",
+    };
+    const saved = editingEquip
+      ? await updateEquipement(editingEquip.id, payload)
+      : await addEquipement(payload);
+    if (saved) {
+      setIsEquipModalOpen(false);
+    }
+  };
+
+  const handleConfirmDeleteEquip = async () => {
+    if (!equipToDelete) return;
+    await deleteEquipement(equipToDelete.id);
+    setEquipToDelete(null);
+  };
+
   const handleExportJSON = () => {
     const dataStr =
-      "data:text/json;charset=utf-8," +
-      encodeURIComponent(JSON.stringify(data, null, 2));
+      "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
     const downloadAnchor = document.createElement("a");
     downloadAnchor.setAttribute("href", dataStr);
     downloadAnchor.setAttribute(
@@ -110,11 +213,11 @@ export function SettingsView() {
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
-    showToast("Base de données exportée en JSON avec succès !");
+    showToast("Base de données exportée en JSON avec succès.", "success");
   };
 
   const handleImageUpload = (e, callback) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (file) {
       compressImage(file, callback);
     }
@@ -136,466 +239,656 @@ export function SettingsView() {
     setSlides(newSlides);
   };
 
-  const handleSaveImagesConfig = () => {
-    updateEcoleConfig({
+  const handleSaveImagesConfig = async () => {
+    await updateEcoleConfig({
       landingSlides: slides,
       landingCycles: cycles,
-      logo: logo
+      logo: logo,
+      landingProfilePhoto: landingProfilePhoto,
     });
-    showToast("Images de l'accueil et logo mis à jour !");
   };
 
+  const settingsTabs = [
+    { id: "general", label: "Paramètres généraux" },
+    { id: "equipements", label: "Catalogue équipements", icon: Package, badge: equipements.length },
+    { id: "images", label: "Accueil et médias" },
+  ];
+
   return (
-    <div className="p-4 sm:p-6 space-y-6 max-w-4xl mx-auto pb-24 sm:pb-8">
-      {/* Tabs Navigation */}
-      <div className="flex border-b border-[#94C5FF]/15 gap-4">
-        <button
-          onClick={() => setActiveTab('general')}
-          className={`pb-2 text-sm font-bold transition-all border-b-2 ${activeTab === 'general' ? 'border-blue-500 text-white' : 'border-transparent text-blue-300/70 hover:text-white'}`}
-        >
-          Général
-        </button>
-        <button
-          onClick={() => setActiveTab('images')}
-          className={`pb-2 text-sm font-bold transition-all border-b-2 ${activeTab === 'images' ? 'border-blue-500 text-white' : 'border-transparent text-blue-300/70 hover:text-white'}`}
-        >
-          Accueil & Images
-        </button>
-      </div>
+    <div className="space-y-6 max-w-4xl pb-20 sm:pb-8">
+      <PageHeader
+        title="Paramètres de l'établissement"
+        subtitle="Personnalisation des informations légales RDC, taux de change, médias d'accueil et sauvegarde"
+      />
 
-      {activeTab === 'general' && (
+      <Tabs tabs={settingsTabs} activeTab={activeTab} onChange={setActiveTab} />
+
+      {activeTab === "general" && (
         <div className="space-y-6">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white font-heading">
-              Paramètres & Configuration de l'Établissement
-            </h2>
-            <p className="text-xs sm:text-sm text-blue-300/70">
-              Personnalisation des informations légales RDC, taux de change et
-              sauvegarde
-            </p>
-          </div>
-
-          {/* School Legal Config Card */}
-          <div className="bg-[#12305A]/45 backdrop-blur-md rounded-2xl border border-[#94C5FF]/15 p-6 space-y-4">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-[#94C5FF]/15">
-              <School className="w-5 h-5 text-blue-400" />
-              <h3 className="text-sm font-bold text-white font-heading">
-                Informations Officielles du Complexe Scolaire
-              </h3>
-            </div>
+          <Card>
+            <CardHeader
+              title="Informations officielles du complexe scolaire"
+              subtitle="Ces données apparaissent sur les bulletins et quittances"
+            />
             <form onSubmit={handleSaveConfig} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-blue-300 mb-1">
-                    Nom de l'Établissement
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={configForm.nom}
-                    onChange={(e) =>
-                      setConfigForm({ ...configForm, nom: e.target.value })
-                    }
-                    className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-blue-300 mb-1">
-                    Code Ministériel (SECOPE / EPST)
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={configForm.code_ministeriel}
-                    onChange={(e) =>
-                      setConfigForm({
-                        ...configForm,
-                        code_ministeriel: e.target.value,
-                      })
-                    }
-                    className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-blue-300 mb-1">
-                    Province Éducationnelle
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={configForm.province_educationnelle}
-                    onChange={(e) =>
-                      setConfigForm({
-                        ...configForm,
-                        province_educationnelle: e.target.value,
-                      })
-                    }
-                    className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-blue-300 mb-1">
-                    Année Scolaire en cours
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={configForm.annee_courante}
-                    onChange={(e) =>
-                      setConfigForm({
-                        ...configForm,
-                        annee_courante: e.target.value,
-                      })
-                    }
-                    className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-blue-300 mb-1">
-                    Période Active
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={configForm.periode_active}
-                    onChange={(e) =>
-                      setConfigForm({
-                        ...configForm,
-                        periode_active: e.target.value,
-                      })
-                    }
-                    className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-blue-300 mb-1">
-                    Taux de Change (1 USD en Francs Congolais)
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={configForm.taux_change_usd}
-                    onChange={(e) =>
-                      setConfigForm({
-                        ...configForm,
-                        taux_change_usd: e.target.value,
-                      })
-                    }
-                    className="w-full bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-xs text-blue-400 font-mono font-bold focus:outline-none focus:border-blue-500"
-                  />
-                </div>
+                <Input
+                  label="Nom de l'établissement"
+                  required
+                  value={configForm.nom}
+                  onChange={(e) => setConfigForm({ ...configForm, nom: e.target.value })}
+                />
+                <Input
+                  label="Code ministériel (SECOPE / EPST)"
+                  required
+                  value={configForm.code_ministeriel}
+                  onChange={(e) =>
+                    setConfigForm({ ...configForm, code_ministeriel: e.target.value })
+                  }
+                  className="font-mono"
+                />
+                <Input
+                  label="Province éducationnelle"
+                  required
+                  value={configForm.province_educationnelle}
+                  onChange={(e) =>
+                    setConfigForm({ ...configForm, province_educationnelle: e.target.value })
+                  }
+                />
+                <Input
+                  label="Année scolaire en cours"
+                  required
+                  value={configForm.annee_courante}
+                  onChange={(e) => setConfigForm({ ...configForm, annee_courante: e.target.value })}
+                  className="tabular-nums"
+                />
+                <Input
+                  label="Période active"
+                  required
+                  value={configForm.periode_active}
+                  onChange={(e) => setConfigForm({ ...configForm, periode_active: e.target.value })}
+                />
+                <Input
+                  label="Taux de change (1 USD en CDF)"
+                  type="number"
+                  required
+                  value={configForm.taux_change_usd}
+                  onChange={(e) =>
+                    setConfigForm({ ...configForm, taux_change_usd: e.target.value })
+                  }
+                  className="tabular-nums"
+                />
+                <Input
+                  label="Adresse de l'établissement"
+                  required
+                  value={configForm.adresse}
+                  onChange={(e) => setConfigForm({ ...configForm, adresse: e.target.value })}
+                />
+                <Input
+                  label="Téléphone de contact"
+                  type="tel"
+                  required
+                  value={configForm.telephone}
+                  onChange={(e) => setConfigForm({ ...configForm, telephone: e.target.value })}
+                  className="tabular-nums"
+                />
               </div>
-              <div className="flex justify-end pt-2">
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition active:scale-95"
-                >
-                  Enregistrer les Modifications
-                </button>
+              <div className="flex justify-end pt-2 border-t border-[#E5E7EB]">
+                <Button type="submit" variant="primary" loading={isSaving} disabled={isSaving}>
+                  {isSaving ? "Enregistrement..." : "Enregistrer les modifications"}
+                </Button>
               </div>
             </form>
-          </div>
+          </Card>
 
-          {/* Simulator Mode & Mobile View */}
-          <div className="bg-[#12305A]/45 backdrop-blur-md rounded-2xl border border-[#94C5FF]/15 p-6 space-y-4">
-            <div className="flex items-center justify-between">
+          <Card className="space-y-4">
+            <CardHeader
+              title="Apparence et thème de l'interface"
+              subtitle={`Choix mémorisé pour votre compte · Actif : ${
+                resolvedTheme === "dark" ? "Sombre (Bleu nuit)" : "Clair"
+              }${themePreference === "system" ? ` (système : ${systemTheme === "dark" ? "Sombre" : "Clair"})` : ""}`}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {[
+                {
+                  id: "system",
+                  label: "Système (auto)",
+                  desc: "Suit l'appareil",
+                  icon: Laptop,
+                },
+                {
+                  id: "light",
+                  label: "Thème clair",
+                  desc: "Fond neutre lumineux",
+                  icon: Sun,
+                },
+                {
+                  id: "dark",
+                  label: "Thème sombre bleu",
+                  desc: "Bleu nuit profond",
+                  icon: Moon,
+                },
+              ].map((opt) => {
+                const Icon = opt.icon;
+                const active = themePreference === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setThemePreference(opt.id);
+                      showToast(`Thème « ${opt.label} » appliqué et mémorisé.`);
+                    }}
+                    aria-pressed={active}
+                    className={`p-3 rounded-[6px] border text-left flex items-center gap-3 transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[var(--brand-tint)] border-[var(--brand-border)] text-[var(--brand-text)]"
+                        : "bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold truncate">{opt.label}</div>
+                      <div className="text-[12px] text-[var(--text-muted)] truncate">{opt.desc}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
+
+          <Card>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold">
-                  <Smartphone className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
+                  <Smartphone className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white font-heading">
-                    Simulateur Mobile / Mode Écran Réduit
+                  <h3 className="text-[14px] font-semibold text-[#111827]">
+                    Simulateur mobile / écran réduit
                   </h3>
-                  <p className="text-xs text-blue-300/70">
-                    Tester l'ergonomie tactile mobile et les menus déroulants
+                  <p className="text-[13px] text-[#6B7280]">
+                    Tester l&apos;ergonomie tactile mobile et les menus déroulants
                   </p>
                 </div>
               </div>
-              <button
+              <Button
+                variant={isMobileSimulator ? "primary" : "secondary"}
+                size="sm"
                 onClick={() => setIsMobileSimulator(!isMobileSimulator)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition ${isMobileSimulator ? "bg-blue-600 text-white" : "bg-[#12305A]/45 backdrop-blur-md text-blue-200 hover:bg-blue-500/20"}`}
               >
-                {isMobileSimulator
-                  ? "Mode Mobile Activé"
-                  : "Mode Mobile Désactivé"}
-              </button>
+                {isMobileSimulator ? "Mode mobile activé" : "Activer le mode mobile"}
+              </Button>
             </div>
-          </div>
+          </Card>
 
-          {/* Database Backup & Reset */}
-          <div className="bg-[#12305A]/45 backdrop-blur-md rounded-2xl border border-[#94C5FF]/15 p-6 space-y-4">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-[#94C5FF]/15">
-              <Database className="w-5 h-5 text-purple-400" />
-              <h3 className="text-sm font-bold text-white font-heading">
-                Gestion des Données & Sauvegarde
-              </h3>
-            </div>
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-xs text-blue-300">
-                Exportez l'intégralité des données (élèves, cotes, paiements,
-                présences) au format JSON ou restaurez les données d'origine.
+          <Card className="space-y-4">
+            <CardHeader
+              title="Gestion des données et sauvegarde"
+              subtitle="Exportez l'intégralité des données au format JSON ou restaurez l'état initial"
+            />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-2 text-[13px] text-[#6B7280]">
+                <Database className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+                <span>Élèves, cotes, paiements et présences inclus dans l&apos;archive JSON.</span>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <button
-                  onClick={handleExportJSON}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#12305A]/45 backdrop-blur-md hover:bg-blue-500/20 text-blue-100 font-bold text-xs border border-[#94C5FF]/15 transition"
+              <div className="flex items-center gap-2.5 shrink-0">
+                <Button variant="secondary" size="sm" icon={Download} onClick={handleExportJSON}>
+                  Exporter JSON
+                </Button>
+                <Button
+                  variant="destructiveOutline"
+                  size="sm"
+                  icon={RefreshCw}
+                  onClick={() => setIsResetModalOpen(true)}
                 >
-                  <Download className="w-4 h-4" /> Exporter JSON
-                </button>
-                <button
-                  onClick={() => {
-                    if (true) {
-                      resetToInitialData();
-                    }
-                  }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white font-bold text-xs border border-blue-500/30 transition"
-                >
-                  <RefreshCw className="w-4 h-4" /> Réinitialiser
-                </button>
+                  Réinitialiser
+                </Button>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       )}
 
-      {activeTab === 'images' && (
-        <div className="space-y-6">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white font-heading">
-              Images & Accueil
-            </h2>
-            <p className="text-xs sm:text-sm text-blue-300/70">
-              Gérez le logo de l'école et les images défilantes de la page d'accueil (titres, textes, images).
-            </p>
-          </div>
+      {activeTab === "equipements" && (
+        <div className="space-y-4">
+          <Card className="space-y-4">
+            <CardHeader
+              title="Catalogue des équipements et fournitures"
+              subtitle="Liste des articles disponibles lors de la facturation de frais de type « Achat / Équipement »"
+              action={
+                <Button variant="primary" size="sm" icon={Plus} onClick={handleOpenEquipCreate}>
+                  Ajouter un équipement
+                </Button>
+              }
+            />
 
-          <div className="bg-[#12305A]/45 backdrop-blur-md rounded-2xl border border-[#94C5FF]/15 p-6 space-y-4">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-[#94C5FF]/15">
-              <Image className="w-5 h-5 text-blue-400" />
-              <h3 className="text-sm font-bold text-white font-heading">
-                Logo de l'Établissement
-              </h3>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="w-24 h-24 rounded-2xl bg-[#0B1736] border border-[#94C5FF]/20 flex items-center justify-center overflow-hidden shrink-0">
+            {equipements.length === 0 ? (
+              <div className="p-8 text-center border border-dashed border-[#E5E7EB] rounded-[8px] bg-[#F9FAFB]">
+                <p className="text-[14px] font-medium text-[#111827]">Aucun équipement enregistré</p>
+                <p className="text-[13px] text-[#6B7280] mt-1">
+                  Ajoutez des uniformes, manuels ou cartes scolaires pour les facturer rapidement.
+                </p>
+              </div>
+            ) : (
+              <div className="border border-[#E5E7EB] overflow-x-auto">
+                <table className="w-full border-collapse text-left">
+                  <thead className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
+                    <tr>
+                      <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280]">Équipement</th>
+                      <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280]">Catégorie</th>
+                      <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280] text-right">Prix unitaire</th>
+                      <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280] text-right w-24">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E5E7EB]">
+                    {equipements.map((eq) => (
+                      <tr key={eq.id} className="hover:bg-[#F9FAFB]">
+                        <td className="px-4 py-2.5 text-[14px] font-medium text-[#111827]">
+                          {eq.nom}
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <Badge variant="neutral">{eq.categorie || "Fournitures"}</Badge>
+                        </td>
+                        <td className="px-4 py-2.5 text-[14px] font-semibold text-[#111827] text-right tabular-nums">
+                          {formatMoney(eq.prix_unitaire, eq.devise || "USD")}
+                        </td>
+                        <td className="px-4 py-2.5 text-right">
+                          <div className="inline-flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              title="Modifier l'équipement"
+                              aria-label={`Modifier ${eq.nom}`}
+                              onClick={() => handleOpenEquipEdit(eq)}
+                              className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[#6B7280] hover:text-[#1D4ED8] hover:bg-[#EFF6FF] transition-colors cursor-pointer"
+                            >
+                              <Pencil className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Supprimer l'équipement"
+                              aria-label={`Supprimer ${eq.nom}`}
+                              onClick={() => setEquipToDelete(eq)}
+                              className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[#6B7280] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+
+      {activeTab === "images" && (
+        <div className="space-y-6">
+          <Card className="space-y-4">
+            <CardHeader
+              title="Logo de l'établissement"
+              subtitle="Affiché sur le portail interne et les documents imprimés"
+            />
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="w-20 h-20 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0">
                 {logo ? (
                   <img src={logo} alt="Logo" className="w-full h-full object-contain" />
                 ) : (
-                  <School className="w-10 h-10 text-blue-300/30" />
+                  <School className="w-8 h-8 text-[#9CA3AF]" aria-hidden="true" />
                 )}
               </div>
-              <div>
-                <label className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600/20 hover:bg-blue-600/40 text-blue-200 rounded-xl text-xs font-bold border border-blue-500/30 cursor-pointer transition">
-                  <Edit2 className="w-3.5 h-3.5" /> Changer le logo
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, setLogo)} />
+              <div className="space-y-1.5">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-[#F9FAFB] text-[#111827] rounded-[6px] text-[13px] font-medium border border-[#E5E7EB] cursor-pointer transition-colors">
+                  <Edit2 className="w-4 h-4" aria-hidden="true" />
+                  <span>Changer le logo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => handleImageUpload(e, setLogo)}
+                  />
                 </label>
-                <p className="text-[10px] text-blue-300/50 mt-2">Format PNG ou JPG recommandé (Max 2MB). Sera affiché sur le portail et les documents imprimés.</p>
+                <p className="text-[12px] text-[#6B7280]">
+                  Format PNG ou JPG recommandé (max 2 Mo).
+                </p>
               </div>
             </div>
-          </div>
+          </Card>
 
-          <div className="bg-[#12305A]/45 backdrop-blur-md rounded-2xl border border-[#94C5FF]/15 p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-3 border-b border-[#94C5FF]/15">
-              <div className="flex items-center gap-2.5">
-                <Sparkles className="w-5 h-5 text-emerald-400" />
-                <h3 className="text-sm font-bold text-white font-heading">
-                  Images de la Page d'Accueil (Diaporama)
-                </h3>
+          <Card className="space-y-4">
+            <CardHeader
+              title="Photo de profil de la page d'accueil"
+              subtitle="Affichée dans la barre d'accueil publique pour les liens partagés"
+            />
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="w-20 h-20 rounded-full p-0.5 border-2 border-[#1D4ED8] bg-white shrink-0">
+                <div className="w-full h-full rounded-full overflow-hidden bg-[#F3F4F6] flex items-center justify-center">
+                  {landingProfilePhoto ? (
+                    <img
+                      src={landingProfilePhoto}
+                      alt="Photo de profil accueil"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <School className="w-8 h-8 text-[#9CA3AF]" aria-hidden="true" />
+                  )}
+                </div>
               </div>
-              <button
-                onClick={handleAddSlide}
-                className="px-3 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded-xl text-xs font-bold border border-emerald-500/30 transition flex items-center gap-1.5 shrink-0"
-              >
-                <Plus className="w-3.5 h-3.5" /> Ajouter une photo
-              </button>
-            </div>
-
-            <div className="space-y-6">
-              {slides.map((slide, index) => (
-                <div key={index} className="bg-[#0B1736]/60 rounded-xl border border-[#94C5FF]/10 p-5 relative group transition-all hover:border-[#94C5FF]/30">
-                  <button
-                    onClick={() => handleRemoveSlide(index)}
-                    className="absolute top-3 right-3 p-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-lg transition z-10"
-                    title="Supprimer cette image"
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-[#F9FAFB] text-[#111827] rounded-[6px] text-[13px] font-medium border border-[#E5E7EB] cursor-pointer transition-colors">
+                    <Edit2 className="w-4 h-4" aria-hidden="true" />
+                    <span>Changer l&apos;avatar d&apos;accueil</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleImageUpload(e, setLandingProfilePhoto)}
+                    />
+                  </label>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    icon={RefreshCw}
+                    onClick={() => setLandingProfilePhoto("/assets/landing_profile_avatar.jpg")}
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-                    <div className="md:col-span-5 flex flex-col gap-2">
-                      <div className="aspect-video bg-[#12305A]/40 rounded-xl border border-[#94C5FF]/15 overflow-hidden flex items-center justify-center relative shadow-inner">
+                    Photo par défaut
+                  </Button>
+                </div>
+                <p className="text-[12px] text-[#6B7280]">
+                  Enregistrez les modifications en bas de page pour publier l&apos;avatar dans la base de données.
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="space-y-4">
+            <CardHeader
+              title="Images de la page d'accueil (diaporama)"
+              subtitle="Gérez les diapositives, badges et textes affichés sur la page publique"
+              action={
+                <Button variant="secondary" size="sm" icon={Plus} onClick={handleAddSlide}>
+                  Ajouter une photo
+                </Button>
+              }
+            />
+
+            <div className="space-y-4">
+              {slides.map((slide, index) => (
+                <div
+                  key={index}
+                  className="bg-[#F9FAFB] rounded-[8px] border border-[#E5E7EB] p-4 relative"
+                >
+                  <Button
+                    type="button"
+                    variant="destructiveOutline"
+                    size="sm"
+                    icon={Trash2}
+                    iconOnly
+                    aria-label="Supprimer cette diapositive"
+                    onClick={() => handleRemoveSlide(index)}
+                    className="absolute top-3 right-3 z-10"
+                  />
+
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div className="md:col-span-5">
+                      <div className="aspect-video bg-white rounded-[6px] border border-[#E5E7EB] overflow-hidden flex items-center justify-center relative">
                         {slide.image ? (
-                          <img src={slide.image} alt="Slide" className="w-full h-full object-cover" />
+                          <img
+                            src={slide.image}
+                            alt="Slide"
+                            className="w-full h-full object-cover"
+                          />
                         ) : (
-                          <div className="text-center text-blue-300/40">
-                            <Image className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                            <span className="text-[10px] font-medium">Aucune image</span>
+                          <div className="text-center text-[#9CA3AF]">
+                            <Image className="w-7 h-7 mx-auto mb-1" aria-hidden="true" />
+                            <span className="text-[12px]">Aucune image</span>
                           </div>
                         )}
-                        <label className="absolute inset-0 bg-black/60 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity duration-200">
-                          <span className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl shadow-lg flex items-center gap-2">
-                            <Edit2 className="w-3.5 h-3.5" /> Modifier la photo
+                        <label className="absolute inset-0 bg-[#111827]/50 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+                          <span className="px-3 py-1.5 bg-white text-[#111827] text-[12px] font-medium rounded-[6px] inline-flex items-center gap-1.5">
+                            <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            Modifier la photo
                           </span>
-                          <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, (res) => handleUpdateSlide(index, 'image', res))} />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) =>
+                              handleImageUpload(e, (res) => handleUpdateSlide(index, "image", res))
+                            }
+                          />
                         </label>
                       </div>
                     </div>
-                    
-                    <div className="md:col-span-7 space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-[11px] font-bold text-blue-300 mb-1">Titre principal</label>
-                          <input
-                            type="text"
-                            value={slide.title}
-                            onChange={(e) => handleUpdateSlide(index, 'title', e.target.value)}
-                            placeholder="Ex: Rentrée scolaire"
-                            className="w-full bg-[#12305A]/40 border border-[#94C5FF]/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-blue-500 transition"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-blue-300 mb-1">Badge / Tag (ex: Niveau HD)</label>
-                          <input
-                            type="text"
-                            value={slide.badge}
-                            onChange={(e) => handleUpdateSlide(index, 'badge', e.target.value)}
-                            placeholder="Ex: Information, HD 1080p..."
-                            className="w-full bg-[#12305A]/40 border border-[#94C5FF]/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-blue-500 transition"
-                          />
-                        </div>
-                      </div>
-                      
-                      <div>
-                        <label className="block text-[11px] font-bold text-blue-300 mb-1">Paragraphe descriptif / Histoires</label>
-                        <textarea
-                          value={slide.desc}
-                          onChange={(e) => handleUpdateSlide(index, 'desc', e.target.value)}
-                          placeholder="Un paragraphe ou une histoire qui accompagne cette photo..."
-                          rows={3}
-                          className="w-full bg-[#12305A]/40 border border-[#94C5FF]/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-blue-500 resize-none transition"
+
+                    <div className="md:col-span-7 space-y-3 pr-8 md:pr-10">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <Input
+                          label="Titre principal"
+                          value={slide.title}
+                          onChange={(e) => handleUpdateSlide(index, "title", e.target.value)}
+                          placeholder="Ex : Rentrée scolaire"
+                        />
+                        <Input
+                          label="Badge"
+                          value={slide.badge}
+                          onChange={(e) => handleUpdateSlide(index, "badge", e.target.value)}
+                          placeholder="Ex : Information"
                         />
                       </div>
-                      
-                      <div>
-                        <label className="block text-[11px] font-bold text-blue-300 mb-1">Texte du bouton d'action</label>
-                        <input
-                          type="text"
-                          value={slide.action}
-                          onChange={(e) => handleUpdateSlide(index, 'action', e.target.value)}
-                          placeholder="Ex: Voir plus, Lire l'histoire..."
-                          className="w-full bg-[#12305A]/40 border border-[#94C5FF]/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-blue-500 transition"
-                        />
-                      </div>
+
+                      <Textarea
+                        label="Paragraphe descriptif"
+                        value={slide.desc}
+                        onChange={(e) => handleUpdateSlide(index, "desc", e.target.value)}
+                        rows={2}
+                        placeholder="Texte accompagnant cette photo..."
+                      />
+
+                      <Input
+                        label="Texte du bouton d'action"
+                        value={slide.action}
+                        onChange={(e) => handleUpdateSlide(index, "action", e.target.value)}
+                        placeholder="Ex : Voir plus"
+                      />
                     </div>
                   </div>
                 </div>
               ))}
-              
+
               {slides.length === 0 && (
-                <div className="text-center p-8 border border-dashed border-[#94C5FF]/20 rounded-xl bg-[#0B1736]/30">
-                  <p className="text-sm text-blue-300/60">Aucune image configurée pour l'accueil.</p>
+                <div className="text-center p-8 border border-dashed border-[#E5E7EB] rounded-[8px] bg-[#F9FAFB]">
+                  <p className="text-[13px] text-[#6B7280]">
+                    Aucune image configurée pour le diaporama d&apos;accueil.
+                  </p>
                 </div>
               )}
             </div>
-            
-            
+          </Card>
 
-          {/* Les 3 sections/cycles */}
-          <div className="bg-[#12305A]/45 backdrop-blur-md rounded-2xl border border-[#94C5FF]/15 p-6 space-y-4">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-[#94C5FF]/15">
-              <Sparkles className="w-5 h-5 text-purple-400" />
-              <h3 className="text-sm font-bold text-white font-heading">
-                Les 3 Cycles / Sections (Cartes de la page d'accueil)
-              </h3>
-            </div>
+          <Card className="space-y-4">
+            <CardHeader
+              title="Les 3 cycles de l'établissement"
+              subtitle="Cartes de présentation sur la page d'accueil"
+            />
 
-            <div className="space-y-6">
+            <div className="space-y-4">
               {cycles.map((cycle, index) => (
-                <div key={index} className="bg-[#0B1736]/60 rounded-xl border border-[#94C5FF]/10 p-5 relative group transition-all hover:border-[#94C5FF]/30">
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-                    <div className="md:col-span-4 flex flex-col gap-2">
-                      <div className="aspect-video bg-[#12305A]/40 rounded-xl border border-[#94C5FF]/15 overflow-hidden flex items-center justify-center relative shadow-inner">
+                <div
+                  key={index}
+                  className="bg-[#F9FAFB] rounded-[8px] border border-[#E5E7EB] p-4"
+                >
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div className="md:col-span-4">
+                      <div className="aspect-video bg-white rounded-[6px] border border-[#E5E7EB] overflow-hidden flex items-center justify-center relative">
                         {cycle.image ? (
-                          <img src={cycle.image} alt="Cycle" className="w-full h-full object-cover" />
+                          <img
+                            src={cycle.image}
+                            alt="Cycle"
+                            className="w-full h-full object-cover"
+                          />
                         ) : (
-                          <div className="text-center text-blue-300/40">
-                            <Image className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                          </div>
+                          <Image className="w-7 h-7 text-[#9CA3AF]" aria-hidden="true" />
                         )}
-                        <label className="absolute inset-0 bg-black/60 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity duration-200">
-                          <span className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl shadow-lg flex items-center gap-2">
-                            <Edit2 className="w-3.5 h-3.5" /> Modifier la photo
+                        <label className="absolute inset-0 bg-[#111827]/50 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+                          <span className="px-3 py-1.5 bg-white text-[#111827] text-[12px] font-medium rounded-[6px] inline-flex items-center gap-1.5">
+                            <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            Modifier la photo
                           </span>
-                          <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e, (res) => {
-                            const newCycles = [...cycles];
-                            newCycles[index].image = res;
-                            setCycles(newCycles);
-                          })} />
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) =>
+                              handleImageUpload(e, (res) => {
+                                const newCycles = [...cycles];
+                                newCycles[index].image = res;
+                                setCycles(newCycles);
+                              })
+                            }
+                          />
                         </label>
                       </div>
                     </div>
-                    
-                    <div className="md:col-span-8 space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-[11px] font-bold text-blue-300 mb-1">Titre de la section</label>
-                          <input
-                            type="text"
-                            value={cycle.titre}
-                            onChange={(e) => {
-                              const newCycles = [...cycles];
-                              newCycles[index].titre = e.target.value;
-                              setCycles(newCycles);
-                            }}
-                            className="w-full bg-[#12305A]/40 border border-[#94C5FF]/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-blue-500 transition"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-bold text-blue-300 mb-1">Badge (ex: 3 à 5 ans)</label>
-                          <input
-                            type="text"
-                            value={cycle.badge}
-                            onChange={(e) => {
-                              const newCycles = [...cycles];
-                              newCycles[index].badge = e.target.value;
-                              setCycles(newCycles);
-                            }}
-                            className="w-full bg-[#12305A]/40 border border-[#94C5FF]/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-blue-500 transition"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-blue-300 mb-1">Description courte</label>
-                        <textarea
-                          value={cycle.desc}
+
+                    <div className="md:col-span-8 space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <Input
+                          label="Titre de la section"
+                          value={cycle.titre}
                           onChange={(e) => {
                             const newCycles = [...cycles];
-                            newCycles[index].desc = e.target.value;
+                            newCycles[index].titre = e.target.value;
                             setCycles(newCycles);
                           }}
-                          rows={2}
-                          className="w-full bg-[#12305A]/40 border border-[#94C5FF]/15 rounded-xl px-3 py-2.5 text-white text-xs focus:outline-none focus:border-blue-500 resize-none transition"
+                        />
+                        <Input
+                          label="Badge"
+                          value={cycle.badge}
+                          onChange={(e) => {
+                            const newCycles = [...cycles];
+                            newCycles[index].badge = e.target.value;
+                            setCycles(newCycles);
+                          }}
                         />
                       </div>
+                      <Textarea
+                        label="Description courte"
+                        value={cycle.desc}
+                        onChange={(e) => {
+                          const newCycles = [...cycles];
+                          newCycles[index].desc = e.target.value;
+                          setCycles(newCycles);
+                        }}
+                        rows={2}
+                      />
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
 
-            <div className="flex justify-end pt-5 border-t border-[#94C5FF]/15">
-              <button
+            <div className="flex justify-end pt-4 border-t border-[#E5E7EB]">
+              <Button
+                variant="primary"
+                icon={CheckCircle2}
+                loading={isSaving}
+                disabled={isSaving}
                 onClick={handleSaveImagesConfig}
-                className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm shadow-lg shadow-blue-600/30 transition flex items-center gap-2 active:scale-95"
               >
-                <CheckCircle2 className="w-4 h-4" /> Enregistrer les modifications
-              </button>
+                {isSaving ? "Enregistrement..." : "Enregistrer les modifications"}
+              </Button>
             </div>
-          </div>
+          </Card>
         </div>
       )}
+
+      <Modal
+        isOpen={isEquipModalOpen}
+        onClose={() => setIsEquipModalOpen(false)}
+        title={editingEquip ? "Modifier l'équipement" : "Ajouter un équipement"}
+        subtitle="Article disponible dans la facturation scolaire."
+        size="sm"
+      >
+        <form onSubmit={handleSaveEquipement} className="space-y-4">
+          <RequiredFieldsNotice />
+          <Input
+            label="Nom de l'équipement"
+            required
+            value={equipForm.nom}
+            onChange={(e) => setEquipForm({ ...equipForm, nom: e.target.value })}
+            placeholder="Ex. Uniforme scolaire complet"
+          />
+          <Select
+            label="Catégorie"
+            value={equipForm.categorie}
+            onChange={(e) => setEquipForm({ ...equipForm, categorie: e.target.value })}
+            options={[
+              { value: "Habillement", label: "Habillement / Uniforme" },
+              { value: "Fournitures", label: "Fournitures & Manuels" },
+              { value: "Administration", label: "Documents & Cartes" },
+              { value: "Laboratoire", label: "Matériel pédagogique" },
+              { value: "Autre", label: "Autre" },
+            ]}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Prix unitaire"
+              required
+              type="number"
+              min="0.5"
+              step="0.01"
+              value={equipForm.prix_unitaire}
+              onChange={(e) => setEquipForm({ ...equipForm, prix_unitaire: e.target.value })}
+              placeholder="Ex. 25"
+            />
+            <Select
+              label="Devise"
+              value={equipForm.devise}
+              onChange={(e) => setEquipForm({ ...equipForm, devise: e.target.value })}
+              options={[
+                { value: "USD", label: "USD" },
+                { value: "CDF", label: "CDF" },
+              ]}
+            />
+          </div>
+          <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => setIsEquipModalOpen(false)}>
+              Annuler
+            </Button>
+            <Button type="submit" variant="primary" loading={isSaving} disabled={isSaving}>
+              {isSaving ? "Enregistrement..." : editingEquip ? "Enregistrer" : "Ajouter"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDeleteModal
+        isOpen={Boolean(equipToDelete)}
+        onClose={() => setEquipToDelete(null)}
+        onConfirm={handleConfirmDeleteEquip}
+        title="Supprimer l'équipement"
+        objectName={equipToDelete?.nom || ""}
+        description="Cet article sera retiré du catalogue des équipements."
+      />
+
+      <ConfirmDeleteModal
+        isOpen={isResetModalOpen}
+        onClose={() => setIsResetModalOpen(false)}
+        onConfirm={() => {
+          resetToInitialData();
+          setIsResetModalOpen(false);
+        }}
+        title="Réinitialiser les données"
+        objectName="l'ensemble de la base locale"
+        description="Cette action restaurera les données d'origine et effacera les modifications locales non sauvegardées."
+        confirmLabel="Réinitialiser"
+      />
     </div>
   );
 }

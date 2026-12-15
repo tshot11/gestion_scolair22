@@ -1,644 +1,397 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useApp } from "../../context/AppContext";
-
 import {
   School,
   GraduationCap,
   Users,
   MapPin,
   Phone,
-  Mail,
-  Star,
   Lock,
   ArrowRight,
   ShieldCheck,
   Trophy,
-  HeartHandshake,
-  Sun,
-  Moon,
-  Settings } from "lucide-react";
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import { Button, Card, Badge, Modal, ThemeToggle } from "../ui";
 
-import {
-  motion,
-  AnimatePresence,
-  useInView,
-  useMotionValue,
-  useTransform,
-  animate,
-} from "framer-motion";
-import { compressImage } from "../../imageCompressor";
+export function LandingPageView() {
+  const { data, setCurrentView } = useApp();
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const [showAvatarPreview, setShowAvatarPreview] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-const COLORS = {
-  background: "#0B1736",
-  backgroundSecondary: "#0F2142",
-  surface: "#12305A",
-  surfaceLight: "#16345F",
-  blue: "#4EA3FF",
-  blueLight: "#6CB6FF",
-  blueGlow: "#7DD3FC",
-  green: "#22C55E",
-  greenLight: "#34D399",
-  text: "#F5F9FF",
-  textSecondary: "#B8C7DF",
-  border: "rgba(148, 197, 255, 0.16)",
-};
-
-const FadeInUp = ({ children, delay = 0, duration = 0.5, className = "" }) => {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration, delay, ease: "easeOut" }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-};
-
-const StaggerContainer = ({ children, className = "" }) => {
-  return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-50px" }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: 0.08 } },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-};
-
-const StaggerItem = ({ children, className = "" }) => {
-  return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 20 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.45, ease: "easeOut" },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-};
-
-function CountUp({ to, duration = 2, suffix = "" }) {
-  const count = useMotionValue(0);
-  const rounded = useTransform(
-    count,
-    (latest) => `${Math.round(latest)}${suffix}`,
-  );
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-50px" });
+  const landingAvatar =
+    data?.ecoleConfig?.landingProfilePhoto || "/assets/landing_profile_avatar.jpg";
 
   useEffect(() => {
-    if (!inView) return;
-    const controls = animate(count, to, { duration, ease: "easeOut" });
-    return () => controls.stop();
-  }, [inView, count, to, duration]);
-
-  return <motion.span ref={ref}>{rounded}</motion.span>;
-}
-
-const ImageSlider = ({ onAction, data }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+    setAvatarLoadError(false);
+  }, [landingAvatar]);
 
   const slides = data?.ecoleConfig?.landingSlides || [
     {
       title: "Rentrée scolaire",
       desc: "Préparez la rentrée en toute sérénité. Découvrez les dates clés, les modalités d'inscription et les réunions d'information.",
-      image: "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=1200&auto=format&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=1200&auto=format&fit=crop",
       badge: "Information",
       action: "Voir le calendrier",
     },
     {
       title: "Inscriptions ouvertes",
       desc: "Les inscriptions sont ouvertes. Retrouvez les documents nécessaires, les tarifs et les informations par section.",
-      image: "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?q=80&w=1200&auto=format&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?q=80&w=1200&auto=format&fit=crop",
       badge: "Admission",
       action: "Dossier d'inscription",
     },
     {
       title: "Excellence académique",
       desc: "Découvrez les résultats et les informations importantes concernant la réussite de nos élèves.",
-      image: "https://images.unsplash.com/photo-1522661067900-ab828854a284?q=80&w=1200&auto=format&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1522661067900-ab828854a284?q=80&w=1200&auto=format&fit=crop",
       badge: "Palmarès",
       action: "Voir les résultats",
     },
   ];
 
   useEffect(() => {
+    if (slides.length <= 1) return;
     const timer = window.setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % slides.length);
-    }, 6000);
+    }, 6500);
     return () => clearInterval(timer);
   }, [slides.length]);
 
-  const currentSlide = slides[currentIndex];
-
-  return (
-    <div className="w-full max-w-5xl mx-auto mt-8 mb-8 px-4">
-      <div
-        className="relative overflow-hidden rounded-[18px] border shadow-[0_20px_60px_rgba(0,0,0,0.22)] backdrop-blur-xl"
-        style={{
-          background: "rgba(18, 48, 90, 0.48)",
-          borderColor: COLORS.border,
-        }}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="h-64 md:h-[340px] relative overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={currentIndex}
-                src={currentSlide.image}
-                initial={{ opacity: 0, scale: 1.04 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.55, ease: "easeOut" }}
-                className="absolute inset-0 w-full h-full object-cover"
-                alt={currentSlide.title}
-              />
-            </AnimatePresence>
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1736]/80 via-transparent to-transparent" />
-            <div className="absolute top-5 left-5">
-              <span
-                className="inline-flex items-center px-3 py-1.5 rounded-[10px] text-xs font-bold text-white shadow-lg backdrop-blur-md"
-                style={{ background: "rgba(37, 99, 235, 0.82)" }}
-              >
-                {currentSlide.badge}
-              </span>
-            </div>
-          </div>
-          <div className="p-6 md:p-8 flex flex-col justify-center relative min-h-[280px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentIndex}
-                initial={{ opacity: 0, x: 18 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -18 }}
-                transition={{ duration: 0.35, ease: "easeOut" }}
-              >
-                <h3
-                  className="text-xl md:text-2xl font-bold tracking-tight"
-                  style={{ color: COLORS.text }}
-                >
-                  {currentSlide.title}
-                </h3>
-                <p
-                  className="mt-3 text-sm leading-6"
-                  style={{ color: COLORS.textSecondary }}
-                >
-                  {currentSlide.desc}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onAction && onAction(currentSlide)}
-                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold transition-all hover:translate-x-1"
-                  style={{ color: COLORS.blueLight }}
-                >
-                  {currentSlide.action}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </motion.div>
-            </AnimatePresence>
-            <div className="absolute bottom-6 left-6 md:left-8 flex items-center gap-2">
-              {slides.map((slide, index) => {
-                const active = currentIndex === index;
-                return (
-                  <button
-                    key={slide.title}
-                    type="button"
-                    onClick={() => setCurrentIndex(index)}
-                    aria-label={`Afficher ${slide.title}`}
-                    className="h-2 transition-all duration-300"
-                    style={{
-                      width: active ? 26 : 8,
-                      borderRadius: 999,
-                      background: active
-                        ? COLORS.blueLight
-                        : "rgba(108,182,255,0.30)",
-                    }}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export function LandingPageView() {
-  const { data, setCurrentView, currentUser } = useApp();
-  const [isLightMode, setIsLightMode] = useState(false);
+  const currentSlide = slides[currentIndex] || slides[0];
 
   const stats = [
-    {
-      label: "Élèves inscrits",
-      value: 1250,
-      suffix: "+",
-      icon: Users,
-      color: COLORS.blue,
-    },
-    {
-      label: "Taux de réussite",
-      value: 98,
-      suffix: "%",
-      icon: Trophy,
-      color: COLORS.blueGlow,
-    },
-    {
-      label: "Enseignants qualifiés",
-      value: 85,
-      suffix: "",
-      icon: GraduationCap,
-      color: COLORS.blueLight,
-    },
-    {
-      label: "Années d'expérience",
-      value: 25,
-      suffix: "",
-      icon: ShieldCheck,
-      color: COLORS.blueLight,
-    },
+    { label: "Élèves inscrits", value: "1 250+", icon: Users },
+    { label: "Taux de réussite", value: "98%", icon: Trophy },
+    { label: "Enseignants qualifiés", value: "85", icon: GraduationCap },
+    { label: "Années d'expérience", value: "25", icon: ShieldCheck },
   ];
 
-  const [cycles, setCycles] = useState([
+  const cycles = [
     {
       titre: "École maternelle",
       badge: "3 à 5 ans",
-      desc: "Un environnement sécurisant et stimulant pour les premiers apprentissages, l'éveil social et le développement de la créativité.",
+      desc: "Un environnement structuré et bienveillant pour les premiers apprentissages, l'éveil social et la motricité.",
       image:
         "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?q=80&w=1000&auto=format&fit=crop",
     },
     {
       titre: "École primaire",
       badge: "6 à 11 ans",
-      desc: "Acquisition solide des savoirs fondamentaux, apprentissage de la rigueur et développement du sens critique.",
+      desc: "Acquisition solide des savoirs fondamentaux, apprentissage de la méthode et développement du raisonnement.",
       image:
         "https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1000&auto=format&fit=crop",
     },
     {
-      titre: "Humanités & secondaire",
+      titre: "Humanités et secondaire",
       badge: "12 à 18 ans",
-      desc: "Préparation aux examens d'État avec accompagnement personnalisé et suivi pédagogique.",
+      desc: "Préparation rigoureuse aux examens d'État selon le programme officiel avec suivi pédagogique continu.",
       image:
         "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=1000&auto=format&fit=crop",
     },
-  ]);
-
-  
-  const handleActualiteImageChange = (index, e) => {
-    const file = e.target.files[0];
-    if (file) {
-      compressImage(file, (dataUrl) => {
-        const newActs = [...actualites];
-        newActs[index].image = dataUrl;
-        setActualites(newActs);
-      });
-    }
-  };
-
-  const handleCycleImageChange = (index, e) => {
-    const file = e.target.files[0];
-    if (file) {
-      compressImage(file, (dataUrl) => {
-        const newCycles = [...cycles];
-        newCycles[index].image = dataUrl;
-        setCycles(newCycles);
-      });
-    }
-  };
-
-  const isAdmin = currentUser?.role_id === 'admin';
-  const background = isLightMode ? '#12284A' : COLORS.background;
-  const headingColor = COLORS.text;
-  const glassStyle = {
-    background: "rgba(18, 48, 90, 0.48)",
-    borderColor: COLORS.border,
-    boxShadow: "0 14px 45px rgba(0,0,0,0.18)",
-    backdropFilter: "blur(18px)",
-    WebkitBackdropFilter: "blur(18px)",
-  };
+  ];
 
   return (
-    <div
-      className="min-h-screen overflow-x-hidden relative font-sans selection:bg-blue-500/30"
-      style={{ background, color: COLORS.textSecondary }}
-    >
-      <div
-        className="fixed -top-40 -left-40 w-[500px] h-[500px] rounded-full blur-[150px] pointer-events-none"
-        style={{ background: "rgba(125,211,252,0.12)" }}
-      />
-      <div
-        className="fixed top-[25%] -right-40 w-[420px] h-[420px] rounded-full blur-[150px] pointer-events-none"
-        style={{ background: "rgba(78,163,255,0.08)" }}
-      />
-      <div
-        className="fixed bottom-0 left-[20%] w-[600px] h-[600px] rounded-full blur-[180px] pointer-events-none"
-        style={{ background: "rgba(125,211,252,0.05)" }}
-      />
-
-      <nav
-        className="fixed top-0 left-0 w-full z-50 px-5 sm:px-10 py-3 flex items-center justify-between border-b backdrop-blur-xl"
-        style={{
-          background: "rgba(11,23,54,0.78)",
-          borderColor: COLORS.border,
-        }}
-      >
-        <div className="flex items-center gap-3">
-          {data?.ecoleConfig?.logo ? (
-            <img src={data.ecoleConfig.logo} alt="Logo" className="w-9 h-9 object-contain" />
-          ) : (
-            <div
-              className="w-9 h-9 rounded-[10px] flex items-center justify-center text-white"
-              style={{
-                background: "linear-gradient(135deg,#4EA3FF,#2563EB)",
-                boxShadow: "0 8px 25px rgba(78,163,255,0.20)",
-              }}
-            >
-              <School className="w-5 h-5" />
-            </div>
-          )}
-          <span
-            className="hidden sm:block text-sm font-bold"
-            style={{ color: headingColor }}
-          >
-            {data?.ecoleConfig?.nom || "Établissement scolaire"}
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setIsLightMode(!isLightMode)}
-            className="w-9 h-9 rounded-[10px] flex items-center justify-center transition-all hover:-translate-y-0.5"
-            style={{
-              background: "rgba(78,163,255,0.12)",
-              color: COLORS.blueLight,
-              border: `1px solid ${COLORS.border}`,
-            }}
-            title="Changer le thème"
-          >
-            {isLightMode ? (
-              <Moon className="w-4 h-4" />
-            ) : (
-              <Sun className="w-4 h-4" />
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setCurrentView("login")}
-            className="hidden md:inline-flex items-center text-sm font-semibold transition-colors"
-            style={{ color: COLORS.textSecondary }}
-          >
-            Espace Parent
-          </button>
-          <button
-            type="button"
-            onClick={() => setCurrentView("login")}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[10px] text-sm font-bold text-white transition-all hover:-translate-y-0.5"
-            style={{
-              background: "rgba(37, 99, 235, 0.82)",
-              boxShadow: "0 10px 25px rgba(37, 99, 235, 0.30)",
-            }}
-          >
-            Se connecter <Lock className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </nav>
-
-      <section className="relative z-10 min-h-[90vh] pt-32 pb-16 px-5 sm:px-10 flex items-center justify-center text-center">
-        <div className="max-w-5xl w-full mx-auto">
-          <FadeInUp>
-            <div
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[9px] text-xs font-bold uppercase tracking-wide backdrop-blur-md"
-              style={{
-                color: COLORS.blueLight,
-                background: "rgba(78,163,255,0.10)",
-                border: `1px solid ${COLORS.border}`,
-              }}
-            >
-              <Star className="w-3.5 h-3.5" /> Excellence éducative
-            </div>
-          </FadeInUp>
-          <FadeInUp delay={0.1}>
-            <h1
-              className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08]"
-              style={{ color: headingColor }}
-            >
-              L'avenir se construit
-              <span
-                className="block mt-2 text-2xl sm:text-3xl font-bold"
-                style={{ color: COLORS.blueLight }}
-              >
-                dès aujourd'hui.
-              </span>
-            </h1>
-          </FadeInUp>
-          <FadeInUp delay={0.2}>
-            <p
-              className="mt-5 max-w-2xl mx-auto text-base sm:text-lg leading-7"
-              style={{ color: COLORS.textSecondary }}
-            >
-              Une éducation intégrale, moderne et rigoureuse. Le complexe forme
-              les leaders de demain grâce à une pédagogie d'avant-garde.
-            </p>
-          </FadeInUp>
-          <FadeInUp delay={0.3}>
-            <ImageSlider data={data} />
-          </FadeInUp>
-          <FadeInUp delay={0.4}>
+    <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-40 h-16 bg-white border-b border-[#E5E7EB]">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => setCurrentView("login")}
-              className="inline-flex items-center gap-3 px-7 py-3.5 rounded-[10px] text-base font-bold text-white transition-all hover:-translate-y-1"
-              style={{
-                background: "rgba(37, 99, 235, 0.85)",
-                boxShadow: "0 14px 35px rgba(37, 99, 235, 0.30)",
-              }}
+              onClick={() => setShowAvatarPreview(true)}
+              title="Voir la photo de profil"
+              aria-label="Voir la photo de profil"
+              className="w-10 h-10 rounded-full border-2 border-[#1D4ED8] bg-[#F3F4F6] overflow-hidden flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
             >
-              Accéder au portail <ArrowRight className="w-5 h-5" />
+              {!avatarLoadError && landingAvatar ? (
+                <img
+                  src={landingAvatar}
+                  alt={data?.ecoleConfig?.nom || "Profil"}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarLoadError(true)}
+                  className="w-full h-full object-cover object-top"
+                />
+              ) : (
+                <School className="w-5 h-5 text-[#1D4ED8]" aria-hidden="true" />
+              )}
             </button>
-          </FadeInUp>
-        </div>
-      </section>
+            <div className="min-w-0">
+              <div className="text-[14px] font-semibold text-[#111827] truncate">
+                {data?.ecoleConfig?.nom || "Établissement scolaire"}
+              </div>
+              <div className="text-[12px] text-[#6B7280] truncate hidden sm:block">
+                {data?.ecoleConfig?.adresse ||
+                  "Province du Lualaba, Ville de Kolwezi, Quartier Biashara"}
+              </div>
+            </div>
+          </div>
 
-      <section className="relative z-10 py-10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-10">
-          <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeToggle showLabel />
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setCurrentView("login")}
+              className="hidden sm:inline-flex"
+            >
+              Espace Parent
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              icon={Lock}
+              onClick={() => setCurrentView("login")}
+            >
+              Se connecter
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        {/* Hero Overview */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+          <div className="max-w-2xl space-y-4">
+            <Badge variant="info">Plateforme scolaire officielle</Badge>
+            <h1 className="text-[28px] sm:text-[36px] font-semibold text-[#111827] leading-[1.2] tracking-[-0.015em]">
+              {data?.ecoleConfig?.nom || "Complexe Scolaire"} — Portail académique et administratif
+            </h1>
+            <p className="text-[15px] text-[#6B7280] leading-[1.6] prose-measure">
+              Suivi des inscriptions, présences quotidiennes, bulletins officiels RDC,
+              trésorerie scolaire et communication directe entre direction, enseignants,
+              parents et élèves.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Button
+                variant="primary"
+                size="lg"
+                icon={ArrowRight}
+                onClick={() => setCurrentView("login")}
+              >
+                Accéder au portail
+              </Button>
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={() => setShowAvatarPreview(true)}
+              >
+                Informations de l&apos;établissement
+              </Button>
+            </div>
+          </div>
+
+          {/* Announcements Carousel Card */}
+          {currentSlide && (
+            <Card noPadding className="overflow-hidden">
+              <div className="grid grid-cols-1 md:grid-cols-2">
+                <div className="h-60 md:h-[320px] relative bg-[#F3F4F6] overflow-hidden">
+                  <img
+                    src={currentSlide.image}
+                    alt={currentSlide.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute top-4 left-4">
+                    <Badge variant="info">{currentSlide.badge}</Badge>
+                  </div>
+                </div>
+                <div className="p-6 sm:p-8 flex flex-col justify-between gap-6">
+                  <div className="space-y-3">
+                    <h2 className="text-[18px] font-semibold text-[#111827] leading-[1.2]">
+                      {currentSlide.title}
+                    </h2>
+                    <p className="text-[14px] text-[#6B7280] leading-[1.6] prose-measure">
+                      {currentSlide.desc}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 pt-4 border-t border-[#E5E7EB]">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setCurrentView("login")}
+                    >
+                      {currentSlide.action || "En savoir plus"}
+                    </Button>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCurrentIndex(
+                            (prev) => (prev - 1 + slides.length) % slides.length
+                          )
+                        }
+                        aria-label="Diapositive précédente"
+                        className="w-8 h-8 rounded-[6px] border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#374151] cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                      <span className="text-[12px] text-[#6B7280] tabular-nums px-1.5">
+                        {currentIndex + 1} / {slides.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCurrentIndex((prev) => (prev + 1) % slides.length)
+                        }
+                        aria-label="Diapositive suivante"
+                        className="w-8 h-8 rounded-[6px] border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#374151] cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {/* Key Indicators */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {stats.map((stat) => {
               const Icon = stat.icon;
               return (
-                <StaggerItem key={stat.label}>
-                  <div
-                    className="p-5 rounded-[16px] flex flex-col items-center text-center border backdrop-blur-xl"
-                    style={glassStyle}
-                  >
-                    <div
-                      className="w-11 h-11 rounded-[11px] flex items-center justify-center mb-3"
-                      style={{
-                        background: "rgba(78,163,255,0.10)",
-                        color: stat.color,
-                      }}
-                    >
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div
-                      className="text-2xl sm:text-3xl font-black"
-                      style={{ color: COLORS.text }}
-                    >
-                      <CountUp to={stat.value} suffix={stat.suffix} />
-                    </div>
-                    <div
-                      className="mt-1 text-xs font-semibold"
-                      style={{ color: COLORS.textSecondary }}
-                    >
+                <Card key={stat.label} className="p-4 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-medium text-[#6B7280]">
                       {stat.label}
-                    </div>
+                    </span>
+                    <Icon className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
                   </div>
-                </StaggerItem>
+                  <div className="mt-2 text-[24px] font-semibold text-[#111827] tabular-nums">
+                    {stat.value}
+                  </div>
+                </Card>
               );
             })}
-          </StaggerContainer>
-        </div>
-      </section>
+          </div>
 
-      <section className="relative z-10 py-20 px-5 sm:px-10">
-        <div className="max-w-7xl mx-auto">
-          <FadeInUp className="max-w-3xl mx-auto text-center mb-10">
-            <h2
-              className="text-3xl sm:text-4xl font-black tracking-tight"
-              style={{ color: COLORS.text }}
-            >
-              L'excellence à chaque étape
-            </h2>
-            <p
-              className="mt-3 text-base leading-7"
-              style={{ color: COLORS.textSecondary }}
-            >
-              De la petite enfance aux portes de l'université, un parcours
-              cohérent pour libérer le potentiel de chaque élève.
-            </p>
-          </FadeInUp>
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {cycles.map((cycle, idx) => (
-              <StaggerItem key={cycle.titre}>
-                <div
-                  className="group overflow-hidden rounded-[16px] border h-full flex flex-col backdrop-blur-xl transition-transform duration-300 hover:-translate-y-1"
-                  style={glassStyle}
-                >
-                  
-                  <div className="h-52 relative overflow-hidden group">
+          {/* Academic Cycles */}
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-[18px] font-semibold text-[#111827]">
+                Cycles d&apos;enseignement
+              </h2>
+              <p className="text-[14px] text-[#6B7280] mt-1">
+                Un parcours structuré de la maternelle aux humanités.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {cycles.map((cycle) => (
+                <Card key={cycle.titre} noPadding className="overflow-hidden flex flex-col">
+                  <div className="h-44 bg-[#F3F4F6] overflow-hidden border-b border-[#E5E7EB]">
                     <img
                       src={cycle.image}
                       alt={cycle.titre}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B1736] via-[#0B1736]/20 to-transparent"></div>
-                    
                   </div>
-                  <div className="p-6 flex flex-col flex-1">
-                    <h3
-                      className="text-xl font-bold mb-3"
-                      style={{ color: COLORS.text }}
-                    >
-                      {cycle.titre}
-                    </h3>
-                    <p
-                      className="text-sm leading-6 flex-1"
-                      style={{ color: COLORS.textSecondary }}
-                    >
-                      {cycle.desc}
-                    </p>
-                    <button
-                      type="button"
-                      className="mt-5 inline-flex items-center gap-2 text-sm font-bold transition-all group-hover:translate-x-1"
-                      style={{ color: COLORS.blueLight }}
-                    >
-                      Découvrir le programme <ArrowRight className="w-4 h-4" />
-                    </button>
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-[14px] font-semibold text-[#111827]">
+                          {cycle.titre}
+                        </h3>
+                        <Badge variant="neutral">{cycle.badge}</Badge>
+                      </div>
+                      <p className="text-[13px] text-[#6B7280] leading-[1.5]">
+                        {cycle.desc}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      <footer
-        className="border-t py-12 px-5 sm:px-10 relative z-10 mt-10"
-        style={{ background: "rgba(11,23,54,0.6)", borderColor: COLORS.border }}
-      >
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10">
-          <div className="space-y-4 md:col-span-2">
-            <div className="flex items-center gap-2">
-              {data?.ecoleConfig?.logo ? (
-                <img src={data.ecoleConfig.logo} alt="Logo" className="w-10 h-10 object-contain" />
-              ) : (
-                <div
-                  className="w-10 h-10 rounded-[10px] flex items-center justify-center text-white"
-                  style={{
-                    background: "linear-gradient(135deg,#4EA3FF,#2563EB)",
-                  }}
-                >
-                  <School className="w-5 h-5" />
-                </div>
-              )}
-              <span
-                className="font-black text-xl tracking-tight"
-                style={{ color: headingColor }}
-              >
-                {data?.ecoleConfig?.nom}
-              </span>
+                </Card>
+              ))}
             </div>
-            <p
-              className="text-sm leading-relaxed max-w-sm"
-              style={{ color: COLORS.textSecondary }}
-            >
-              Le standard d'excellence éducative en RDC. Formation intégrale et
-              innovation pédagogique.
-            </p>
           </div>
-          <div className="space-y-4">
-            <h4
-              className="text-xs font-black uppercase tracking-wider"
-              style={{ color: headingColor }}
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-white border-t border-[#E5E7EB] py-8 px-4 sm:px-6 mt-8">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowAvatarPreview(true)}
+              aria-label="Voir la photo de profil"
+              className="w-10 h-10 rounded-full border-2 border-[#1D4ED8] bg-[#F3F4F6] overflow-hidden flex items-center justify-center shrink-0 cursor-pointer"
             >
-              Contact
-            </h4>
-            <ul
-              className="space-y-3 text-sm"
-              style={{ color: COLORS.textSecondary }}
-            >
-              <li className="flex items-center gap-3">
-                <MapPin
-                  className="w-4 h-4"
-                  style={{ color: COLORS.blueLight }}
+              {!avatarLoadError && landingAvatar ? (
+                <img
+                  src={landingAvatar}
+                  alt={data?.ecoleConfig?.nom || "Profil"}
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarLoadError(true)}
+                  className="w-full h-full object-cover object-top"
                 />
-                {data?.ecoleConfig?.adresse}
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone
-                  className="w-4 h-4"
-                  style={{ color: COLORS.blueLight }}
-                />
-                {data?.ecoleConfig?.telephone}
-              </li>
-            </ul>
+              ) : (
+                <School className="w-5 h-5 text-[#1D4ED8]" aria-hidden="true" />
+              )}
+            </button>
+            <div>
+              <div className="text-[14px] font-semibold text-[#111827]">
+                {data?.ecoleConfig?.nom || "Complexe Scolaire"}
+              </div>
+              <div className="text-[12px] text-[#6B7280]">
+                Gestion scolaire et suivi pédagogique en RDC
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-[13px] text-[#6B7280]">
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+              <span>
+                {data?.ecoleConfig?.adresse ||
+                  "Province du Lualaba, Ville de Kolwezi, Quartier Biashara"}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-2 tabular-nums">
+              <Phone className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+              <span>{data?.ecoleConfig?.telephone || "+243976121286"}</span>
+            </span>
           </div>
         </div>
       </footer>
+
+      <Modal
+        isOpen={showAvatarPreview}
+        onClose={() => setShowAvatarPreview(false)}
+        title={data?.ecoleConfig?.nom || "Établissement scolaire"}
+        subtitle="Coordonnées et profil de l'établissement"
+        size="sm"
+      >
+        <div className="flex flex-col items-center text-center space-y-4">
+          <div className="w-36 h-36 rounded-full border-2 border-[#1D4ED8] bg-[#F3F4F6] overflow-hidden flex items-center justify-center">
+            {!avatarLoadError && landingAvatar ? (
+              <img
+                src={landingAvatar}
+                alt={data?.ecoleConfig?.nom || "Photo de profil"}
+                referrerPolicy="no-referrer"
+                onError={() => setAvatarLoadError(true)}
+                className="w-full h-full object-cover object-top"
+              />
+            ) : (
+              <School className="w-12 h-12 text-[#1D4ED8]" aria-hidden="true" />
+            )}
+          </div>
+          <div className="space-y-1.5 text-[13px] text-[#6B7280]">
+            <p className="font-medium text-[#111827]">
+              {data?.ecoleConfig?.adresse ||
+                "Province du Lualaba, Ville de Kolwezi, Quartier Biashara"}
+            </p>
+            <p className="tabular-nums">
+              Téléphone : {data?.ecoleConfig?.telephone || "+243976121286"}
+            </p>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

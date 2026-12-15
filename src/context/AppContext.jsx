@@ -1,6 +1,18 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { initialData } from "../data/initialData";
-import { db, doc, onSnapshot, setDoc } from "../firebase";
+import { db, doc, onSnapshot, uploadStudentPhoto } from "../firebase";
+import {
+  saveCollectionDoc,
+  deleteCollectionDoc,
+  saveEcoleConfigDoc,
+  loadFullFirestoreState,
+} from "../services/firestoreService";
+import {
+  DEFAULT_EQUIPEMENTS,
+  getApplicableFeesForEleve,
+  toAmountCDF,
+  isConfirmedPayment,
+} from "../utils/fees";
 const AppContext = createContext();
 const STORAGE_KEY = "GESTION_SCOLAIRE_RDC_V3";
 const AUTH_STORAGE_KEY =
@@ -201,18 +213,25 @@ export const SYSTEM_ROLES = {
 export function AppProvider({ children }) {
   // Sync Active Meetings globally
   useEffect(() => {
-    const unsub = onSnapshot(doc(db, "meetings", "active"), (docSnap) => {
-      if (docSnap.exists()) {
-         const list = docSnap.data().list || [];
-         setData(prev => prev ? { ...prev, activeMeetings: list } : { activeMeetings: list });
+    const unsub = onSnapshot(
+      doc(db, "meetings", "active"),
+      (docSnap) => {
+        if (docSnap.exists()) {
+          const list = docSnap.data().list || [];
+          setData((prev) =>
+            prev ? { ...prev, activeMeetings: list } : { activeMeetings: list }
+          );
+        }
+      },
+      (err) => {
+        console.warn("Écoute visioconférences:", err?.message || err);
       }
-    });
+    );
     return () => unsub();
   }, []);
 
-  
   const [data, setData] = useState(null);
-
+  const [isSaving, setIsSaving] = useState(false);
 
   const [currentUser, setCurrentUser] = useState(() => {
     try {
@@ -232,30 +251,88 @@ export function AppProvider({ children }) {
   const [isMobileSimulator, setIsMobileSimulator] = useState(false);
   const [notificationToast, setNotificationToast] = useState(null);
 
-  
+  const hasHydratedRef = React.useRef(false);
+
   useEffect(() => {
-    fetch('/api/sync/state')
-      .then(res => res.json())
-      .then(result => {
-        if (result.success && result.data) {
-          setData(prev => ({...JSON.parse(result.data), activeMeetings: prev?.activeMeetings || []}));
-        } else {
-          setData(prev => ({...initialData, activeMeetings: prev?.activeMeetings || []}));
+    let active = true;
+    Promise.all([
+      fetch("/api/sync/state")
+        .then((res) => res.json())
+        .catch(() => ({ success: false })),
+      loadFullFirestoreState().catch(() => ({})),
+    ])
+      .then(([syncResult, fsCollections]) => {
+        if (!active) return;
+        hasHydratedRef.current = true;
+
+        let baseData = { ...initialData };
+        if (syncResult?.success && syncResult?.data) {
+          try {
+            const parsed =
+              typeof syncResult.data === "string"
+                ? JSON.parse(syncResult.data)
+                : syncResult.data;
+            baseData = { ...baseData, ...parsed };
+          } catch (e) {
+            console.warn("Parse sync state:", e);
+          }
         }
+
+        const mergedEcoleConfig = {
+          ...(initialData.ecoleConfig || {}),
+          ...(baseData.ecoleConfig || {}),
+          ...(fsCollections?.ecoleConfig || {}),
+        };
+
+        const mergedEquipements =
+          fsCollections?.equipements?.length > 0
+            ? fsCollections.equipements
+            : baseData.equipements?.length > 0
+            ? baseData.equipements
+            : DEFAULT_EQUIPEMENTS;
+
+        const mergedData = {
+          ...baseData,
+          ...(fsCollections || {}),
+          ecoleConfig: mergedEcoleConfig,
+          equipements: mergedEquipements,
+        };
+
+        setData((prev) => ({
+          ...mergedData,
+          activeMeetings: prev?.activeMeetings || mergedData.activeMeetings || [],
+        }));
       })
-      .catch(err => {
+      .catch((err) => {
+        if (!active) return;
+        hasHydratedRef.current = true;
         console.error("Failed to load state", err);
-        setData(prev => ({...initialData, activeMeetings: prev?.activeMeetings || []}));
+        setData((prev) => ({
+          ...initialData,
+          equipements: DEFAULT_EQUIPEMENTS,
+          activeMeetings: prev?.activeMeetings || [],
+        }));
       });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
+    if (!hasHydratedRef.current) return;
     if (data && data !== initialData) {
-      fetch('/api/sync/state', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).catch(err => console.error("Failed to save state", err));
+      const token = localStorage.getItem("auth_token");
+      if (!token) return;
+      fetch("/api/sync/state", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(data),
+      }).catch((err) => console.error("Failed to save state", err));
     }
   }, [data]);
 
@@ -268,11 +345,29 @@ export function AppProvider({ children }) {
     }
   }, [currentUser]);
 
-  const showToast = (message) => {
-    setNotificationToast({ message, id: Date.now() });
-    setTimeout(() => {
-      setNotificationToast(null);
-    }, 3000);
+  const toastTimerRef = React.useRef(null);
+
+  const dismissToast = () => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setNotificationToast(null);
+  };
+
+  const showToast = (message, type = "success") => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    const id = Date.now();
+    setNotificationToast({ message, type, id });
+    if (type !== "error") {
+      toastTimerRef.current = setTimeout(() => {
+        setNotificationToast((prev) => (prev?.id === id ? null : prev));
+        toastTimerRef.current = null;
+      }, 4500);
+    }
   };
 
   const goBack = () => {
@@ -578,213 +673,617 @@ export function AppProvider({ children }) {
     }));
     showToast("Vous avez été déconnecté avec succès.", "info");
     setCurrentView("landing");
-  }; /* Update School Config */
-  const updateEcoleConfig = (newConfig) => {
-    setData((prev) => ({
-      ...prev,
-      ecoleConfig: { ...prev.ecoleConfig, ...newConfig },
-    }));
-    showToast("Configuration de l'établissement mise à jour !");
-  };  /* CRUD for Eleves */
-  const addEleve = (newEleve) => {
-    const nextId =
-      ((data?.eleves || []).length > 0 ? Math.max(...(data?.eleves || []).map((e) => Number(e.id) || 0)) : 0) +
-      1;
-    const matricule = newEleve.matricule || `2025-${String(nextId).padStart(4, "0")}`;
-    const eleveWithId = {
-      ...newEleve,
-      id: nextId,
-      matricule,
-      date_inscription:
-        newEleve.date_inscription || new Date().toISOString().split("T")[0],
-      photo: newEleve.photo || null,
-      est_boursier: !!newEleve.est_boursier,
-      est_orphelin: !!newEleve.est_orphelin,
-      est_handicape: !!newEleve.est_handicape,
-      est_pris_en_charge: !!newEleve.est_pris_en_charge,
-      est_cas_social: !!newEleve.est_cas_social,
-      statut: newEleve.statut || "actif",
-    };
-
-    // Synchroniser automatiquement avec la liste des utilisateurs pour la connexion élève
-    const studentEmail = newEleve.email_eleve || newEleve.email;
-    const studentPassword = newEleve.mot_de_passe_eleve || newEleve.password || "eleve123";
-    let updatedUsers = [...(data?.utilisateurs || [])];
-
-    if (studentEmail) {
-      const studentUser = {
-        id: Date.now(),
-        nom: `${newEleve.nom || ''} ${newEleve.postnom || ''} ${newEleve.prenom || ''}`.trim() || "Élève",
-        email: studentEmail,
-        password: studentPassword,
-        role: "ELEVE",
-        eleve_id: nextId,
-        is_active: true
-      };
-      updatedUsers = updatedUsers.filter(u => (u.email || "").toLowerCase() !== studentEmail.toLowerCase());
-      updatedUsers.push(studentUser);
-
-      // Async backend creation if online
-      try {
-        const token = localStorage.getItem("auth_token");
-        fetch('/api/users', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-          },
-          body: JSON.stringify({
-            nom: studentUser.nom,
-            email: studentUser.email,
-            password: studentPassword,
-            role: 'ELEVE',
-            eleve_id: nextId
-          })
-        }).catch(() => {});
-      } catch {}
+  };  /* Update School Config */
+  const updateEcoleConfig = async (newConfig) => {
+    setIsSaving(true);
+    try {
+      const merged = { ...(data?.ecoleConfig || {}), ...newConfig };
+      if (merged.landingProfilePhoto && String(merged.landingProfilePhoto).startsWith("data:")) {
+        merged.landingProfilePhoto = await uploadStudentPhoto("ecole_logo", merged.landingProfilePhoto);
+      }
+      const saved = await saveEcoleConfigDoc(merged);
+      setData((prev) => ({
+        ...prev,
+        ecoleConfig: saved || merged,
+      }));
+      showToast("Configuration de l'établissement enregistrée dans la base !");
+      return saved || merged;
+    } catch (error) {
+      console.error("Erreur sauvegarde config:", error);
+      showToast("Erreur lors de l'enregistrement des paramètres.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
     }
-
-    /* Auto-create initial pointage */
-    const nextPtId =
-      ((data?.pointages || []).length > 0
-        ? Math.max(...(data?.pointages || []).map((p) => Number(p.id) || 0))
-        : 0) + 1;
-    const initialPointage = {
-      id: nextPtId,
-      eleve_id: nextId,
-      date: new Date().toISOString().split("T")[0],
-      statut: "present",
-      motif: "",
-      heure_arrivee: "07:30",
-      heure_depart: "13:00",
-    };
-
-    setData((prev) => ({
-      ...prev,
-      eleves: [eleveWithId, ...(prev.eleves || [])],
-      pointages: [...(prev.pointages || []), initialPointage],
-      utilisateurs: updatedUsers
-    }));
-
-    showToast(
-      `Élève ${eleveWithId.nom} ${eleveWithId.prenom || ''} inscrit avec succès !`,
-    );
-    return eleveWithId;
   };
 
-  const updateEleve = (id, updatedFields) => {
-    const studentId = Number(id);
-    setData((prev) => {
-      const prevStudent = (prev.eleves || []).find(e => e.id === studentId);
-      const mergedStudent = { ...(prevStudent || {}), ...updatedFields };
+  /* CRUD for Eleves (Firestore + Firebase Storage photo upload + re-read) */
+  const addEleve = async (newEleve) => {
+    setIsSaving(true);
+    try {
+      const nextId =
+        ((data?.eleves || []).length > 0
+          ? Math.max(...(data?.eleves || []).map((e) => Number(e.id) || 0))
+          : 0) + 1;
+      const matricule = newEleve.matricule || `2025-${String(nextId).padStart(4, "0")}`;
 
-      const newEmail = updatedFields.email_eleve || updatedFields.email || mergedStudent.email_eleve || mergedStudent.email;
-      const newPassword = updatedFields.mot_de_passe_eleve || updatedFields.password || mergedStudent.mot_de_passe_eleve;
+      let photoUrl = newEleve.photo || null;
+      const photoSource = newEleve.photoFile || newEleve.photo;
+      if (photoSource && (photoSource instanceof Blob || (typeof photoSource === "string" && photoSource.startsWith("data:")))) {
+        try {
+          photoUrl = await uploadStudentPhoto(nextId, photoSource);
+        } catch (uploadErr) {
+          console.error("Erreur upload photo élève:", uploadErr);
+          showToast("Échec de l'envoi de la photo vers Firebase Storage. L'élève sera enregistré sans photo.", "error");
+          photoUrl = null;
+        }
+      }
 
-      let updatedUsers = [...(prev.utilisateurs || [])];
+      const { photoFile: _ignoredPhotoFile, ...restFields } = newEleve;
+      const eleveWithId = {
+        ...restFields,
+        id: nextId,
+        matricule,
+        date_inscription:
+          newEleve.date_inscription || new Date().toISOString().split("T")[0],
+        photo: photoUrl,
+        est_boursier: !!newEleve.est_boursier,
+        est_orphelin: !!newEleve.est_orphelin,
+        est_handicape: !!newEleve.est_handicape,
+        est_pris_en_charge: !!newEleve.est_pris_en_charge,
+        est_cas_social: !!newEleve.est_cas_social,
+        statut: newEleve.statut || "actif",
+      };
+
+      const persistedEleve = await saveCollectionDoc("eleves", nextId, eleveWithId);
+
+      // Synchroniser automatiquement avec la liste des utilisateurs pour la connexion élève
+      const studentEmail = newEleve.email_eleve || newEleve.email;
+      const studentPassword = newEleve.mot_de_passe_eleve || newEleve.password || "eleve123";
+      let updatedUsers = [...(data?.utilisateurs || [])];
+
+      if (studentEmail) {
+        const studentUser = {
+          id: Date.now(),
+          nom: `${newEleve.nom || ""} ${newEleve.postnom || ""} ${newEleve.prenom || ""}`.trim() || "Élève",
+          email: studentEmail,
+          password: studentPassword,
+          role: "ELEVE",
+          eleve_id: nextId,
+          is_active: true,
+        };
+        const persistedUser = await saveCollectionDoc("utilisateurs", studentUser.id, studentUser);
+        updatedUsers = updatedUsers.filter(
+          (u) => (u.email || "").toLowerCase() !== studentEmail.toLowerCase()
+        );
+        updatedUsers.push(persistedUser || studentUser);
+
+        try {
+          const token = localStorage.getItem("auth_token");
+          await fetch("/api/users", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({
+              nom: studentUser.nom,
+              email: studentUser.email,
+              password: studentPassword,
+              role: "ELEVE",
+              eleve_id: nextId,
+            }),
+          });
+        } catch {}
+      }
+
+      /* Auto-create initial pointage */
+      const nextPtId =
+        ((data?.pointages || []).length > 0
+          ? Math.max(...(data?.pointages || []).map((p) => Number(p.id) || 0))
+          : 0) + 1;
+      const initialPointage = {
+        id: nextPtId,
+        eleve_id: nextId,
+        date: new Date().toISOString().split("T")[0],
+        statut: "present",
+        motif: "",
+        heure_arrivee: "07:30",
+        heure_depart: "13:00",
+      };
+      const persistedPointage = await saveCollectionDoc("pointages", nextPtId, initialPointage);
+
+      setData((prev) => ({
+        ...prev,
+        eleves: [persistedEleve || eleveWithId, ...(prev.eleves || [])],
+        pointages: [...(prev.pointages || []), persistedPointage || initialPointage],
+        utilisateurs: updatedUsers,
+      }));
+
+      showToast(
+        `Élève ${eleveWithId.nom} ${eleveWithId.prenom || ""} enregistré dans la base de données.`
+      );
+      return persistedEleve || eleveWithId;
+    } catch (error) {
+      console.error("Erreur addEleve:", error);
+      showToast("Erreur lors de l'enregistrement de l'élève dans Firebase.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const updateEleve = async (id, updatedFields) => {
+    setIsSaving(true);
+    try {
+      const studentId = Number(id);
+      const prevStudent = (data?.eleves || []).find((e) => Number(e.id) === studentId) || {};
+
+      let photoUrl = updatedFields.photo !== undefined ? updatedFields.photo : prevStudent.photo || null;
+      const photoSource = updatedFields.photoFile || updatedFields.photo;
+      if (photoSource && (photoSource instanceof Blob || (typeof photoSource === "string" && photoSource.startsWith("data:")))) {
+        try {
+          photoUrl = await uploadStudentPhoto(studentId, photoSource);
+        } catch (uploadErr) {
+          console.error("Erreur upload photo élève:", uploadErr);
+          showToast("Échec de l'envoi de la nouvelle photo vers Firebase Storage.", "error");
+          photoUrl = prevStudent.photo && !String(prevStudent.photo).startsWith("data:") ? prevStudent.photo : null;
+        }
+      }
+
+      const { photoFile: _ignoredPhotoFile, ...restFields } = updatedFields;
+      const mergedStudent = {
+        ...prevStudent,
+        ...restFields,
+        id: studentId,
+        photo: photoUrl,
+      };
+
+      const persistedStudent = await saveCollectionDoc("eleves", studentId, mergedStudent);
+
+      const newEmail =
+        updatedFields.email_eleve ||
+        updatedFields.email ||
+        mergedStudent.email_eleve ||
+        mergedStudent.email;
+      const newPassword =
+        updatedFields.mot_de_passe_eleve ||
+        updatedFields.password ||
+        mergedStudent.mot_de_passe_eleve;
+
+      let updatedUsers = [...(data?.utilisateurs || [])];
       if (newEmail) {
-        const existingIdx = updatedUsers.findIndex(u => u.eleve_id === studentId || (u.email && u.email.toLowerCase() === newEmail.toLowerCase()));
-        const fullName = `${mergedStudent.nom || ''} ${mergedStudent.postnom || ''} ${mergedStudent.prenom || ''}`.trim() || "Élève";
+        const existingIdx = updatedUsers.findIndex(
+          (u) =>
+            Number(u.eleve_id) === studentId ||
+            (u.email && u.email.toLowerCase() === newEmail.toLowerCase())
+        );
+        const fullName =
+          `${mergedStudent.nom || ""} ${mergedStudent.postnom || ""} ${mergedStudent.prenom || ""}`.trim() ||
+          "Élève";
 
         if (existingIdx >= 0) {
-          updatedUsers[existingIdx] = {
+          const updatedU = {
             ...updatedUsers[existingIdx],
             nom: fullName,
             email: newEmail,
             role: "ELEVE",
             eleve_id: studentId,
-            ...(newPassword ? { password: newPassword } : {})
+            ...(newPassword ? { password: newPassword } : {}),
           };
+          const savedU = await saveCollectionDoc("utilisateurs", updatedU.id, updatedU);
+          updatedUsers[existingIdx] = savedU || updatedU;
         } else {
-          updatedUsers.push({
+          const newU = {
             id: Date.now(),
             nom: fullName,
             email: newEmail,
             password: newPassword || "eleve123",
             role: "ELEVE",
             eleve_id: studentId,
-            is_active: true
-          });
+            is_active: true,
+          };
+          const savedU = await saveCollectionDoc("utilisateurs", newU.id, newU);
+          updatedUsers.push(savedU || newU);
         }
       }
 
-      // Async backend password update if new password provided
       if (newEmail && newPassword) {
         try {
           const token = localStorage.getItem("auth_token");
-          fetch('/api/users/by-email', {
-            method: 'PUT',
+          await fetch("/api/users/by-email", {
+            method: "PUT",
             headers: {
-              'Content-Type': 'application/json',
-              ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
             },
-            body: JSON.stringify({ email: newEmail, password: newPassword })
-          }).catch(() => {});
+            body: JSON.stringify({ email: newEmail, password: newPassword }),
+          });
         } catch {}
       }
 
-      return {
+      setData((prev) => ({
         ...prev,
         eleves: (prev.eleves || []).map((e) =>
-          e.id === studentId ? { ...e, ...updatedFields } : e,
+          Number(e.id) === studentId ? persistedStudent || mergedStudent : e
         ),
-        utilisateurs: updatedUsers
-      };
-    });
-    showToast(`Dossier et accès de l'élève mis à jour.`);
+        utilisateurs: updatedUsers,
+      }));
+      showToast("Dossier élève mis à jour et enregistré.");
+      return persistedStudent || mergedStudent;
+    } catch (error) {
+      console.error("Erreur updateEleve:", error);
+      showToast("Erreur lors de la mise à jour du dossier élève.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const deleteEleve = (id) => {
-    const studentId = Number(id);
-    setData((prev) => ({
-      ...prev,
-      eleves: (prev.eleves || []).filter((e) => e.id !== studentId),
-      pointages: (prev.pointages || []).filter((p) => p.eleve_id !== studentId),
-      paiements: (prev.paiements || []).filter((p) => p.eleve_id !== studentId),
-      resultats: (prev.resultats || []).filter((r) => r.eleve_id !== studentId),
-      incidents: (prev.incidents || []).filter((i) => i.eleve_id !== studentId),
-      discipline: (prev.discipline || []).filter((d) => d.eleve_id !== studentId),
-      utilisateurs: (prev.utilisateurs || []).filter((u) => u.eleve_id !== studentId),
-    }));
-    showToast(`Élève supprimé du registre.`);
-    if (selectedEleveId === studentId) {
-      setCurrentView("eleves");
+  const deleteEleve = async (id) => {
+    setIsSaving(true);
+    try {
+      const studentId = Number(id);
+      await deleteCollectionDoc("eleves", studentId);
+      setData((prev) => ({
+        ...prev,
+        eleves: (prev.eleves || []).filter((e) => Number(e.id) !== studentId),
+        pointages: (prev.pointages || []).filter((p) => Number(p.eleve_id) !== studentId),
+        paiements: (prev.paiements || []).filter((p) => Number(p.eleve_id) !== studentId),
+        resultats: (prev.resultats || []).filter((r) => Number(r.eleve_id) !== studentId),
+        incidents: (prev.incidents || []).filter((i) => Number(i.eleve_id) !== studentId),
+        discipline: (prev.discipline || []).filter((d) => Number(d.eleve_id) !== studentId),
+        utilisateurs: (prev.utilisateurs || []).filter((u) => Number(u.eleve_id) !== studentId),
+      }));
+      showToast("Élève supprimé du registre.");
+      if (selectedEleveId === studentId) {
+        setCurrentView("eleves");
+      }
+      return true;
+    } catch (error) {
+      console.error("Erreur deleteEleve:", error);
+      showToast("Erreur lors de la suppression de l'élève.", "error");
+      return false;
+    } finally {
+      setIsSaving(false);
     }
-  }; /* CRUD Teachers & Courses */
-  const addTeacher = (teacherData) => {
-    const nextId =
-      ((data?.enseignants || []).length > 0
-        ? Math.max(...(data?.enseignants || []).map((t) => t.id))
-        : 0) + 1;
-    const newTeacher = { id: nextId, ...teacherData };
-    setData((prev) => ({
-      ...prev,
-      enseignants: [newTeacher, ...prev.enseignants],
-    }));
-    showToast(`Enseignant ${teacherData.nom} ajouté.`);
-    return newTeacher;
   };
-  const updateTeacher = (id, updatedFields) => {
-    setData((prev) => ({
-      ...prev,
-      enseignants: prev.enseignants.map((t) =>
-        t.id === Number(id) ? { ...t, ...updatedFields } : t,
-      ),
-    }));
-    showToast(`Dossier enseignant mis à jour.`);
+
+  /* CRUD Teachers */
+  const addTeacher = async (teacherData) => {
+    setIsSaving(true);
+    try {
+      const nextId =
+        ((data?.enseignants || []).length > 0
+          ? Math.max(...(data?.enseignants || []).map((t) => Number(t.id) || 0))
+          : 0) + 1;
+      let photoUrl = teacherData.photo || "";
+      if (photoUrl && String(photoUrl).startsWith("data:")) {
+        try {
+          photoUrl = await uploadStudentPhoto(`teacher_${nextId}`, photoUrl);
+        } catch {
+          photoUrl = "";
+        }
+      }
+      const newTeacher = { id: nextId, ...teacherData, photo: photoUrl, is_active: true };
+      const saved = await saveCollectionDoc("enseignants", nextId, newTeacher);
+      setData((prev) => ({
+        ...prev,
+        enseignants: [saved || newTeacher, ...(prev.enseignants || [])],
+      }));
+      showToast(`Enseignant ${teacherData.nom} enregistré.`);
+      return saved || newTeacher;
+    } catch (error) {
+      console.error("Erreur addTeacher:", error);
+      showToast("Erreur lors de l'ajout de l'enseignant.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
   };
-  const deleteTeacher = (id) => {
-    setData((prev) => ({
-      ...prev,
-      enseignants: prev.enseignants.filter((t) => t.id !== Number(id)),
-      cours: prev.cours.map((c) =>
-        c.enseignant_id === Number(id) ? { ...c, enseignant_id: null } : c,
-      ),
-      classes: prev.classes.map((c) =>
-        c.prof_id === Number(id) ? { ...c, prof_id: null } : c,
-      ),
-    }));
-    showToast(`Enseignant retiré du registre.`);
+
+  const updateTeacher = async (id, updatedFields) => {
+    setIsSaving(true);
+    try {
+      const teacherId = Number(id);
+      const prevTeacher = (data?.enseignants || []).find((t) => Number(t.id) === teacherId) || {};
+      const merged = { ...prevTeacher, ...updatedFields, id: teacherId };
+      const saved = await saveCollectionDoc("enseignants", teacherId, merged);
+      setData((prev) => ({
+        ...prev,
+        enseignants: (prev.enseignants || []).map((t) =>
+          Number(t.id) === teacherId ? saved || merged : t
+        ),
+      }));
+      showToast("Dossier enseignant mis à jour.");
+      return saved || merged;
+    } catch (error) {
+      console.error("Erreur updateTeacher:", error);
+      showToast("Erreur lors de la mise à jour de l'enseignant.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const deleteTeacher = async (id) => {
+    setIsSaving(true);
+    try {
+      const teacherId = Number(id);
+      await deleteCollectionDoc("enseignants", teacherId);
+      setData((prev) => ({
+        ...prev,
+        enseignants: (prev.enseignants || []).filter((t) => Number(t.id) !== teacherId),
+        cours: (prev.cours || []).map((c) =>
+          c.enseignant_id === teacherId ? { ...c, enseignant_id: null } : c
+        ),
+        classes: (prev.classes || []).map((c) =>
+          c.prof_id === teacherId ? { ...c, prof_id: null } : c
+        ),
+      }));
+      showToast("Enseignant retiré du registre.");
+      return true;
+    } catch (error) {
+      console.error("Erreur deleteTeacher:", error);
+      showToast("Erreur lors de la suppression de l'enseignant.", "error");
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  /* CRUD Fees (frais) & Equipment Catalog (equipements) */
+  const addFrais = async (feeData) => {
+    setIsSaving(true);
+    try {
+      const nextId =
+        ((data?.frais || []).length > 0
+          ? Math.max(...(data?.frais || []).map((f) => Number(f.id) || 0))
+          : 0) + 1;
+      const newFee = {
+        ...feeData,
+        id: nextId,
+        montant: Number(feeData.montant) || 0,
+        devise: feeData.devise || "CDF",
+        quantite: feeData.quantite !== undefined ? Number(feeData.quantite) : null,
+        prix_unitaire: feeData.prix_unitaire !== undefined ? Number(feeData.prix_unitaire) : null,
+        classe_id: feeData.classe_id ? Number(feeData.classe_id) : null,
+        equipement_id: feeData.equipement_id ? Number(feeData.equipement_id) : null,
+        eleve_ids: Array.isArray(feeData.eleve_ids) ? feeData.eleve_ids.map(Number) : [],
+      };
+      const saved = await saveCollectionDoc("frais", nextId, newFee);
+      setData((prev) => ({
+        ...prev,
+        frais: [saved || newFee, ...(prev.frais || [])],
+      }));
+      showToast(`Frais "${newFee.nom}" enregistré dans la base.`);
+      return saved || newFee;
+    } catch (error) {
+      console.error("Erreur addFrais:", error);
+      showToast("Erreur lors de l'enregistrement du frais.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const updateFrais = async (id, updatedFields) => {
+    setIsSaving(true);
+    try {
+      const feeId = Number(id);
+      const prevFee = (data?.frais || []).find((f) => Number(f.id) === feeId) || {};
+      const merged = {
+        ...prevFee,
+        ...updatedFields,
+        id: feeId,
+        montant: Number(updatedFields.montant ?? prevFee.montant) || 0,
+        classe_id: updatedFields.classe_id ? Number(updatedFields.classe_id) : null,
+        equipement_id: updatedFields.equipement_id ? Number(updatedFields.equipement_id) : null,
+        eleve_ids: Array.isArray(updatedFields.eleve_ids) ? updatedFields.eleve_ids.map(Number) : [],
+      };
+      const saved = await saveCollectionDoc("frais", feeId, merged);
+      setData((prev) => ({
+        ...prev,
+        frais: (prev.frais || []).map((f) =>
+          Number(f.id) === feeId ? saved || merged : f
+        ),
+      }));
+      showToast("Frais mis à jour avec succès.");
+      return saved || merged;
+    } catch (error) {
+      console.error("Erreur updateFrais:", error);
+      showToast("Erreur lors de la modification du frais.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const deleteFrais = async (id) => {
+    setIsSaving(true);
+    try {
+      const feeId = Number(id);
+      await deleteCollectionDoc("frais", feeId);
+      setData((prev) => ({
+        ...prev,
+        frais: (prev.frais || []).filter((f) => Number(f.id) !== feeId),
+      }));
+      showToast("Frais supprimé avec succès.");
+      return true;
+    } catch (error) {
+      console.error("Erreur deleteFrais:", error);
+      showToast("Erreur lors de la suppression du frais.", "error");
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const addEquipement = async (equipData) => {
+    setIsSaving(true);
+    try {
+      const nextId =
+        ((data?.equipements || []).length > 0
+          ? Math.max(...(data?.equipements || []).map((e) => Number(e.id) || 0))
+          : 0) + 1;
+      const newEq = {
+        id: nextId,
+        nom: String(equipData.nom || "").trim(),
+        categorie: String(equipData.categorie || "Fournitures").trim(),
+        prix_unitaire: Number(equipData.prix_unitaire) || 0,
+        devise: equipData.devise || "USD",
+      };
+      const saved = await saveCollectionDoc("equipements", nextId, newEq);
+      setData((prev) => ({
+        ...prev,
+        equipements: [saved || newEq, ...(prev.equipements || [])],
+      }));
+      showToast(`Équipement "${newEq.nom}" ajouté au catalogue.`);
+      return saved || newEq;
+    } catch (error) {
+      console.error("Erreur addEquipement:", error);
+      showToast("Erreur lors de l'ajout de l'équipement.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const updateEquipement = async (id, updatedFields) => {
+    setIsSaving(true);
+    try {
+      const eqId = Number(id);
+      const prevEq = (data?.equipements || []).find((e) => Number(e.id) === eqId) || {};
+      const merged = {
+        ...prevEq,
+        ...updatedFields,
+        id: eqId,
+        prix_unitaire: Number(updatedFields.prix_unitaire ?? prevEq.prix_unitaire) || 0,
+      };
+      const saved = await saveCollectionDoc("equipements", eqId, merged);
+      setData((prev) => ({
+        ...prev,
+        equipements: (prev.equipements || []).map((e) =>
+          Number(e.id) === eqId ? saved || merged : e
+        ),
+      }));
+      showToast("Équipement mis à jour.");
+      return saved || merged;
+    } catch (error) {
+      console.error("Erreur updateEquipement:", error);
+      showToast("Erreur lors de la mise à jour de l'équipement.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const deleteEquipement = async (id) => {
+    setIsSaving(true);
+    try {
+      const eqId = Number(id);
+      await deleteCollectionDoc("equipements", eqId);
+      setData((prev) => ({
+        ...prev,
+        equipements: (prev.equipements || []).filter((e) => Number(e.id) !== eqId),
+      }));
+      showToast("Équipement supprimé du catalogue.");
+      return true;
+    } catch (error) {
+      console.error("Erreur deleteEquipement:", error);
+      showToast("Erreur lors de la suppression de l'équipement.", "error");
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  /* User Management CRUD synced with Express API + Firestore */
+  const saveUserRecord = async (userPayload, isEdit = false) => {
+    setIsSaving(true);
+    try {
+      const token = localStorage.getItem("auth_token");
+      let serverUser = null;
+
+      if (token) {
+        const endpoint = isEdit ? `/api/users/${userPayload.id}` : "/api/users";
+        const method = isEdit ? "PUT" : "POST";
+        const res = await fetch(endpoint, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(userPayload),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(json.error || "Erreur serveur lors de l'enregistrement de l'utilisateur");
+        }
+        serverUser = json.user || null;
+      }
+
+      const finalId = serverUser?.id || userPayload.id || Date.now();
+      const docToSave = {
+        ...userPayload,
+        ...(serverUser || {}),
+        id: finalId,
+        is_active: userPayload.is_active !== false,
+      };
+      // Avoid storing blank password edits over existing password
+      if (isEdit && !userPayload.password) {
+        delete docToSave.password;
+      }
+
+      const persisted = await saveCollectionDoc("utilisateurs", finalId, docToSave);
+      setData((prev) => {
+        const list = prev.utilisateurs || [];
+        const exists = list.some((u) => String(u.id) === String(finalId));
+        return {
+          ...prev,
+          utilisateurs: exists
+            ? list.map((u) => (String(u.id) === String(finalId) ? { ...u, ...(persisted || docToSave) } : u))
+            : [persisted || docToSave, ...list],
+        };
+      });
+
+      showToast(isEdit ? "Utilisateur mis à jour avec succès." : "Utilisateur créé avec succès.");
+      return persisted || docToSave;
+    } catch (error) {
+      console.error("Erreur saveUserRecord:", error);
+      showToast(error?.message || "Erreur lors de l'enregistrement de l'utilisateur.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const deleteUserRecord = async (userObj) => {
+    setIsSaving(true);
+    try {
+      const token = localStorage.getItem("auth_token");
+      if (token && userObj?.id) {
+        await fetch(`/api/users/${userObj.id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        }).catch(() => {});
+      }
+      if (userObj?.id) {
+        await deleteCollectionDoc("utilisateurs", userObj.id);
+      }
+      setData((prev) => ({
+        ...prev,
+        utilisateurs: (prev.utilisateurs || []).filter((u) => String(u.id) !== String(userObj.id)),
+      }));
+      showToast("Compte utilisateur supprimé.");
+      return true;
+    } catch (error) {
+      console.error("Erreur deleteUserRecord:", error);
+      showToast("Erreur lors de la suppression du compte.", "error");
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   /* =========================================================================
@@ -862,7 +1361,10 @@ export function AppProvider({ children }) {
       classes: [newClass, ...(prev.classes || [])],
     }));
 
-    showToast(`Classe "${newClass.nom}" créée avec succès !`);
+    saveCollectionDoc("classes", nextId, newClass).catch((err) =>
+      console.warn("Persistance classe:", err)
+    );
+    showToast(`Classe "${newClass.nom}" créée et enregistrée.`);
     return newClass;
   };
 
@@ -943,6 +1445,10 @@ export function AppProvider({ children }) {
         modification_historique: modificationHistorique,
       };
 
+      saveCollectionDoc("classes", classId, merged).catch((err) =>
+        console.warn("Persistance updateClass:", err)
+      );
+
       return {
         ...prev,
         classes: (prev.classes || []).map((c) => (c.id === classId ? merged : c)),
@@ -981,6 +1487,9 @@ export function AppProvider({ children }) {
       cours: (prev.cours || []).map((co) => (co.classe_id === classId ? { ...co, classe_id: null } : co)),
     }));
 
+    deleteCollectionDoc("classes", classId).catch((err) =>
+      console.warn("Suppression classe Firestore:", err)
+    );
     showToast(`Classe supprimée.`);
     return { success: true };
   };
@@ -1030,6 +1539,9 @@ export function AppProvider({ children }) {
       salles: [newRoom, ...(prev.salles || [])],
     }));
 
+    saveCollectionDoc("salles", nextId, newRoom).catch((err) =>
+      console.warn("Persistance salle:", err)
+    );
     showToast(`Salle physique "${newRoom.nom}" enregistrée !`);
     return newRoom;
   };
@@ -1062,10 +1574,14 @@ export function AppProvider({ children }) {
         const assignedClasses = (prev.classes || []).filter((c) => c.salle_id === roomId && c.statut === "active");
         if (assignedClasses.length > 0) {
           setTimeout(() => {
-            showToast(`⚠️ Alerte : ${assignedClasses.length} classe(s) active(s) sont affectées à cette salle en maintenance.`);
+            showToast(`Alerte : ${assignedClasses.length} classe(s) active(s) sont affectées à cette salle en maintenance.`, "info");
           }, 500);
         }
       }
+
+      saveCollectionDoc("salles", roomId, merged).catch((err) =>
+        console.warn("Persistance updateRoom:", err)
+      );
 
       return {
         ...prev,
@@ -1094,6 +1610,9 @@ export function AppProvider({ children }) {
       classes: (prev.classes || []).map((c) => (c.salle_id === roomId ? { ...c, salle_id: null } : c)),
     }));
 
+    deleteCollectionDoc("salles", roomId).catch((err) =>
+      console.warn("Suppression salle Firestore:", err)
+    );
     showToast(`Salle supprimée.`);
     return { success: true };
   };
@@ -1409,52 +1928,100 @@ export function AppProvider({ children }) {
   };
 
   /* Payments & Finance CRUD */
-  const addPaiement = (paymentData) => {
-    const nextId =
-      ((data?.paiements || []).length > 0
-        ? Math.max(...(data?.paiements || []).map((p) => p.id))
-        : 0) + 1;
-    const reference = `REC-2026-${String(nextId).padStart(5, "0")}`;
-    const newPayment = {
-      ...paymentData,
-      id: nextId,
-      reference,
-      montant_paye: Number(paymentData.montant_paye),
-      date_paiement:
-        paymentData.date_paiement ||
-        new Date().toLocaleString("fr-FR", {
-          dateStyle: "short",
-          timeStyle: "short",
-        }),
-      recu_genere: true,
-      mode: paymentData.mode || "Espèces (Caisse)",
-    };
-    setData((prev) => ({
-      ...prev,
-      paiements: [newPayment, ...prev.paiements],
-    }));
-    showToast(
-      `Paiement de ${newPayment.montant_paye.toLocaleString("fr-FR")} CDF enregistré !`,
-    );
-    setSelectedPaiementId(nextId);
-    return newPayment;
+  const addPaiement = async (paymentData) => {
+    setIsSaving(true);
+    try {
+      const nextId =
+        ((data?.paiements || []).length > 0
+          ? Math.max(...(data?.paiements || []).map((p) => Number(p.id) || 0))
+          : 0) + 1;
+      const reference = paymentData.reference || `REC-2026-${String(nextId).padStart(5, "0")}`;
+      const newPayment = {
+        ...paymentData,
+        id: paymentData.id ? Number(paymentData.id) : nextId,
+        eleve_id: Number(paymentData.eleve_id),
+        frais_id: paymentData.frais_id ? Number(paymentData.frais_id) : null,
+        reference,
+        montant_paye: Number(paymentData.montant_paye),
+        devise: paymentData.devise || "CDF",
+        statut: paymentData.statut || "paye",
+        date_paiement:
+          paymentData.date_paiement ||
+          new Date().toLocaleString("fr-FR", {
+            dateStyle: "short",
+            timeStyle: "short",
+          }),
+        recu_genere: true,
+        mode: paymentData.mode || "Espèces (Caisse)",
+      };
+      const saved = await saveCollectionDoc("paiements", newPayment.id, newPayment);
+      setData((prev) => ({
+        ...prev,
+        paiements: [saved || newPayment, ...(prev.paiements || []).filter((p) => Number(p.id) !== Number(newPayment.id))],
+      }));
+      showToast(
+        `Paiement de ${newPayment.montant_paye.toLocaleString("fr-FR")} ${newPayment.devise} enregistré dans la base.`
+      );
+      setSelectedPaiementId(newPayment.id);
+      return saved || newPayment;
+    } catch (error) {
+      console.error("Erreur addPaiement:", error);
+      showToast("Erreur lors de l'enregistrement du paiement.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
   };
-  const addDepense = (depenseData) => {
-    const nextId =
-      ((data?.depenses || []).length > 0
-        ? Math.max(...(data?.depenses || []).map((d) => d.id))
-        : 0) + 1;
-    const newDepense = {
-      ...depenseData,
-      id: nextId,
-      montant: Number(depenseData.montant),
-      date: depenseData.date || new Date().toISOString().split("T")[0],
-    };
-    setData((prev) => ({ ...prev, depenses: [newDepense, ...prev.depenses] }));
-    showToast(
-      `Dépense de ${newDepense.montant.toLocaleString("fr-FR")} CDF enregistrée.`,
-    );
-    return newDepense;
+
+  const deletePaiement = async (id) => {
+    setIsSaving(true);
+    try {
+      const pid = Number(id);
+      await deleteCollectionDoc("paiements", pid);
+      setData((prev) => ({
+        ...prev,
+        paiements: (prev.paiements || []).filter((p) => Number(p.id) !== pid),
+      }));
+      showToast("Paiement supprimé.");
+      return true;
+    } catch (error) {
+      console.error("Erreur deletePaiement:", error);
+      showToast("Erreur lors de la suppression du paiement.", "error");
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const addDepense = async (depenseData) => {
+    setIsSaving(true);
+    try {
+      const nextId =
+        ((data?.depenses || []).length > 0
+          ? Math.max(...(data?.depenses || []).map((d) => Number(d.id) || 0))
+          : 0) + 1;
+      const newDepense = {
+        ...depenseData,
+        id: nextId,
+        montant: Number(depenseData.montant),
+        date: depenseData.date || new Date().toISOString().split("T")[0],
+      };
+      const saved = await saveCollectionDoc("depenses", nextId, newDepense);
+      setData((prev) => ({
+        ...prev,
+        depenses: [saved || newDepense, ...(prev.depenses || [])],
+      }));
+      showToast(
+        `Dépense de ${newDepense.montant.toLocaleString("fr-FR")} CDF enregistrée.`
+      );
+      return saved || newDepense;
+    } catch (error) {
+      console.error("Erreur addDepense:", error);
+      showToast("Erreur lors de l'enregistrement de la dépense.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
   }; /* Attendance Pointages & Automatic Parent Notification Trigger */
   const togglePointage = (eleveId, newStatus) => {
     const today = "2026-08-20";
@@ -1464,41 +2031,44 @@ export function AppProvider({ children }) {
         (p) => p.eleve_id === Number(eleveId) && p.date === today,
       );
       let updatedPointages;
+      let savedPointage;
       if (existing) {
+        savedPointage = { ...existing, statut: newStatus };
         updatedPointages = prev.pointages.map((p) =>
-          p.id === existing.id ? { ...p, statut: newStatus } : p,
+          p.id === existing.id ? savedPointage : p,
         );
       } else {
         const nextId =
           (prev.pointages.length > 0
-            ? Math.max(...prev.pointages.map((p) => p.id))
+            ? Math.max(...prev.pointages.map((p) => Number(p.id) || 0))
             : 0) + 1;
-        updatedPointages = [
-          ...prev.pointages,
-          {
-            id: nextId,
-            eleve_id: Number(eleveId),
-            date: today,
-            statut: newStatus,
-            motif: "",
-            heure_arrivee: newStatus === "present" ? "07:30" : null,
-            heure_depart: newStatus === "present" ? "13:00" : null,
-          },
-        ];
-      } /* If student is marked absent or retard, automatically generate a notification for the parent / system */
+        savedPointage = {
+          id: nextId,
+          eleve_id: Number(eleveId),
+          date: today,
+          statut: newStatus,
+          motif: "",
+          heure_arrivee: newStatus === "present" ? "07:30" : null,
+          heure_depart: newStatus === "present" ? "13:00" : null,
+        };
+        updatedPointages = [...prev.pointages, savedPointage];
+      }
+      saveCollectionDoc("pointages", savedPointage.id, savedPointage).catch(() => {});
+
+      /* If student is marked absent or retard, automatically generate a notification for the parent / system */
       let updatedNotifications = prev.notifications || [];
       if (eleve && (newStatus === "absent" || newStatus === "retard")) {
         const nextNotifId =
           (prev.notifications && prev.notifications.length > 0
-            ? Math.max(...prev.notifications.map((n) => n.id))
+            ? Math.max(...prev.notifications.map((n) => Number(n.id) || 0))
             : 0) + 1;
         const newNotif = {
           id: nextNotifId,
           type: newStatus === "absent" ? "urgence" : "info",
           titre:
             newStatus === "absent"
-              ? `🚨 Alerte Absence : ${eleve.nom} ${eleve.prenom}`
-              : `⚠️ Retard constaté : ${eleve.nom} ${eleve.prenom}`,
+              ? `Alerte Absence : ${eleve.nom} ${eleve.prenom}`
+              : `Retard constaté : ${eleve.nom} ${eleve.prenom}`,
           message:
             newStatus === "absent"
               ? `L'élève ${eleve.nom} ${eleve.prenom} n'est pas présent(e) en classe ce matin. Un SMS et un e-mail d'alerte ont été envoyés au tuteur (${eleve.nom_parent || eleve.telephone}).`
@@ -1507,6 +2077,7 @@ export function AppProvider({ children }) {
           lu: false,
         };
         updatedNotifications = [newNotif, ...updatedNotifications];
+        saveCollectionDoc("notifications", nextNotifId, newNotif).catch(() => {});
       }
       return {
         ...prev,
@@ -1516,16 +2087,17 @@ export function AppProvider({ children }) {
     });
     if (eleve && newStatus === "absent") {
       showToast(
-        `🚨 Absence enregistrée pour ${eleve.nom}. Notification & SMS transmis aux parents.`,
+        `Absence enregistrée pour ${eleve.nom}. Notification transmise aux parents.`,
+        "info"
       );
     } else if (eleve && newStatus === "retard") {
-      showToast(`⚠️ Retard enregistré pour ${eleve.nom}. Alerte parent émise.`);
+      showToast(`Retard enregistré pour ${eleve.nom}. Alerte parent émise.`, "info");
     }
   }; /* Discipline Incident CRUD */
   const addIncident = (incidentData) => {
     const nextId =
       ((data?.incidents || []).length > 0
-        ? Math.max(...(data?.incidents || []).map((i) => i.id))
+        ? Math.max(...(data?.incidents || []).map((i) => Number(i.id) || 0))
         : 0) + 1;
     const newIncident = {
       ...incidentData,
@@ -1538,17 +2110,22 @@ export function AppProvider({ children }) {
       ...prev,
       incidents: [newIncident, ...prev.incidents],
     }));
+    saveCollectionDoc("incidents", nextId, newIncident).catch(() => {});
     showToast(`Incident disciplinaire consigné.`);
     return newIncident;
   };
   const closeIncident = (id) => {
+    const todayStr = new Date().toISOString().split("T")[0];
     setData((prev) => ({
       ...prev,
-      incidents: prev.incidents.map((i) =>
-        i.id === Number(id)
-          ? { ...i, date_cloture: new Date().toISOString().split("T")[0] }
-          : i,
-      ),
+      incidents: prev.incidents.map((i) => {
+        if (i.id === Number(id)) {
+          const updated = { ...i, date_cloture: todayStr };
+          saveCollectionDoc("incidents", updated.id, updated).catch(() => {});
+          return updated;
+        }
+        return i;
+      }),
     }));
     showToast(`Dossier disciplinaire clôturé.`);
   }; /* Results & Marks */
@@ -1562,18 +2139,20 @@ export function AppProvider({ children }) {
       );
       if (existingIndex >= 0) {
         const updated = [...prev.resultats];
-        updated[existingIndex] = {
+        const saved = {
           ...updated[existingIndex],
           note: Number(resultatData.note),
           appreciation:
             resultatData.appreciation || updated[existingIndex].appreciation,
           date_saisie: new Date().toISOString().split("T")[0],
         };
+        updated[existingIndex] = saved;
+        saveCollectionDoc("resultats", saved.id, saved).catch(() => {});
         return { ...prev, resultats: updated };
       } else {
         const nextId =
           (prev.resultats.length > 0
-            ? Math.max(...prev.resultats.map((r) => r.id))
+            ? Math.max(...prev.resultats.map((r) => Number(r.id) || 0))
             : 0) + 1;
         const newRes = {
           ...resultatData,
@@ -1585,6 +2164,7 @@ export function AppProvider({ children }) {
           max_note: 20,
           date_saisie: new Date().toISOString().split("T")[0],
         };
+        saveCollectionDoc("resultats", nextId, newRes).catch(() => {});
         return { ...prev, resultats: [...prev.resultats, newRes] };
       }
     });
@@ -1593,7 +2173,7 @@ export function AppProvider({ children }) {
   const addMessage = (msg) => {
     const nextId =
       ((data?.messages || []).length > 0
-        ? Math.max(...(data?.messages || []).map((m) => m.id))
+        ? Math.max(...(data?.messages || []).map((m) => Number(m.id) || 0))
         : 0) + 1;
     const newMsg = {
       ...msg,
@@ -1605,23 +2185,34 @@ export function AppProvider({ children }) {
       lu: false,
     };
     setData((prev) => ({ ...prev, messages: [newMsg, ...prev.messages] }));
+    saveCollectionDoc("messages", nextId, newMsg).catch(() => {});
     showToast(`Message transmis avec succès.`);
     return newMsg;
   };
   const markMessageAsRead = (id) => {
     setData((prev) => ({
       ...prev,
-      messages: prev.messages.map((m) =>
-        m.id === Number(id) ? { ...m, lu: true } : m,
-      ),
+      messages: prev.messages.map((m) => {
+        if (m.id === Number(id)) {
+          const updated = { ...m, lu: true };
+          saveCollectionDoc("messages", updated.id, updated).catch(() => {});
+          return updated;
+        }
+        return m;
+      }),
     }));
   };
   const markNotificationAsRead = (id) => {
     setData((prev) => ({
       ...prev,
-      notifications: (prev.notifications || []).map((n) =>
-        n.id === Number(id) ? { ...n, lu: true } : n,
-      ),
+      notifications: (prev.notifications || []).map((n) => {
+        if (n.id === Number(id)) {
+          const updated = { ...n, lu: true };
+          saveCollectionDoc("notifications", updated.id, updated).catch(() => {});
+          return updated;
+        }
+        return n;
+      }),
     }));
   };
 
@@ -1837,18 +2428,25 @@ export function AppProvider({ children }) {
       mention = "Passable (Ajourné)";
       mentionColor = "text-orange-400";
     }
-    const totalFraisPayes = paiements.reduce(
-      (sum, p) => sum + Number(p.montant_paye),
-      0,
+    const tauxUSD = Number(data?.ecoleConfig?.taux_change_usd) || 2800;
+    const applicableFees = getApplicableFeesForEleve(
+      eleve,
+      data?.frais || [],
+      data?.classes || [],
+      data?.niveaux || []
     );
-    const totalFraisTheoriques = (data?.frais || []).reduce(
-      (sum, f) => sum + Number(f.montant),
-      0,
+    const totalFraisPayes = paiements
+      .filter((p) => isConfirmedPayment(p))
+      .reduce((sum, p) => sum + toAmountCDF(p.montant_paye, p.devise || "CDF", tauxUSD), 0);
+    const totalFraisTheoriques = applicableFees.reduce(
+      (sum, f) => sum + toAmountCDF(f.montant, f.devise || "CDF", tauxUSD),
+      0
     );
     const soldeFraisDu = Math.max(0, totalFraisTheoriques - totalFraisPayes);
     return {
       ...eleve,
       classe,
+      applicableFees,
       pointages,
       paiements,
       incidents,
@@ -1866,6 +2464,7 @@ export function AppProvider({ children }) {
   };
   const value = {
     data,
+    isSaving,
     currentUser,
     isAuthenticated: !!currentUser && currentUser.is_authenticated,
     login,
@@ -1889,6 +2488,7 @@ export function AppProvider({ children }) {
     notificationToast,
     toastMessage: notificationToast?.message,
     showToast,
+    dismissToast,
     addEleve,
     updateEleve,
     deleteEleve,
@@ -1896,7 +2496,16 @@ export function AppProvider({ children }) {
     addTeacher,
     updateTeacher,
     deleteTeacher,
+    addFrais,
+    updateFrais,
+    deleteFrais,
+    addEquipement,
+    updateEquipement,
+    deleteEquipement,
+    saveUserRecord,
+    deleteUserRecord,
     addPaiement,
+    deletePaiement,
     addDepense,
     togglePointage,
     addIncident,
@@ -1934,9 +2543,9 @@ export function AppProvider({ children }) {
   
   if (!data) {
     return (
-      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#0a192f] text-[#94C5FF]">
-        <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-        <p>Chargement des données...</p>
+      <div className="h-screen w-full flex flex-col items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+        <div className="w-8 h-8 border-2 border-[var(--brand-primary)] border-t-transparent rounded-full animate-spin mb-3"></div>
+        <p className="text-sm font-medium text-[var(--text-muted)]">Chargement des données...</p>
       </div>
     );
   }

@@ -13,14 +13,16 @@ import {
   HeartHandshake,
   MessageSquare,
   Settings,
-  Sparkles,
-  ChevronRight,
   School,
   LogOut,
   Globe,
   Lock,
   Video,
+  LayoutDashboard,
 } from "lucide-react";
+import { Sidebar } from "../ui/Sidebar";
+import { getInitials } from "../../utils/format";
+
 export function DesktopSidebar() {
   const {
     currentView,
@@ -45,207 +47,212 @@ export function DesktopSidebar() {
 
   const studentSections = [
     {
-      title: "PORTAIL ÉLÈVE",
+      label: "Portail élève",
       items: [
-        { id: "eleve_portal", label: "Mon Tableau de Bord", icon: Sparkles },
-        { id: "bulletin", label: "Mes Notes & Bulletins", icon: Award },
-        { id: "visio", label: "Visioconférence Direct", icon: Video },
-        { id: "bibliotheque", label: "Bibliothèque Numérique", icon: BookOpen },
-        { id: "discipline", label: "Discipline & Conduite", icon: ShieldAlert },
-        { id: "communication", label: "Messagerie & Alertes", icon: MessageSquare },
+        { id: "eleve_portal", label: "Vue d'ensemble", icon: LayoutDashboard },
+        { id: "bulletin", label: "Notes et bulletins", icon: Award },
+        { id: "visio", label: "Visioconférence", icon: Video },
+        { id: "bibliotheque", label: "Bibliothèque", icon: BookOpen },
+        { id: "discipline", label: "Discipline", icon: ShieldAlert },
+        { id: "communication", label: "Messagerie", icon: MessageSquare },
       ],
     },
   ];
 
   const parentSections = [
     {
-      title: "ESPACE PARENT",
+      label: "Scolarité",
       items: [
-        { id: "parents", label: "Mes Enfants", icon: Users },
-        { id: "bulletin", label: "Voir les résultats", icon: Award },
-        { id: "finance", label: "Frais & Paiements", icon: Wallet },
-        { id: "presences", label: "Historique Présences", icon: Fingerprint },
-        { id: "discipline", label: "Dossier Disciplinaire", icon: ShieldAlert },
-      ]
+        { id: "parents", label: "Mes enfants", icon: Users },
+        { id: "bulletin", label: "Résultats", icon: Award },
+      ],
     },
     {
-      title: "COMMUNICATION",
+      label: "Vie scolaire",
       items: [
-        { id: "communication", label: "Messagerie & Alertes", icon: MessageSquare },
+        { id: "presences", label: "Présences", icon: Fingerprint },
+        { id: "discipline", label: "Discipline", icon: ShieldAlert },
         { id: "visio", label: "Visioconférence", icon: Video },
-      ]
-    }
+      ],
+    },
+    {
+      label: "Finances",
+      items: [{ id: "finance", label: "Frais et paiements", icon: Wallet }],
+    },
+    {
+      label: "Administration",
+      items: [{ id: "communication", label: "Messagerie", icon: MessageSquare }],
+    },
   ];
 
-  let allSections = [];
-  if (isStudent) {
-    allSections = studentSections;
-  } else if (isParent) {
-    allSections = parentSections;
-  } else {
-    allSections = [
+  const adminStaffSections = [
     {
-      title: "PÉDAGOGIE",
+      label: "Scolarité",
       items: [
         { id: "dashboard", label: "Tableau de bord", icon: Home },
         {
           id: "eleves",
-          label: "Élèves & Inscriptions",
+          label: "Élèves",
           icon: Users,
-          badge: stats.total_eleves,
+          matchIds: ["eleve-detail"],
         },
-        {
-          id: "enseignants",
-          label: "Corps Enseignant",
-          icon: GraduationCap,
-          badge: stats.total_enseignants,
-        },
-        {
-          id: "classes",
-          label: "Classes & Salles",
-          icon: BookOpen,
-          badge: stats.total_classes,
-        },
-        {
-          id: "cours",
-          label: "Cours & Matières",
-          icon: School,
-          badge: stats.total_cours,
-        },
-        { id: "horaires", label: "Emploi du Temps", icon: Calendar },
+        { id: "enseignants", label: "Enseignants", icon: GraduationCap },
+        { id: "classes", label: "Classes et salles", icon: BookOpen },
+        { id: "cours", label: "Cours", icon: School },
+        { id: "horaires", label: "Emploi du temps", icon: Calendar },
       ],
     },
     {
-      title: "VIE SCOLAIRE & NOTES",
+      label: "Vie scolaire",
       items: [
-        {
-          id: "presences",
-          label: "Présences & Pointage",
-          icon: Fingerprint,
-          badge: `${stats.presenceRate}%`,
-        },
+        { id: "presences", label: "Présences", icon: Fingerprint },
         {
           id: "discipline",
-          label: "Discipline & Sanctions",
+          label: "Discipline",
           icon: ShieldAlert,
-          badge:
-            stats.total_incidents_actifs > 0
-              ? stats.total_incidents_actifs
-              : null,
-          badgeColor: "bg-rose-500/20 text-rose-300",
+          badge: stats.total_incidents_actifs > 0 ? stats.total_incidents_actifs : undefined,
         },
-        { id: "resultats", label: "Palmarès des Cotes", icon: Award },
-        { id: "bulletin", label: "Bulletins Scolaires RDC", icon: Award },
+        {
+          id: "resultats",
+          label: "Palmarès des cotes",
+          icon: Award,
+          matchIds: ["palmares"],
+        },
+        { id: "bulletin", label: "Bulletins RDC", icon: Award },
+        { id: "visio", label: "Visioconférence", icon: Video },
+        { id: "bibliotheque", label: "Bibliothèque", icon: BookOpen },
       ],
     },
     {
-      title: "FINANCE & RELATIONS",
+      label: "Finances",
       items: [
-        { id: "finance", label: "Trésorerie & Minervals", icon: Wallet },
         {
-          id: "parents",
-          label: "Espace Parents & Tuteurs",
-          icon: HeartHandshake,
+          id: "finance",
+          label: "Trésorerie",
+          icon: Wallet,
+          matchIds: ["recu"],
         },
+      ],
+    },
+    {
+      label: "Administration",
+      items: [
+        { id: "parents", label: "Parents et tuteurs", icon: HeartHandshake },
         {
           id: "communication",
-          label: "Messagerie & Alertes",
+          label: "Messagerie",
           icon: MessageSquare,
-          badge: stats.unread_messages > 0 ? stats.unread_messages : null,
-          badgeColor: "bg-blue-500/20 text-blue-300",
+          badge: stats.unread_messages > 0 ? stats.unread_messages : undefined,
         },
-        { id: "utilisateurs", label: "Comptes Utilisateurs", icon: Lock },
-        { id: "parametres", label: "Paramètres École", icon: Settings },
+        { id: "utilisateurs", label: "Utilisateurs", icon: Lock },
+        {
+          id: "parametres",
+          label: "Paramètres",
+          icon: Settings,
+          matchIds: ["settings"],
+        },
       ],
     },
   ];
-  }
 
-  /* Filter sections by user permissions */
-  const filteredSections = allSections
+  const rawSections = isStudent
+    ? studentSections
+    : isParent
+    ? parentSections
+    : adminStaffSections;
+
+  const filteredSections = rawSections
     .map((section) => ({
       ...section,
       items: section.items.filter((item) => hasPermission(item.id)),
     }))
     .filter((section) => section.items.length > 0);
+
+  const userName = currentUser
+    ? `${currentUser.first_name || currentUser.nom || ""} ${currentUser.last_name || ""}`.trim()
+    : "Utilisateur";
+  const initials = currentUser?.avatar || getInitials(currentUser?.first_name || currentUser?.nom, currentUser?.last_name);
+
   return (
-    <aside className="hidden lg:flex w-64 bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md border-r border-[#94C5FF]/15 flex-col justify-between shrink-0 h-screen sticky top-0 z-30 select-none">
-      
-      {/* Brand Header */}
-      <div><div className="p-4 border-b border-[#94C5FF]/15 flex items-center justify-between gap-3"><div className="flex items-center gap-3 min-w-0">{data?.ecoleConfig?.logo ? (
-        <img src={data.ecoleConfig.logo} alt="Logo" className="w-10 h-10 object-contain shrink-0" />
-      ) : (
-        <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-blue-700 shadow-lg shrink-0 border border-[#94C5FF]/15"><School className="w-5 h-5" /></div>
-      )}<div className="min-w-0"><h2 className="text-xs font-bold text-white truncate font-heading">
-                
-                {(data?.ecoleConfig || {}).nom}
-              </h2><div className="flex items-center gap-1.5 mt-0.5"><span className="w-1.5 h-1.5 rounded-[14px] bg-emerald-400"></span><span className="text-[10px] text-blue-300/70  font-mono uppercase truncate">
-                  
-                  {(data?.ecoleConfig || {}).annee_courante}
-                </span></div></div></div><button
+    <Sidebar
+      sections={filteredSections}
+      activeId={currentView}
+      onSelect={(id) => setCurrentView(id)}
+      header={
+        <div className="flex items-center justify-between gap-2 w-full min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {data?.ecoleConfig?.logo ? (
+              <img
+                src={data.ecoleConfig.logo}
+                alt="Logo établissement"
+                className="w-8 h-8 rounded-[6px] object-contain border border-[#E5E7EB] bg-white shrink-0"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
+                <School className="w-4 h-4" aria-hidden="true" />
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold text-[#111827] truncate leading-tight">
+                {(data?.ecoleConfig || {}).nom || "Gestion Scolaire"}
+              </div>
+              <div className="text-[11px] text-[#6B7280] tabular-nums truncate">
+                {(data?.ecoleConfig || {}).annee_courante}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
             onClick={() => setCurrentView("landing")}
-            className="p-1.5 rounded-lg text-blue-300/70  hover:text-white hover:bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md transition"
-            title="Page d'accueil de l'école (Vitrine)"
-          ><Globe className="w-4 h-4" /></button></div>
-        {/* Navigation Sections */}
-        <div className="p-3 space-y-5 overflow-y-auto max-h-[calc(100vh-160px)]">
-          
-          {filteredSections.map((section, idx) => (
-            <div key={idx}><div className="px-3 text-[10px] font-bold text-blue-300/70  uppercase tracking-widest mb-1.5">
-                
-                {section.title}
-              </div><div className="space-y-0.5">
-                
-                {section.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive =
-                    currentView === item.id ||
-                    (item.id === "eleves" && currentView === "eleve-detail") ||
-                    (item.id === "finance" && currentView === "recu") ||
-                    (item.id === "resultats" && currentView === "palmares") ||
-                    (item.id === "parametres" && currentView === "settings");
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => setCurrentView(item.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all group ${isActive ? "bg-blue-600 text-white font-semibold shadow-md shadow-blue-600/20" : "text-blue-300/70  hover:text-blue-100 hover:bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md/70"}`}
-                    ><div className="flex items-center gap-2.5 min-w-0"><Icon
-                          className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : "text-blue-300/70  group-hover:text-slate-700 "}`}
-                        /><span className="truncate">{item.label}</span></div>
-                      {item.badge !== undefined && item.badge !== null && (
-                        <span
-                          className={`px-2 py-0.5 rounded-[14px] text-[10px] font-bold ${isActive ? "bg-[#12305A]/45 text-white" : item.badgeColor || "bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md text-slate-700  border border-[#94C5FF]/15"}`}
-                        >
-                          
-                          {item.badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div></div>
-          ))}
-        </div></div>
-      {/* User Profile Card & Role Switcher */}
-      <div className="p-3 border-t border-[#94C5FF]/15 bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md/90"><div className="p-2.5 rounded-2xl bg-[#12305A]/45 A]/45 bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md border border-[#94C5FF]/15 space-y-2"><div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2.5 min-w-0"><div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-[#94C5FF]/15 flex items-center justify-center font-bold text-xs shrink-0">
-                
-                {currentUser?.avatar || "US"}
-              </div><div className="min-w-0"><div className="text-xs font-bold text-blue-100 truncate">
-                  
-                  {currentUser
-                    ? `${currentUser.first_name} ${currentUser.last_name}`
-                    : "Utilisateur"}
-                </div><div className="text-[10px] text-blue-400 truncate font-medium">
-                  
-                  {currentUser?.role || "Session active"}
-                </div></div></div></div><div className="flex items-center gap-1.5 pt-1 border-t border-[#94C5FF]/15"><button
+            title="Vitrine de l'école"
+            aria-label="Ouvrir la page d'accueil de l'école"
+            className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors shrink-0 cursor-pointer"
+          >
+            <Globe className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      }
+      footer={
+        <div className="space-y-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[12px] font-semibold flex items-center justify-center shrink-0 overflow-hidden">
+              {currentUser?.photo ? (
+                <img src={currentUser.photo} alt={userName} className="w-full h-full object-cover" />
+              ) : (
+                initials
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[13px] font-medium text-[#111827] truncate">
+                {userName}
+              </div>
+              <div className="text-[12px] text-[#6B7280] truncate">
+                {currentUser?.role || "Session active"}
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 pt-2 border-t border-[#E5E7EB]">
+            <button
+              type="button"
               onClick={() => setCurrentView("login")}
-              className="flex-1 py-1 px-2 rounded-lg bg-slate-700/40 hover:bg-blue-500/20 text-[11px] text-slate-700  hover:text-white transition flex items-center justify-center gap-1"
-              title="Changer de rôle ou d'utilisateur"
-            ><Lock className="w-3 h-3 text-amber-400" /><span>Changer de rôle</span></button><button
+              className="flex-1 h-8 px-2.5 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[12px] font-medium text-[#374151] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Lock className="w-3.5 h-3.5 text-[#6B7280]" aria-hidden="true" />
+              <span>Changer de compte</span>
+            </button>
+            <button
+              type="button"
               onClick={logout}
-              className="p-1 rounded-lg bg-slate-700/40 hover:bg-rose-950/50 text-blue-300/70  hover:text-rose-300 transition"
               title="Se déconnecter"
-            ><LogOut className="w-3.5 h-3.5" /></button></div></div></div></aside>
+              aria-label="Se déconnecter"
+              className="h-8 w-8 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#6B7280] hover:text-[#DC2626] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      }
+    />
   );
 }

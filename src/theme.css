@@ -1,0 +1,146 @@
+/* ============================================================================
+ * Fichier unique des thèmes : Clair & Sombre (Bleu nuit profond)
+ * Définit toutes les variables CSS (fond, surfaces, texte, bordures,
+ * couleur principale et états sémantiques) pour chaque thème.
+ * ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Fond & Surfaces */
+  --bg-canvas: #F6F7F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #FFFFFF;
+  --bg-subtle: #F9FAFB;
+  --bg-muted: #F3F4F6;
+  --bg-hover: #F3F4F6;
+  --bg-input: #FFFFFF;
+
+  /* Textes */
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #6B7280;
+  --text-faint: #9CA3AF;
+
+  /* Bordures */
+  --border-hairline: #E5E7EB;
+  --border-strong: #D1D5DB;
+
+  /* Couleur principale (Bleu institutionnel) */
+  --brand-primary: #1D4ED8;
+  --brand-hover: #1E40AF;
+  --brand-active: #1E3A8A;
+  --brand-on-primary: #FFFFFF;
+  --brand-tint: #EFF6FF;
+  --brand-text: #1D4ED8;
+  --brand-text-strong: #1E40AF;
+  --brand-border: #BFDBFE;
+
+  /* États sémantiques */
+  --status-success-bg: #ECFDF5;
+  --status-success-text: #065F46;
+  --status-success-icon: #059669;
+  --status-success-border: #A7F3D0;
+
+  --status-warning-bg: #FFFBEB;
+  --status-warning-text: #92400E;
+  --status-warning-icon: #D97706;
+  --status-warning-border: #FDE68A;
+
+  --status-error-bg: #FEF2F2;
+  --status-error-text: #991B1B;
+  --status-error-icon: #DC2626;
+  --status-error-border: #FECACA;
+  --status-error-solid: #DC2626;
+  --status-error-hover: #B91C1C;
+  --status-error-active: #991B1B;
+
+  --status-info-bg: #EFF6FF;
+  --status-info-text: #1E40AF;
+  --status-info-icon: #1D4ED8;
+  --status-info-border: #BFDBFE;
+
+  --status-neutral-bg: #F3F4F6;
+  --status-neutral-text: #374151;
+  --status-neutral-border: #E5E7EB;
+
+  /* Overlays, Ombres & Divers */
+  --overlay-backdrop: rgba(17, 24, 39, 0.42);
+  --scrollbar-thumb: #D1D5DB;
+  --scrollbar-thumb-hover: #9CA3AF;
+  --device-frame-border: #1F2937;
+
+  /* Rayons */
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-table: 0px;
+}
+
+:root.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Fond & Surfaces — Bleu nuit profond sans blanc pur */
+  --bg-canvas: #071123;
+  --bg-surface: #0E1C36;
+  --bg-surface-elevated: #132444;
+  --bg-subtle: #11213E;
+  --bg-muted: #172A4D;
+  --bg-hover: #1C325B;
+  --bg-input: #0A162B;
+
+  /* Textes — Contraste élevé et doux, jamais #FFFFFF */
+  --text-primary: #DCE5F2;
+  --text-secondary: #B4C3DA;
+  --text-muted: #889CB9;
+  --text-faint: #62789A;
+
+  /* Bordures */
+  --border-hairline: #1E345C;
+  --border-strong: #2B4778;
+
+  /* Couleur principale — Bleu sobre adapté au fond nuit */
+  --brand-primary: #2563EB;
+  --brand-hover: #1D4ED8;
+  --brand-active: #1E40AF;
+  --brand-on-primary: #E6EEF9;
+  --brand-tint: rgba(59, 130, 246, 0.16);
+  --brand-text: #93C5FD;
+  --brand-text-strong: #BFDBFE;
+  --brand-border: #254885;
+
+  /* États sémantiques — teintes douces haute lisibilité */
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-success-text: #6EE7B7;
+  --status-success-icon: #34D399;
+  --status-success-border: rgba(16, 185, 129, 0.30);
+
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-text: #FCD34D;
+  --status-warning-icon: #FBBF24;
+  --status-warning-border: rgba(245, 158, 11, 0.30);
+
+  --status-error-bg: rgba(239, 68, 68, 0.14);
+  --status-error-text: #FCA5A5;
+  --status-error-icon: #F87171;
+  --status-error-border: rgba(239, 68, 68, 0.30);
+  --status-error-solid: #B91C1C;
+  --status-error-hover: #991B1B;
+  --status-error-active: #7F1D1D;
+
+  --status-info-bg: rgba(59, 130, 246, 0.16);
+  --status-info-text: #93C5FD;
+  --status-info-icon: #60A5FA;
+  --status-info-border: rgba(59, 130, 246, 0.32);
+
+  --status-neutral-bg: #172A4D;
+  --status-neutral-text: #CBD5E1;
+  --status-neutral-border: #2B4778;
+
+  /* Overlays, Ombres & Divers */
+  --overlay-backdrop: rgba(3, 8, 20, 0.72);
+  --scrollbar-thumb: #243D69;
+  --scrollbar-thumb-hover: #33558F;
+  --device-frame-border: #1E345C;
+}

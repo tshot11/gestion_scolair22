@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useApp } from "../../context/AppContext";
-import { X, ArrowRightLeft, Building, BookOpen, AlertTriangle, CheckCircle2, ShieldAlert, Check } from "lucide-react";
+import { AlertTriangle, Check } from "lucide-react";
+import { Modal, Button, Select, Input, RequiredFieldsNotice, Badge } from "../ui";
 
 export function AssignmentModal({ isOpen, onClose, initialClass = null, initialRoom = null }) {
   const { data, assignClassRoom, showToast, currentUser } = useApp();
@@ -16,12 +17,16 @@ export function AssignmentModal({ isOpen, onClose, initialClass = null, initialR
       setSelectedRoomId(initialClass.salle_id ? String(initialClass.salle_id) : "");
     } else if (initialRoom) {
       setSelectedRoomId(String(initialRoom.id));
-      const occupyingClass = (data?.classes || []).find((c) => c.salle_id === initialRoom.id && c.statut === "active");
+      const occupyingClass = (data?.classes || []).find(
+        (c) => c.salle_id === initialRoom.id && c.statut === "active"
+      );
       setSelectedClassId(occupyingClass ? String(occupyingClass.id) : "");
+    } else {
+      setSelectedClassId("");
+      setSelectedRoomId("");
     }
-  }, [initialClass, initialRoom, isOpen]);
-
-  if (!isOpen) return null;
+    setOverrideWarning(false);
+  }, [initialClass, initialRoom, isOpen, data?.classes]);
 
   const classes = data?.classes || [];
   const salles = data?.salles || [];
@@ -33,7 +38,6 @@ export function AssignmentModal({ isOpen, onClose, initialClass = null, initialR
     ? (data?.eleves || []).filter((e) => e.classe_id === targetClass.id && e.statut !== "inactif").length
     : 0;
 
-  // Conflict and capacity checks
   const warnings = [];
   if (targetClass && targetRoom) {
     if (targetRoom.etat === "maintenance" || targetRoom.etat === "hors_service") {
@@ -42,7 +46,7 @@ export function AssignmentModal({ isOpen, onClose, initialClass = null, initialR
 
     if (targetRoom.capacite_max < classStudentsCount) {
       warnings.push(
-        `Capacité insuffisante : La salle offre ${targetRoom.capacite_max} places pour un effectif actuel de ${classStudentsCount} élèves (+${classStudentsCount - targetRoom.capacite_max} en sureffectif).`
+        `Capacité insuffisante : la salle offre ${targetRoom.capacite_max} places pour un effectif actuel de ${classStudentsCount} élèves (+${classStudentsCount - targetRoom.capacite_max} en sureffectif).`
       );
     }
 
@@ -59,12 +63,12 @@ export function AssignmentModal({ isOpen, onClose, initialClass = null, initialR
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!selectedClassId) {
-      showToast("Veuillez sélectionner une classe.");
+      showToast("Veuillez sélectionner une classe.", "warning");
       return;
     }
 
     if (warnings.length > 0 && !overrideWarning) {
-      showToast("Veuillez cocher la confirmation d'affectation malgré les avertissements.");
+      showToast("Veuillez cocher la confirmation d'affectation malgré les avertissements.", "warning");
       return;
     }
 
@@ -79,166 +83,118 @@ export function AssignmentModal({ isOpen, onClose, initialClass = null, initialR
   };
 
   return (
-    <div className="fixed inset-0 bg-[#0B1736]/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-[#0e214a] border border-[#94C5FF]/20 rounded-3xl w-full max-w-xl overflow-hidden shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200">
-        
-        {/* Header */}
-        <div className="p-5 border-b border-[#94C5FF]/15 flex justify-between items-center bg-gradient-to-r from-blue-900/40 via-indigo-900/30 to-blue-900/40">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-500/20 border border-blue-400/30 text-blue-300 flex items-center justify-center shrink-0">
-              <ArrowRightLeft className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-extrabold text-white font-heading">
-                Affectation Classe & Salle Pédagogique
-              </h2>
-              <p className="text-xs text-blue-300/70">
-                Attribution des espaces physiques avec contrôle de capacité
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-blue-300 hover:text-white p-2 rounded-xl hover:bg-white/5 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Affectation classe et salle pédagogique"
+      subtitle="Attribution des espaces physiques avec contrôle de capacité"
+      size="md"
+      footer={
+        <>
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button type="submit" form="assignment-modal-form" variant="primary" icon={Check}>
+            Confirmer l&apos;affectation
+          </Button>
+        </>
+      }
+    >
+      <form id="assignment-modal-form" onSubmit={handleSubmit} className="space-y-4">
+        <RequiredFieldsNotice />
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          
-          {/* Class Select */}
-          <div>
-            <label className="text-xs font-bold text-blue-200 block mb-1">
-              Classe Pédagogique *
-            </label>
-            <select
-              value={selectedClassId}
-              onChange={(e) => setSelectedClassId(e.target.value)}
-              required
-              className="w-full bg-[#12305A]/45 border border-[#94C5FF]/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400"
-            >
-              <option value="" className="bg-[#0B1736] text-slate-400">
-                -- Sélectionner une classe --
-              </option>
-              {classes.map((cls) => (
-                <option key={cls.id} value={cls.id} className="bg-[#0B1736] text-white">
-                  {cls.nom} ({cls.code}) • {cls.cycle}
-                </option>
-              ))}
-            </select>
-          </div>
+        <Select
+          label="Classe pédagogique"
+          required
+          value={selectedClassId}
+          onChange={(e) => setSelectedClassId(e.target.value)}
+        >
+          <option value="">-- Sélectionner une classe --</option>
+          {classes.map((cls) => (
+            <option key={cls.id} value={cls.id}>
+              {cls.nom} ({cls.code}) — {cls.cycle}
+            </option>
+          ))}
+        </Select>
 
-          {/* Room Select */}
-          <div>
-            <label className="text-xs font-bold text-blue-200 block mb-1">
-              Salle Physique / Espace attribué
-            </label>
-            <select
-              value={selectedRoomId}
-              onChange={(e) => setSelectedRoomId(e.target.value)}
-              className="w-full bg-[#12305A]/45 border border-[#94C5FF]/15 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400"
-            >
-              <option value="" className="bg-[#0B1736] text-slate-400">
-                -- Aucune salle (Retirer l'affectation actuelle) --
-              </option>
-              {salles.map((salle) => (
-                <option key={salle.id} value={salle.id} className="bg-[#0B1736] text-white">
-                  {salle.nom} ({salle.code}) • Capacité: {salle.capacite_max || salle.capacite} places • {salle.batiment}
-                </option>
-              ))}
-            </select>
-          </div>
+        <Select
+          label="Salle physique attribuée"
+          value={selectedRoomId}
+          onChange={(e) => setSelectedRoomId(e.target.value)}
+        >
+          <option value="">-- Aucune salle (Retirer l&apos;affectation actuelle) --</option>
+          {salles.map((salle) => (
+            <option key={salle.id} value={salle.id}>
+              {salle.nom} ({salle.code}) — Capacité : {salle.capacite_max || salle.capacite} places — {salle.batiment}
+            </option>
+          ))}
+        </Select>
 
-          {/* Real-time comparison preview */}
-          {targetClass && targetRoom && (
-            <div className="p-4 rounded-2xl bg-blue-900/20 border border-blue-500/20 space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-blue-200">
-                <span>Vérification de Concordance</span>
-                <span className={targetRoom.capacite_max >= classStudentsCount ? "text-emerald-300" : "text-rose-300"}>
+        {targetClass && targetRoom && (
+          <div className="p-4 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-3">
+            <div className="flex items-center justify-between text-[13px]">
+              <span className="font-medium text-[#374151]">Vérification de concordance</span>
+              <Badge variant={targetRoom.capacite_max >= classStudentsCount ? "success" : "error"}>
+                <span className="tabular-nums">
                   {classStudentsCount} élèves / {targetRoom.capacite_max} places
                 </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="p-2.5 rounded-xl bg-black/20 border border-white/5 space-y-0.5">
-                  <span className="text-[10px] text-blue-300/60 uppercase block">Classe</span>
-                  <span className="font-bold text-white truncate block">{targetClass.nom}</span>
-                  <span className="text-[11px] text-blue-300">Effectif : {classStudentsCount} élèves</span>
-                </div>
-
-                <div className="p-2.5 rounded-xl bg-black/20 border border-white/5 space-y-0.5">
-                  <span className="text-[10px] text-blue-300/60 uppercase block">Salle</span>
-                  <span className="font-bold text-white truncate block">{targetRoom.nom}</span>
-                  <span className="text-[11px] text-emerald-300">Capacité : {targetRoom.capacite_max} places</span>
-                </div>
-              </div>
+              </Badge>
             </div>
-          )}
 
-          {/* Warnings list if any */}
-          {warnings.length > 0 && (
-            <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/40 space-y-2.5">
-              <div className="flex items-center gap-2 text-amber-300 font-bold text-xs">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>Avertissements de compatibilité ({warnings.length})</span>
-              </div>
-
-              <ul className="space-y-1 text-[11px] text-amber-200/90 pl-5 list-disc">
-                {warnings.map((w, idx) => (
-                  <li key={idx}>{w}</li>
-                ))}
-              </ul>
-
-              <label className="flex items-start gap-2 pt-2 border-t border-amber-500/20 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={overrideWarning}
-                  onChange={(e) => setOverrideWarning(e.target.checked)}
-                  className="mt-0.5 rounded border-amber-500/40 text-blue-600 focus:ring-blue-500"
-                />
-                <span className="text-[11px] text-amber-100 font-semibold">
-                  Je valide cette affectation malgré les avertissements indiqués.
+            <div className="grid grid-cols-2 gap-3 text-[13px]">
+              <div className="p-3 rounded-[6px] bg-white border border-[#E5E7EB] space-y-0.5">
+                <span className="text-[12px] text-[#6B7280] block">Classe</span>
+                <span className="font-semibold text-[#111827] truncate block">{targetClass.nom}</span>
+                <span className="text-[12px] text-[#6B7280] tabular-nums">
+                  Effectif : {classStudentsCount} élèves
                 </span>
-              </label>
+              </div>
+
+              <div className="p-3 rounded-[6px] bg-white border border-[#E5E7EB] space-y-0.5">
+                <span className="text-[12px] text-[#6B7280] block">Salle</span>
+                <span className="font-semibold text-[#111827] truncate block">{targetRoom.nom}</span>
+                <span className="text-[12px] text-[#065F46] tabular-nums">
+                  Capacité : {targetRoom.capacite_max} places
+                </span>
+              </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Motif input */}
-          <div>
-            <label className="text-xs font-bold text-blue-200 block mb-1">
-              Motif de l'affectation (Audit)
+        {warnings.length > 0 && (
+          <div className="p-4 rounded-[8px] bg-[#FFFBEB] border border-[#FDE68A] space-y-2.5">
+            <div className="flex items-center gap-2 text-[#92400E] font-semibold text-[13px]">
+              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Avertissements de compatibilité ({warnings.length})</span>
+            </div>
+
+            <ul className="space-y-1 text-[12px] text-[#92400E] pl-5 list-disc">
+              {warnings.map((w, idx) => (
+                <li key={idx}>{w}</li>
+              ))}
+            </ul>
+
+            <label className="flex items-start gap-2 pt-2 border-t border-[#FDE68A] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={overrideWarning}
+                onChange={(e) => setOverrideWarning(e.target.checked)}
+                className="mt-0.5 rounded border-[#D1D5DB] text-[#1D4ED8] focus:ring-[#1D4ED8]"
+              />
+              <span className="text-[12px] text-[#92400E] font-medium">
+                Je valide cette affectation malgré les avertissements indiqués.
+              </span>
             </label>
-            <input
-              type="text"
-              value={motif}
-              onChange={(e) => setMotif(e.target.value)}
-              className="w-full bg-[#12305A]/45 border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-400 placeholder-blue-300/30"
-              placeholder="ex: Réorganisation des salles du 1er trimestre"
-            />
           </div>
+        )}
 
-          {/* Footer */}
-          <div className="pt-4 border-t border-[#94C5FF]/15 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-white/10 text-xs font-semibold text-blue-300 hover:text-white hover:bg-white/5 transition"
-            >
-              Annuler
-            </button>
-
-            <button
-              type="submit"
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-xs font-bold text-white shadow-lg shadow-blue-500/25 transition flex items-center gap-1.5"
-            >
-              <Check className="w-4 h-4" />
-              Confirmer l'affectation
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <Input
+          label="Motif de l'affectation (audit)"
+          value={motif}
+          onChange={(e) => setMotif(e.target.value)}
+          placeholder="Ex : Réorganisation des salles du 1er trimestre"
+        />
+      </form>
+    </Modal>
   );
 }

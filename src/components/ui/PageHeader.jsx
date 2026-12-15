@@ -1,150 +1,94 @@
 import React from "react";
-import { ChevronRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { useApp } from "../../context/AppContext";
+import { Button } from "./Button";
+
+export { Modal, ConfirmDeleteModal } from "./Modal";
+
 export function PageHeader({
   title,
-  description,
-  breadcrumbs = [],
-  actions,
-  badge,
+  subtitle,
+  action,
+  showBack = true,
+  backLabel = "Retour",
+  onBack,
+  breadcrumb,
   className = "",
 }) {
+  const { canGoBack, goBack } = useApp();
+  const shouldShowBack = showBack && (onBack || canGoBack);
+
   return (
-    <div
-      className={`flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 mb-6 border-b border-[#94C5FF]/15 ${className}`}
-    ><div className="space-y-1.5 min-w-0">
-        
-        {breadcrumbs.length > 0 && (
-          <nav className="flex items-center gap-1.5 text-xs text-blue-300/70  mb-1">
-            
-            {breadcrumbs.map((crumb, idx) => (
-              <React.Fragment key={idx}>
-                
-                {idx > 0 && (
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-300/50" />
-                )}
-                {crumb.onClick ? (
-                  <button
-                    onClick={crumb.onClick}
-                    className="hover:text-blue-100 transition font-medium"
-                  >
-                    
-                    {crumb.label}
-                  </button>
-                ) : (
-                  <span
-                    className={
-                      idx === breadcrumbs.length - 1
-                        ? "text-blue-100 font-semibold"
-                        : ""
-                    }
-                  >
-                    
-                    {crumb.label}
-                  </span>
-                )}
-              </React.Fragment>
-            ))}
-          </nav>
+    <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${className}`}>
+      <div className="min-w-0 space-y-1">
+        {breadcrumb && (
+          <div className="text-[12px] text-[#6B7280] font-medium">{breadcrumb}</div>
         )}
-        <div className="flex flex-wrap items-center gap-2.5"><h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold font-heading text-white tracking-tight">
-            
-            {title}
-          </h1>
-          {badge}
+        <div className="flex items-center gap-3 min-w-0">
+          {shouldShowBack && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={ArrowLeft}
+              onClick={onBack || goBack}
+              aria-label={backLabel}
+              className="shrink-0"
+            >
+              <span className="hidden sm:inline">{backLabel}</span>
+            </Button>
+          )}
+          <div className="min-w-0">
+            <h1 className="text-[24px] font-semibold text-[#111827] leading-[1.2] tracking-[-0.01em] truncate">
+              {title}
+            </h1>
+            {subtitle && (
+              <p className="text-[14px] text-[#6B7280] mt-1 leading-[1.5]">
+                {subtitle}
+              </p>
+            )}
+          </div>
         </div>
-        {description && (
-          <p className="text-xs sm:text-sm text-blue-300/70  max-w-3xl leading-relaxed">
-            
-            {description}
-          </p>
-        )}
       </div>
-      {actions && (
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start md:self-auto">
-          
-          {actions}
-        </div>
+
+      {action && (
+        <div className="flex items-center gap-2.5 flex-wrap shrink-0">{action}</div>
       )}
     </div>
   );
 }
-export function Modal({
-  isOpen,
-  onClose,
-  title,
-  description,
-  children,
-  size = "md",
-  className = "",
-}) {
-  if (!isOpen) return null;
-  const sizeClasses = {
-    sm: "max-w-md",
-    md: "max-w-xl",
-    lg: "max-w-3xl",
-    xl: "max-w-5xl",
-    full: "max-w-full m-4",
-  };
-  return (
-    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6 bg-[#0B1736]/80 backdrop-blur-md animate-in fade-in duration-200"><div
-        className="fixed inset-0"
-        onClick={onClose}
-        aria-hidden="true"
-      /><div
-        className={`relative w-full ${sizeClasses[size]} bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-2xl shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-200 ${className}`}
-      >
-        
-        {/* Header */}
-        <div className="flex items-center justify-between p-5 sm:p-6 border-b border-[#94C5FF]/15"><div>
-            
-            {title && (
-              <h3 className="text-base sm:text-lg font-bold font-heading text-white">
-                
-                {title}
-              </h3>
-            )}
-            {description && (
-              <p className="text-xs text-blue-300/70  mt-0.5">
-                
-                {description}
-              </p>
-            )}
-          </div><button
-            onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-[#12305A]/45 backdrop-blur-md hover:bg-[#12305A]/45 backdrop-blur-md text-blue-300/70  hover:text-white flex items-center justify-center transition"
-          >
-            
-            ✕
-          </button></div>
-        {/* Content */}
-        <div className="p-5 sm:p-6 max-h-[75vh] overflow-y-auto">
-          
-          {children}
-        </div></div></div>
-  );
-}
+
 export function Tabs({ tabs = [], activeTab, onChange, className = "" }) {
   return (
     <div
-      className={`flex items-center gap-1.5 p-1 bg-[#12305A]/45 backdrop-blur-md border border-[#94C5FF]/15 rounded-2xl overflow-x-auto no-scrollbar ${className}`}
+      className={`border-b border-[#E5E7EB] flex items-center gap-6 overflow-x-auto no-scrollbar ${className}`}
+      role="tablist"
     >
-      
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         const Icon = tab.icon;
         return (
           <button
             key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 ${isActive ? "bg-blue-600 text-white shadow-md shadow-blue-600/20" : "text-blue-300/70  hover:text-blue-100 hover:bg-blue-500/10"}`}
+            className={`relative py-3 text-[14px] font-medium inline-flex items-center gap-2 whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#1D4ED8] ${
+              isActive
+                ? "border-[#1D4ED8] text-[#1D4ED8]"
+                : "border-transparent text-[#6B7280] hover:text-[#111827]"
+            }`}
           >
-            
-            {Icon && <Icon className="w-3.5 h-3.5" />} <span>{tab.label}</span>
-            {tab.count !== undefined && (
+            {Icon && <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />}
+            <span>{tab.label}</span>
+            {tab.count !== undefined && tab.count !== null && (
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-[14px] font-bold ${isActive ? "bg-[#12305A]/45 text-white" : "bg-[#12305A]/45 backdrop-blur-md text-slate-700 "}`}
+                className={`px-1.5 py-0.5 rounded-full text-[11px] font-medium tabular-nums ${
+                  isActive
+                    ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                    : "bg-[#F3F4F6] text-[#6B7280]"
+                }`}
               >
-                
                 {tab.count}
               </span>
             )}
@@ -154,6 +98,7 @@ export function Tabs({ tabs = [], activeTab, onChange, className = "" }) {
     </div>
   );
 }
+
 export function EmptyState({
   icon: Icon,
   title,
@@ -163,23 +108,20 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center text-center p-8 sm:p-12 rounded-2xl border border-dashed border-[#94C5FF]/15 bg-[#12305A]/45 backdrop-blur-md/30 ${className}`}
+      className={`bg-white border border-[#E5E7EB] rounded-[8px] px-6 py-12 text-center flex flex-col items-center justify-center ${className}`}
     >
-      
       {Icon && (
-        <div className="w-12 h-12 rounded-2xl bg-[#12305A]/45 backdrop-blur-md backdrop-blur-md border border-[#94C5FF]/15 text-blue-300/70  flex items-center justify-center mb-4"><Icon className="w-6 h-6" /></div>
+        <div className="w-10 h-10 rounded-[8px] bg-[#F3F4F6] border border-[#E5E7EB] text-[#6B7280] flex items-center justify-center mb-3">
+          <Icon className="w-5 h-5" aria-hidden="true" />
+        </div>
       )}
-      <h4 className="text-base font-bold text-blue-100 font-heading">
-        
-        {title}
-      </h4>
+      <h3 className="text-[14px] font-semibold text-[#111827]">{title}</h3>
       {description && (
-        <p className="text-xs text-blue-300/70  max-w-sm mt-1 mb-5">
-          
+        <p className="text-[13px] text-[#6B7280] mt-1 max-w-md leading-[1.5]">
           {description}
         </p>
       )}
-      {action}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }

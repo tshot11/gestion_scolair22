@@ -1,439 +1,539 @@
+import React, { useState, useEffect, useMemo } from "react";
+import { useApp } from "../../context/AppContext";
+import {
+  UserPlus,
+  Trash2,
+  Pencil,
+  CheckCircle2,
+  XCircle,
+  Save,
+} from "lucide-react";
+import {
+  PageHeader,
+  Tabs,
+  Table,
+  Badge,
+  Button,
+  Modal,
+  ConfirmDeleteModal,
+  Input,
+  Select,
+  PasswordField,
+  CopyablePassword,
+  RequiredFieldsNotice,
+} from "../ui";
+import { getInitials } from "../../utils/format";
 
-import React, { useState } from 'react';
-import { useApp } from '../../context/AppContext';
-import { Users, UserPlus, Trash2, Edit, CheckCircle2, XCircle, Key, Eye, EyeOff, Copy, Check, AlertTriangle, ShieldCheck } from 'lucide-react';
+const ROLE_OPTIONS = [
+  { value: "ADMIN", label: "Administrateur" },
+  { value: "PREFET", label: "Préfet des Études" },
+  { value: "ENSEIGNANT", label: "Enseignant(e)" },
+  { value: "COMPTABLE", label: "Comptable" },
+  { value: "CAISSIER", label: "Caissier(ère)" },
+  { value: "ELEVE", label: "Élève" },
+  { value: "TUTEUR", label: "Tuteur / Parent d'élève" },
+];
+
+const EMPTY_FORM = {
+  nom: "",
+  prenom: "",
+  email: "",
+  telephone: "",
+  password: "",
+  role: "ENSEIGNANT",
+  eleve_id: "",
+  is_active: true,
+};
 
 export function UserManagementView() {
-  const { data, setData, showToast } = useApp();
+  const { data, isSaving, saveUserRecord, deleteUserRecord, showToast } = useApp();
   const eleves = data?.eleves || [];
-  const utilisateurs = data?.utilisateurs || [];
+  const firestoreUsers = data?.utilisateurs || [];
+
+  const [apiUsers, setApiUsers] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editId, setEditId] = useState(null);
+  const [formError, setFormError] = useState("");
   const [userToDelete, setUserToDelete] = useState(null);
-  const [visiblePasswords, setVisiblePasswords] = useState({});
-  const [copiedId, setCopiedId] = useState(null);
-  const [form, setForm] = useState({ nom: '', email: '', password: '', role: 'ENSEIGNANT', eleve_id: '' });
+  const [issuedCredentials, setIssuedCredentials] = useState(null);
 
-  const getEffectivePassword = (u) => {
-    if (u.password) return u.password;
-    if (u.role === 'ADMIN') return 'admin123';
-    if (u.role === 'ELEVE') {
-      const el = eleves.find(e => e.id === u.eleve_id || (e.email_eleve && e.email_eleve.toLowerCase() === (u.email || '').toLowerCase()));
-      if (el?.mot_de_passe_eleve) return el.mot_de_passe_eleve;
-      return 'eleve123';
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [activeTab, setActiveTab] = useState("ADMIN");
+  const [search, setSearch] = useState("");
+
+  const fetchUsers = async () => {
+    try {
+      const token = localStorage.getItem("auth_token");
+      const res = await fetch("/api/users", {
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setApiUsers(json.users || []);
+      }
+    } catch (err) {
+      console.error("Failed to fetch users", err);
+    } finally {
+      setIsLoading(false);
     }
-    if (u.role === 'ENSEIGNANT') return '123';
-    if (u.role === 'PREFET') return '123';
-    if (u.role === 'COMPTABLE' || u.role === 'CAISSIER') return '123';
-    if (u.role === 'TUTEUR') return '123';
-    return '123';
   };
 
-  const togglePasswordVisibility = (id) => {
-    setVisiblePasswords(prev => ({ ...prev, [id]: !prev[id] }));
-  };
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
-  const handleCopyPassword = (id, pwd) => {
-    navigator.clipboard?.writeText(pwd);
-    setCopiedId(id);
-    showToast("Mot de passe copié dans le presse-papiers !");
-    setTimeout(() => setCopiedId(null), 2000);
+  // Merge API users and Firestore utilisateurs, prioritizing complete records without duplicates
+  const usersList = useMemo(() => {
+    const map = new Map();
+    const put = (u) => {
+      if (!u) return;
+      const key = u.email ? `email:${String(u.email).toLowerCase()}` : `id:${String(u.id)}`;
+      const existing = map.get(key) || {};
+      map.set(key, {
+        ...existing,
+        ...u,
+        prenom: u.prenom ?? existing.prenom ?? "",
+        telephone: u.telephone ?? existing.telephone ?? "",
+        eleve_id: u.eleve_id ?? existing.eleve_id ?? "",
+        is_active: u.is_active !== undefined ? u.is_active : existing.is_active !== false,
+      });
+    };
+    firestoreUsers.forEach(put);
+    apiUsers.forEach(put);
+    return Array.from(map.values());
+  }, [apiUsers, firestoreUsers]);
+
+  const handleOpenCreate = () => {
+    setEditId(null);
+    setFormError("");
+    setForm({
+      ...EMPTY_FORM,
+      role: activeTab || "ENSEIGNANT",
+    });
+    setIsModalOpen(true);
   };
 
   const handleEdit = (u) => {
     setEditId(u.id);
-    const currentPass = getEffectivePassword(u);
-    setForm({ nom: u.nom, email: u.email, password: currentPass, role: u.role, eleve_id: u.eleve_id || '' });
+    setFormError("");
+    const rawPassword =
+      typeof u.password === "string" && !u.password.startsWith("$2")
+        ? u.password
+        : "";
+    setForm({
+      nom: u.nom || "",
+      prenom: u.prenom || "",
+      email: u.email || "",
+      telephone: u.telephone || "",
+      password: rawPassword,
+      role: u.role || "ENSEIGNANT",
+      eleve_id: u.eleve_id ? String(u.eleve_id) : "",
+      is_active: u.is_active !== false,
+    });
     setIsModalOpen(true);
   };
-  
-  const handleDeleteClick = (u) => {
-    setUserToDelete(u);
-  };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!userToDelete) return;
-    const targetId = userToDelete.id;
-    const targetName = userToDelete.nom;
-
-    setData((prev) => ({
-      ...prev,
-      utilisateurs: (prev.utilisateurs || []).filter(u => u.id !== targetId)
-    }));
-
-    // Async backend delete attempt
-    try {
-      const token = localStorage.getItem("auth_token");
-      fetch(`/api/users/${targetId}`, {
-        method: 'DELETE',
-        headers: {
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        }
-      }).catch(() => {});
-    } catch {}
-
-    showToast(`Utilisateur "${targetName}" supprimé avec succès`);
+    const ok = await deleteUserRecord(userToDelete);
+    if (ok) {
+      fetchUsers();
+    }
     setUserToDelete(null);
   };
 
-  const handleAdd = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (editId) {
-      setData((prev) => {
-        const updatedUsers = (prev.utilisateurs || []).map(u => 
-          u.id === editId ? { 
-            ...u, 
-            nom: form.nom, 
-            email: form.email, 
-            password: form.password,
-            role: form.role, 
-            eleve_id: form.eleve_id ? Number(form.eleve_id) : null 
-          } : u
-        );
+    setFormError("");
 
-        // Si l'utilisateur est un élève, synchroniser aussi mot_de_passe_eleve dans la table eleves
-        let updatedEleves = prev.eleves || [];
-        if (form.role === 'ELEVE' && form.eleve_id) {
-          const elId = Number(form.eleve_id);
-          updatedEleves = updatedEleves.map(el => 
-            el.id === elId ? { ...el, mot_de_passe_eleve: form.password, email_eleve: form.email } : el
-          );
-        }
+    const cleanNom = form.nom.trim();
+    const cleanPrenom = form.prenom.trim();
+    const cleanEmail = form.email.trim();
+    const cleanPhone = form.telephone.trim();
+    const cleanPassword = form.password || "";
 
-        return {
-          ...prev,
-          utilisateurs: updatedUsers,
-          eleves: updatedEleves
-        };
-      });
-
-      // Synchroniser avec le backend par API
-      try {
-        const token = localStorage.getItem("auth_token");
-        fetch('/api/users/by-email', {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-          },
-          body: JSON.stringify({ email: form.email, password: form.password })
-        }).catch(() => {});
-      } catch {}
-
-      showToast("Compte utilisateur et mot de passe mis à jour !");
-    } else {
-      const newUser = {
-        id: Date.now(),
-        nom: form.nom,
-        email: form.email,
-        password: form.password,
-        role: form.role,
-        eleve_id: form.eleve_id ? Number(form.eleve_id) : null,
-        is_active: true
-      };
-
-      setData((prev) => {
-        let updatedEleves = prev.eleves || [];
-        if (form.role === 'ELEVE' && form.eleve_id) {
-          const elId = Number(form.eleve_id);
-          updatedEleves = updatedEleves.map(el => 
-            el.id === elId ? { ...el, mot_de_passe_eleve: form.password, email_eleve: form.email } : el
-          );
-        }
-
-        return {
-          ...prev,
-          utilisateurs: [...(prev.utilisateurs || []), newUser],
-          eleves: updatedEleves
-        };
-      });
-
-      // Synchroniser avec le backend
-      try {
-        const token = localStorage.getItem("auth_token");
-        fetch('/api/users', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-          },
-          body: JSON.stringify({
-            nom: newUser.nom,
-            email: newUser.email,
-            password: newUser.password,
-            role: newUser.role,
-            eleve_id: newUser.eleve_id
-          })
-        }).catch(() => {});
-      } catch {}
-
-      showToast("Compte utilisateur créé avec succès !");
+    if (!cleanNom) {
+      setFormError("Le nom de l'utilisateur est obligatoire.");
+      return;
     }
-    
+    if (!cleanEmail || cleanEmail.length < 3) {
+      setFormError("L'adresse email ou identifiant est obligatoire.");
+      return;
+    }
+    if (!editId && cleanPassword.length < 6) {
+      setFormError("Le mot de passe initial doit contenir au moins 6 caractères.");
+      return;
+    }
+    if (editId && cleanPassword.length > 0 && cleanPassword.length < 6) {
+      setFormError("Le nouveau mot de passe doit contenir au moins 6 caractères.");
+      return;
+    }
+
+    const payload = {
+      ...(editId ? { id: editId } : {}),
+      nom: cleanNom,
+      prenom: cleanPrenom,
+      email: cleanEmail,
+      telephone: cleanPhone,
+      role: form.role,
+      eleve_id:
+        (form.role === "TUTEUR" || form.role === "ELEVE") && form.eleve_id
+          ? Number(form.eleve_id) || form.eleve_id
+          : null,
+      is_active: !!form.is_active,
+      ...(cleanPassword ? { password: cleanPassword } : {}),
+    };
+
+    const saved = await saveUserRecord(payload, Boolean(editId));
+    if (!saved) {
+      showToast("Impossible d'enregistrer l'utilisateur.", "error");
+      return;
+    }
+
+    if (cleanPassword) {
+      setIssuedCredentials({
+        email: cleanEmail,
+        password: cleanPassword,
+      });
+    }
+
+    setActiveTab(form.role);
     setIsModalOpen(false);
-    setForm({ nom: '', email: '', password: '', role: 'ENSEIGNANT', eleve_id: '' });
+    setForm(EMPTY_FORM);
+    fetchUsers();
   };
 
+  const groupedUsers = useMemo(() => {
+    return usersList.reduce((acc, user) => {
+      const roleKey = user.role || "AUTRE";
+      if (!acc[roleKey]) acc[roleKey] = [];
+      acc[roleKey].push(user);
+      return acc;
+    }, {});
+  }, [usersList]);
+
+  const roles = useMemo(() => {
+    const base = [
+      { id: "ADMIN", label: "Administrateurs" },
+      { id: "PREFET", label: "Préfets" },
+      { id: "ENSEIGNANT", label: "Enseignants" },
+      { id: "ELEVE", label: "Élèves" },
+      { id: "TUTEUR", label: "Parents et tuteurs" },
+      { id: "COMPTABLE", label: "Comptables" },
+      { id: "CAISSIER", label: "Caissiers" },
+    ];
+    Object.keys(groupedUsers).forEach((r) => {
+      if (!base.find((x) => x.id === r)) {
+        base.push({ id: r, label: r });
+      }
+    });
+    return base;
+  }, [groupedUsers]);
+
+  const displayedUsers = (groupedUsers[activeTab] || []).filter((u) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (u.nom || "").toLowerCase().includes(q) ||
+      (u.prenom || "").toLowerCase().includes(q) ||
+      (u.email || "").toLowerCase().includes(q) ||
+      (u.telephone || "").toLowerCase().includes(q)
+    );
+  });
+
+  const columns = [
+    {
+      key: "nom",
+      label: "Utilisateur",
+      sortable: true,
+      render: (u) => {
+        const displayName = `${u.nom || ""} ${u.prenom || ""}`.trim() || "Utilisateur";
+        return (
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[12px] font-semibold flex items-center justify-center shrink-0">
+              {getInitials(u.prenom, u.nom)}
+            </div>
+            <div className="min-w-0">
+              <div className="text-[14px] font-medium text-[#111827] truncate">
+                {displayName}
+              </div>
+              <div className="text-[12px] text-[#6B7280] truncate">{u.email}</div>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      key: "telephone",
+      label: "Téléphone",
+      render: (u) => (
+        <span className="text-[13px] text-[#374151] tabular-nums">
+          {u.telephone || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "role",
+      label: "Rôle",
+      render: (u) => <Badge variant="info">{u.role}</Badge>,
+    },
+    {
+      key: "is_active",
+      label: "Statut",
+      render: (u) =>
+        u.is_active !== false ? (
+          <Badge variant="success" icon={CheckCircle2}>
+            Actif
+          </Badge>
+        ) : (
+          <Badge variant="error" icon={XCircle}>
+            Inactif
+          </Badge>
+        ),
+    },
+    {
+      key: "acces",
+      label: "Mot de passe",
+      render: () => (
+        <span className="text-[13px] text-[#6B7280] font-mono">••••••••</span>
+      ),
+    },
+  ];
+
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 min-h-screen text-slate-200">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
-            <Users className="w-8 h-8 text-blue-500" />
-            Gestion des Utilisateurs
-          </h1>
-          <p className="text-sm text-blue-200/70 mt-1">Consultez, créez et gérez les comptes d'accès ainsi que les mots de passe des utilisateurs.</p>
-        </div>
-        <button 
-          onClick={() => { 
-            setEditId(null); 
-            setForm({ nom: '', email: '', password: '123', role: 'ENSEIGNANT', eleve_id: '' }); 
-            setIsModalOpen(true); 
-          }} 
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg shadow-blue-600/30 transition-all"
-        >
-          <UserPlus className="w-4 h-4" /> Créer un compte
-        </button>
-      </div>
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+      <PageHeader
+        showBack={false}
+        title="Comptes utilisateurs"
+        subtitle="Gestion complète des profils, rôles, statuts et mots de passe."
+        action={
+          <Button variant="primary" icon={UserPlus} onClick={handleOpenCreate}>
+            Créer un compte
+          </Button>
+        }
+      />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
-        {utilisateurs.map(u => {
-          const userPassword = getEffectivePassword(u);
-          const isVisible = !!visiblePasswords[u.id];
-          const isCopied = copiedId === u.id;
+      <Tabs
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        tabs={roles.map((r) => ({
+          id: r.id,
+          label: r.label,
+          count: groupedUsers[r.id]?.length || 0,
+        }))}
+      />
 
-          return (
-            <div key={u.id} className="bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-2xl p-5 hover:bg-[#12305A]/70 transition-colors flex flex-col justify-between">
-              <div>
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-lg shrink-0">
-                      {u.nom ? u.nom.charAt(0) : '?'}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-white font-bold text-sm truncate">{u.nom}</h3>
-                      <p className="text-xs text-blue-200 truncate">{u.email}</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end gap-2 shrink-0">
-                    {u.is_active !== false ? 
-                       <span className="inline-flex text-emerald-400" title="Compte actif"><CheckCircle2 className="w-5 h-5" /></span> : 
-                       <span className="inline-flex text-rose-400" title="Compte inactif"><XCircle className="w-5 h-5" /></span>
-                    }
-                  </div>
-                </div>
-                
-                <div className="space-y-2 mb-4">
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-[#12305A]/45 border border-[#94C5FF]/15">
-                    <span className="text-blue-300/70 text-xs">Rôle</span>
-                    <span className="text-blue-100 font-mono text-xs font-bold px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20">{u.role}</span>
-                  </div>
+      <Table
+        data={displayedUsers}
+        columns={columns}
+        loading={isLoading}
+        searchValue={search}
+        onSearchChange={(e) => setSearch(e.target.value)}
+        searchPlaceholder="Rechercher par nom, prénom, email ou téléphone..."
+        emptyTitle="Aucun compte dans cette catégorie"
+        emptyDescription="Créez un compte pour attribuer des accès à ce rôle."
+        rowActions={(u) => [
+          {
+            key: "edit",
+            label: "Modifier cet utilisateur",
+            title: "Modifier cet utilisateur",
+            icon: Pencil,
+            onClick: () => handleEdit(u),
+          },
+          {
+            key: "delete",
+            label: "Supprimer cet utilisateur",
+            title: "Supprimer cet utilisateur",
+            icon: Trash2,
+            destructive: true,
+            onClick: () => setUserToDelete(u),
+          },
+        ]}
+      />
 
-                  {/* Mot de passe visible avec toggle et copie */}
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-[#12305A]/60 border border-amber-500/20">
-                    <span className="text-amber-300/80 text-xs flex items-center gap-1.5 font-medium">
-                      <Key className="w-3.5 h-3.5 text-amber-400" /> Mot de passe
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-xs font-bold text-amber-200 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30 select-all">
-                        {isVisible ? userPassword : '••••••••'}
-                      </span>
-                      <button 
-                        type="button" 
-                        onClick={() => togglePasswordVisibility(u.id)} 
-                        className="p-1 text-blue-300 hover:text-white transition"
-                        title={isVisible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                      >
-                        {isVisible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      </button>
-                      <button 
-                        type="button" 
-                        onClick={() => handleCopyPassword(u.id, userPassword)} 
-                        className="p-1 text-blue-300 hover:text-white transition"
-                        title="Copier le mot de passe"
-                      >
-                        {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                      </button>
-                    </div>
-                  </div>
+      {/* Create / Full Edit User Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editId ? "Modifier l'utilisateur" : "Créer un compte utilisateur"}
+        subtitle={
+          editId
+            ? "Mettez à jour l'identité, le rôle, le statut ou le mot de passe du compte."
+            : "Renseignez l'identité, les coordonnées, le rôle et le mot de passe initial."
+        }
+        size="md"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <RequiredFieldsNotice />
 
-                  {u.role === 'TUTEUR' && u.eleve_id && (
-                    <div className="flex items-center justify-between p-2 rounded-xl bg-[#12305A]/45 border border-[#94C5FF]/15">
-                      <span className="text-blue-300/70 text-xs">Parent de</span>
-                      <span className="text-blue-100 text-xs font-bold">Élève #{u.eleve_id}</span>
-                    </div>
-                  )}
-
-                  {u.role === 'ELEVE' && u.eleve_id && (
-                    <div className="flex items-center justify-between p-2 rounded-xl bg-[#12305A]/45 border border-[#94C5FF]/15">
-                      <span className="text-blue-300/70 text-xs">Fiche Élève</span>
-                      <span className="text-emerald-300 text-xs font-bold">ID #{u.eleve_id}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-              
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#94C5FF]/15">
-                <button 
-                  onClick={() => handleEdit(u)} 
-                  className="px-3 py-1.5 text-blue-300 hover:text-white hover:bg-blue-500/20 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
-                  title="Modifier le compte et le mot de passe"
-                >
-                  <Edit className="w-3.5 h-3.5" /> Modifier
-                </button>
-                <button 
-                  onClick={() => handleDeleteClick(u)} 
-                  className="px-3 py-1.5 text-rose-400 hover:text-white hover:bg-rose-500/20 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
-                  title="Supprimer définitivement l'utilisateur"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> Supprimer
-                </button>
-              </div>
+          {formError && (
+            <div className="p-3 rounded-[6px] bg-[#FEF2F2] border border-[#FECACA] text-[13px] text-[#B91C1C]">
+              {formError}
             </div>
-          );
-        })}
-      </div>
+          )}
 
-      {/* Modal Confirmation de Suppression */}
-      {userToDelete && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#12305A] border border-rose-500/30 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3 text-rose-400">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5 text-rose-400" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-white">Supprimer l'utilisateur</h3>
-                <p className="text-xs text-blue-200/70">Cette action est irréversible.</p>
-              </div>
-            </div>
-            <p className="text-sm text-blue-200 leading-relaxed">
-              Voulez-vous vraiment supprimer le compte de <strong className="text-white">{userToDelete.nom}</strong> (<span className="text-blue-300 font-mono text-xs">{userToDelete.email}</span>) ?
-            </p>
-            <div className="flex gap-3 pt-2">
-              <button 
-                type="button" 
-                onClick={() => setUserToDelete(null)} 
-                className="flex-1 py-2.5 bg-transparent border border-[#94C5FF]/30 text-blue-300 rounded-xl text-xs font-bold hover:bg-blue-500/10 transition-colors"
-              >
-                Annuler
-              </button>
-              <button 
-                type="button" 
-                onClick={handleConfirmDelete} 
-                className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-rose-600/30 transition-colors"
-              >
-                Confirmer la suppression
-              </button>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Nom"
+              required
+              value={form.nom}
+              onChange={(e) => setForm({ ...form, nom: e.target.value })}
+              placeholder="Ex. Kasongo"
+            />
+            <Input
+              label="Prénom"
+              value={form.prenom}
+              onChange={(e) => setForm({ ...form, prenom: e.target.value })}
+              placeholder="Ex. Samuel"
+            />
           </div>
-        </div>
-      )}
 
-      {/* Modal Création / Modification */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#12305A]/95 border border-[#94C5FF]/15 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-[#94C5FF]/15 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                {editId ? <Edit className="w-5 h-5 text-blue-400" /> : <UserPlus className="w-5 h-5 text-blue-400" />}
-                {editId ? 'Modifier le compte & mot de passe' : 'Créer un nouveau compte'}
-              </h2>
-            </div>
-            <form onSubmit={handleAdd} className="p-5 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-blue-300 mb-1">Nom complet</label>
-                <input 
-                  required 
-                  type="text" 
-                  value={form.nom} 
-                  onChange={e => setForm({...form, nom: e.target.value})} 
-                  className="w-full bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500" 
-                  placeholder="Ex: Samuel Kasongo"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-blue-300 mb-1">Email / Identifiant</label>
-                <input 
-                  required 
-                  type="email" 
-                  value={form.email} 
-                  onChange={e => setForm({...form, email: e.target.value})} 
-                  className="w-full bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500" 
-                  placeholder="Ex: samuel.kasongo@ecole.cd"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-amber-300 mb-1 flex items-center gap-1.5">
-                  <Key className="w-3.5 h-3.5 text-amber-400" /> {editId ? 'Mot de passe (Modifiable)' : 'Mot de passe initial'}
-                </label>
-                <input 
-                  required 
-                  type="text" 
-                  value={form.password} 
-                  onChange={e => setForm({...form, password: e.target.value})} 
-                  className="w-full bg-[#0B1736]/60 border border-amber-500/30 rounded-xl px-3 py-2 text-amber-200 font-mono text-sm focus:outline-none focus:border-amber-400" 
-                  placeholder="Saisissez le mot de passe..."
-                />
-                <p className="text-[11px] text-blue-300/60 mt-1">L'utilisateur utilisera ce mot de passe exact pour se connecter à son portail.</p>
-              </div>
-              
-              <div>
-                <label className="block text-xs font-semibold text-blue-300 mb-1">Rôle dans l'établissement</label>
-                <select 
-                  value={form.role} 
-                  onChange={e => setForm({...form, role: e.target.value})} 
-                  className="w-full bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500"
-                >
-                  <option value="ELEVE">Élève</option>
-                  <option value="ENSEIGNANT">Enseignant(e)</option>
-                  <option value="ADMIN">Administrateur</option>
-                  <option value="PREFET">Préfet des Études</option>
-                  <option value="COMPTABLE">Comptable</option>
-                  <option value="CAISSIER">Caissier(ère)</option>
-                  <option value="TUTEUR">Tuteur / Parent d'élève</option>
-                </select>
-              </div>
-              
-              {(form.role === 'TUTEUR' || form.role === 'ELEVE') && (
-                <div>
-                  <label className="block text-xs font-semibold text-blue-300 mb-1">
-                    {form.role === 'ELEVE' ? "Lier à l'élève dans le registre" : "Enfant / Élève assigné"}
-                  </label>
-                  <select 
-                    value={form.eleve_id} 
-                    onChange={e => setForm({...form, eleve_id: e.target.value})} 
-                    className="w-full bg-[#0B1736]/60 border border-[#94C5FF]/15 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-blue-500"
-                  >
-                    <option value="">Sélectionner un élève...</option>
-                    {eleves.map(el => (
-                      <option key={el.id} value={el.id}>{el.matricule ? `[${el.matricule}] ` : ''}{el.nom} {el.prenom}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              
-              <div className="flex gap-2 pt-3 border-t border-[#94C5FF]/15">
-                <button 
-                  type="button" 
-                  onClick={() => setIsModalOpen(false)} 
-                  className="flex-1 py-2.5 bg-transparent border border-[#94C5FF]/30 text-blue-300 rounded-xl font-bold hover:bg-blue-500/10 transition-colors text-xs"
-                >
-                  Annuler
-                </button>
-                <button 
-                  type="submit" 
-                  className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold shadow-lg shadow-blue-600/30 transition-colors text-xs"
-                >
-                  {editId ? 'Enregistrer les modifications' : 'Créer le compte'}
-                </button>
-              </div>
-            </form>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Email ou identifiant"
+              required
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="Ex. samuel@ecole.cd"
+            />
+            <Input
+              label="Téléphone"
+              value={form.telephone}
+              onChange={(e) => setForm({ ...form, telephone: e.target.value })}
+              placeholder="Ex. +243976121286"
+            />
           </div>
-        </div>
-      )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Select
+              label="Rôle dans l'établissement"
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}
+              options={ROLE_OPTIONS}
+            />
+            <Select
+              label="Statut du compte"
+              value={form.is_active ? "active" : "inactive"}
+              onChange={(e) =>
+                setForm({ ...form, is_active: e.target.value === "active" })
+              }
+              options={[
+                { value: "active", label: "Actif (accès autorisé)" },
+                { value: "inactive", label: "Inactif (accès suspendu)" },
+              ]}
+            />
+          </div>
+
+          {(form.role === "TUTEUR" || form.role === "ELEVE") && (
+            <Select
+              label={
+                form.role === "ELEVE"
+                  ? "Lier à l'élève dans le registre"
+                  : "Élève associé"
+              }
+              value={form.eleve_id}
+              onChange={(e) => setForm({ ...form, eleve_id: e.target.value })}
+              options={[
+                { value: "", label: "Sélectionner un élève..." },
+                ...eleves.map((el) => ({
+                  value: String(el.id),
+                  label: `${el.matricule ? `[${el.matricule}] ` : ""}${el.nom} ${el.prenom || ""}`,
+                })),
+              ]}
+            />
+          )}
+
+          <PasswordField
+            label={editId ? "Mot de passe (laisser vide si inchangé)" : "Mot de passe initial"}
+            required={!editId}
+            autoComplete="new-password"
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+            placeholder={
+              editId
+                ? "Saisir un nouveau mot de passe pour le modifier"
+                : "Minimum 6 caractères"
+            }
+            helperText={
+              editId
+                ? "Laissez ce champ vide pour conserver le mot de passe actuel."
+                : "Sera transmis de façon sécurisée à l'utilisateur."
+            }
+            showStrength
+            showRules={!editId || form.password.length > 0}
+          />
+
+          <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setIsModalOpen(false)}
+            >
+              Annuler
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              icon={Save}
+              isLoading={isSaving}
+              disabled={isSaving}
+            >
+              {isSaving
+                ? "Enregistrement..."
+                : editId
+                ? "Enregistrer les modifications"
+                : "Créer le compte"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Read-only Copyable Temporary Password Confirmation Modal */}
+      <Modal
+        isOpen={Boolean(issuedCredentials)}
+        onClose={() => setIssuedCredentials(null)}
+        title="Identifiants enregistrés"
+        subtitle="Copiez ce mot de passe maintenant ; il ne sera plus affiché par la suite."
+        size="sm"
+        footer={
+          <div className="w-full flex justify-end">
+            <Button variant="primary" onClick={() => setIssuedCredentials(null)}>
+              Fermer
+            </Button>
+          </div>
+        }
+      >
+        {issuedCredentials && (
+          <div className="space-y-4">
+            <div className="text-[13px] text-[#374151]">
+              Compte :{" "}
+              <strong className="font-medium text-[#111827]">
+                {issuedCredentials.email}
+              </strong>
+            </div>
+            <CopyablePassword
+              label="Mot de passe attribué"
+              value={issuedCredentials.password}
+              helperText="Transmettez cet identifiant de manière sécurisée à l'utilisateur."
+            />
+          </div>
+        )}
+      </Modal>
+
+      <ConfirmDeleteModal
+        isOpen={Boolean(userToDelete)}
+        onClose={() => setUserToDelete(null)}
+        onConfirm={handleConfirmDelete}
+        isLoading={isSaving}
+        title="Supprimer l'utilisateur"
+        objectName={
+          userToDelete
+            ? `${userToDelete.nom || ""} ${userToDelete.prenom || ""} (${userToDelete.email})`.trim()
+            : ""
+        }
+      />
     </div>
   );
 }
-

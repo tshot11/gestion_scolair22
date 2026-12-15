@@ -1,0 +1,283 @@
+{
+  "entities": {
+    "Eleve": {
+      "title": "Eleve",
+      "description": "Dossier scolaire d'un élève inscrit dans l'établissement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Identifiant unique de l'élève" },
+        "matricule": { "type": "string", "maxLength": 40, "description": "Numéro matricule officiel" },
+        "nom": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "postnom": { "type": "string", "maxLength": 100 },
+        "prenom": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "sexe": { "type": "string", "enum": ["M", "F"] },
+        "date_naissance": { "type": "string", "maxLength": 30 },
+        "lieu_naissance": { "type": "string", "maxLength": 120 },
+        "adresse": { "type": "string", "maxLength": 240 },
+        "telephone": { "type": "string", "maxLength": 40 },
+        "photo": { "type": "string", "maxLength": 2048, "description": "URL Firebase Storage de la photo" },
+        "classe_id": { "type": "number" },
+        "niveau_id": { "type": "number" },
+        "option_id": { "type": "number" },
+        "nom_tuteur": { "type": "string", "maxLength": 120 },
+        "telephone_tuteur": { "type": "string", "maxLength": 40 },
+        "email_tuteur": { "type": "string", "maxLength": 150 },
+        "email_eleve": { "type": "string", "maxLength": 150 },
+        "statut": { "type": "string", "enum": ["actif", "en_attente", "suspendu", "inactif"] },
+        "est_boursier": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "nom", "prenom"]
+    },
+    "Frais": {
+      "title": "Frais",
+      "description": "Frais scolaire, frais de l'État ou équipement facturé",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "nom": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "type": {
+          "type": "string",
+          "enum": ["Frais de l'État", "Frais scolaire", "Achat / Équipement", "Autre"]
+        },
+        "montant": { "type": "number" },
+        "devise": { "type": "string", "enum": ["CDF", "USD"] },
+        "periode": { "type": "string", "maxLength": 80 },
+        "niveau": { "type": "string", "maxLength": 80 },
+        "cible_type": { "type": "string", "enum": ["tous", "niveau", "classe", "eleves"] },
+        "classe_id": { "type": "number" },
+        "date_echeance": { "type": "string", "maxLength": 30 },
+        "equipement_id": { "type": "number" },
+        "equipement_nom": { "type": "string", "maxLength": 120 },
+        "quantite": { "type": "number" },
+        "prix_unitaire": { "type": "number" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "nom", "type", "montant"]
+    },
+    "Equipement": {
+      "title": "Equipement",
+      "description": "Article du catalogue des équipements (uniformes, manuels, fournitures)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "nom": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "prix_unitaire": { "type": "number" },
+        "devise": { "type": "string", "enum": ["CDF", "USD"] },
+        "categorie": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "nom", "prix_unitaire"]
+    },
+    "Paiement": {
+      "title": "Paiement",
+      "description": "Paiement encaissé en caisse ou en ligne (Carte Stripe / Mobile Money)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "eleve_id": { "type": "number" },
+        "frais_id": { "type": "number" },
+        "frais_nom": { "type": "string", "maxLength": 160 },
+        "montant_paye": { "type": "number" },
+        "devise": { "type": "string", "enum": ["CDF", "USD"] },
+        "mode": { "type": "string", "maxLength": 80 },
+        "provider": { "type": "string", "maxLength": 60 },
+        "reference": { "type": "string", "maxLength": 100 },
+        "transaction_id": { "type": "string", "maxLength": 120 },
+        "statut": { "type": "string", "enum": ["paye", "valide", "en_attente", "partiel", "en_retard", "annule"] },
+        "date_paiement": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "eleve_id", "montant_paye", "statut"]
+    },
+    "Utilisateur": {
+      "title": "Utilisateur",
+      "description": "Compte utilisateur avec rôle et accès portail",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "nom": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "prenom": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "telephone": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["ADMIN", "PREFET", "ENSEIGNANT", "ELEVE", "TUTEUR", "COMPTABLE", "CAISSIER"] },
+        "eleve_id": { "type": "number" },
+        "is_active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["nom", "email", "role"]
+    },
+    "EcoleConfig": {
+      "title": "EcoleConfig",
+      "description": "Paramètres généraux de l'établissement scolaire",
+      "type": "object",
+      "properties": {
+        "nom": { "type": "string", "maxLength": 160 },
+        "code_ministeriel": { "type": "string", "maxLength": 80 },
+        "province_educationnelle": { "type": "string", "maxLength": 160 },
+        "annee_courante": { "type": "string", "maxLength": 40 },
+        "periode_active": { "type": "string", "maxLength": 60 },
+        "taux_change_usd": { "type": "number" },
+        "adresse": { "type": "string", "maxLength": 240 },
+        "telephone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 150 },
+        "landingProfilePhoto": { "type": "string", "maxLength": 2048 }
+      },
+      "required": ["nom"]
+    },
+    "Classe": {
+      "title": "Classe",
+      "description": "Classe pédagogique de l'établissement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "nom": { "type": "string", "maxLength": 120 },
+        "code": { "type": "string", "maxLength": 40 },
+        "statut": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "nom"]
+    },
+    "Salle": {
+      "title": "Salle",
+      "description": "Salle physique de l'établissement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "nom": { "type": "string", "maxLength": 120 },
+        "code": { "type": "string", "maxLength": 40 },
+        "capacite_max": { "type": "number" }
+      },
+      "required": ["id", "nom"]
+    },
+    "Enseignant": {
+      "title": "Enseignant",
+      "description": "Membre du corps professoral",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "nom": { "type": "string", "maxLength": 100 },
+        "prenom": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "telephone": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "nom"]
+    },
+    "Cours": {
+      "title": "Cours",
+      "description": "Matière enseignée avec coefficient",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "nom": { "type": "string", "maxLength": 140 },
+        "coefficient": { "type": "number" }
+      },
+      "required": ["id", "nom"]
+    },
+    "Pointage": {
+      "title": "Pointage",
+      "description": "Présence, absence ou retard d'un élève",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "eleve_id": { "type": "number" },
+        "date": { "type": "string", "maxLength": 30 },
+        "statut": { "type": "string", "enum": ["present", "absent", "retard", "malade"] }
+      },
+      "required": ["id", "eleve_id", "date", "statut"]
+    },
+    "Incident": {
+      "title": "Incident",
+      "description": "Dossier disciplinaire élève",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "eleve_id": { "type": "number" },
+        "type": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "eleve_id", "description"]
+    },
+    "Resultat": {
+      "title": "Resultat",
+      "description": "Cote scolaire attribuée à un élève",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "eleve_id": { "type": "number" },
+        "cours_id": { "type": "number" },
+        "note": { "type": "number" }
+      },
+      "required": ["id", "eleve_id", "cours_id", "note"]
+    },
+    "Meeting": {
+      "title": "Meeting",
+      "description": "Liste des réunions et cours vidéo en direct",
+      "type": "object",
+      "properties": {
+        "list": { "type": "array" }
+      }
+    }
+  },
+  "firestore": {
+    "/eleves/{eleveId}": {
+      "schema": { "$ref": "#/entities/Eleve" },
+      "description": "Collection des dossiers élèves avec URL photo Storage"
+    },
+    "/frais/{fraisId}": {
+      "schema": { "$ref": "#/entities/Frais" },
+      "description": "Collection des frais scolaires, frais d'État et équipements"
+    },
+    "/equipements/{equipementId}": {
+      "schema": { "$ref": "#/entities/Equipement" },
+      "description": "Catalogue des équipements gérés dans les paramètres"
+    },
+    "/paiements/{paiementId}": {
+      "schema": { "$ref": "#/entities/Paiement" },
+      "description": "Collection des paiements (caisse et paiement en ligne)"
+    },
+    "/utilisateurs/{userId}": {
+      "schema": { "$ref": "#/entities/Utilisateur" },
+      "description": "Comptes utilisateurs portail"
+    },
+    "/Users/{userId}": {
+      "schema": { "$ref": "#/entities/Utilisateur" },
+      "description": "Comptes d'authentification serveur"
+    },
+    "/ecoleConfig/{configId}": {
+      "schema": { "$ref": "#/entities/EcoleConfig" },
+      "description": "Paramètres généraux de l'établissement"
+    },
+    "/classes/{classeId}": {
+      "schema": { "$ref": "#/entities/Classe" },
+      "description": "Classes pédagogiques"
+    },
+    "/salles/{salleId}": {
+      "schema": { "$ref": "#/entities/Salle" },
+      "description": "Salles physiques"
+    },
+    "/enseignants/{enseignantId}": {
+      "schema": { "$ref": "#/entities/Enseignant" },
+      "description": "Enseignants"
+    },
+    "/cours/{coursId}": {
+      "schema": { "$ref": "#/entities/Cours" },
+      "description": "Cours et matières"
+    },
+    "/pointages/{pointageId}": {
+      "schema": { "$ref": "#/entities/Pointage" },
+      "description": "Registre de présence"
+    },
+    "/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/Incident" },
+      "description": "Registre disciplinaire"
+    },
+    "/resultats/{resultatId}": {
+      "schema": { "$ref": "#/entities/Resultat" },
+      "description": "Notes et cotes"
+    },
+    "/meetings/{meetingId}": {
+      "schema": { "$ref": "#/entities/Meeting" },
+      "description": "Séances de visioconférence actives"
+    }
+  }
+}
