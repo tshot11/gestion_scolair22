@@ -1,4 +1,5 @@
 import React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { useApp } from "../../context/AppContext";
 import { Button } from "./Button";
@@ -22,7 +23,7 @@ export function PageHeader({
     <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${className}`}>
       <div className="min-w-0 space-y-1">
         {breadcrumb && (
-          <div className="text-[12px] text-[#6B7280] font-medium">{breadcrumb}</div>
+          <div className="text-[12px] text-[var(--text-muted)] font-medium">{breadcrumb}</div>
         )}
         <div className="flex items-center gap-3 min-w-0">
           {shouldShowBack && (
@@ -38,11 +39,11 @@ export function PageHeader({
             </Button>
           )}
           <div className="min-w-0">
-            <h1 className="text-[24px] font-semibold text-[#111827] leading-[1.2] tracking-[-0.01em] truncate">
+            <h1 className="text-[24px] font-semibold text-[var(--text-primary)] leading-[1.2] tracking-[-0.01em] truncate">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-[14px] text-[#6B7280] mt-1 leading-[1.5]">
+              <p className="text-[14px] text-[var(--text-muted)] mt-1 leading-[1.5]">
                 {subtitle}
               </p>
             )}
@@ -51,7 +52,7 @@ export function PageHeader({
       </div>
 
       {action && (
-        <div className="flex items-center gap-2.5 flex-wrap shrink-0">{action}</div>
+        <div className="flex items-center gap-2 flex-wrap shrink-0">{action}</div>
       )}
     </div>
   );
@@ -60,12 +61,13 @@ export function PageHeader({
 export function Tabs({ tabs = [], activeTab, onChange, className = "" }) {
   return (
     <div
-      className={`border-b border-[#E5E7EB] flex items-center gap-6 overflow-x-auto no-scrollbar ${className}`}
+      className={`border-b border-[var(--border-hairline)] flex items-center gap-6 overflow-x-auto no-scrollbar ${className}`}
       role="tablist"
     >
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         const Icon = tab.icon;
+        const badgeCount = tab.count !== undefined && tab.count !== null ? tab.count : tab.badge;
         return (
           <button
             key={tab.id}
@@ -73,23 +75,23 @@ export function Tabs({ tabs = [], activeTab, onChange, className = "" }) {
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`relative py-3 text-[14px] font-medium inline-flex items-center gap-2 whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[#1D4ED8] ${
+            className={`relative py-3 text-[14px] font-medium inline-flex items-center gap-2 whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-[var(--brand-text)] ${
               isActive
-                ? "border-[#1D4ED8] text-[#1D4ED8]"
-                : "border-transparent text-[#6B7280] hover:text-[#111827]"
+                ? "border-[var(--brand-primary)] text-[var(--brand-text)]"
+                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
-            {Icon && <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />}
+            {Icon && <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />}
             <span>{tab.label}</span>
-            {tab.count !== undefined && tab.count !== null && (
+            {badgeCount !== undefined && badgeCount !== null && (
               <span
                 className={`px-1.5 py-0.5 rounded-full text-[11px] font-medium tabular-nums ${
                   isActive
-                    ? "bg-[#EFF6FF] text-[#1D4ED8]"
-                    : "bg-[#F3F4F6] text-[#6B7280]"
+                    ? "bg-[var(--brand-tint)] text-[var(--brand-text-strong)]"
+                    : "bg-[var(--bg-muted)] text-[var(--text-muted)]"
                 }`}
               >
-                {tab.count}
+                {badgeCount}
               </span>
             )}
           </button>
@@ -108,20 +110,38 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={`bg-white border border-[#E5E7EB] rounded-[8px] px-6 py-12 text-center flex flex-col items-center justify-center ${className}`}
+      className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] px-6 py-12 text-center flex flex-col items-center justify-center ${className}`}
     >
       {Icon && (
-        <div className="w-10 h-10 rounded-[8px] bg-[#F3F4F6] border border-[#E5E7EB] text-[#6B7280] flex items-center justify-center mb-3">
-          <Icon className="w-5 h-5" aria-hidden="true" />
+        <div className="w-11 h-11 rounded-[8px] bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-muted)] flex items-center justify-center mb-3">
+          <Icon className="w-[22px] h-[22px]" strokeWidth={1.75} aria-hidden="true" />
         </div>
       )}
-      <h3 className="text-[14px] font-semibold text-[#111827]">{title}</h3>
+      <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">{title}</h3>
       {description && (
-        <p className="text-[13px] text-[#6B7280] mt-1 max-w-md leading-[1.5]">
+        <p className="text-[13px] text-[var(--text-muted)] mt-1 max-w-md leading-[1.5]">
           {description}
         </p>
       )}
       {action && <div className="mt-4">{action}</div>}
     </div>
+  );
+}
+
+export function ExpandableSection({ isOpen, children, className = "" }) {
+  return (
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className={`overflow-hidden ${className}`}
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -48,6 +48,33 @@ body,
   .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
   }
+
+  /* Poids strictement limités à 400, 500 et 600 */
+  strong,
+  b,
+  .font-bold,
+  .font-extrabold {
+    font-weight: 600;
+  }
+}
+
+/* Famille unique Lucide React : trait uniforme 1.75 px */
+svg.lucide {
+  stroke-width: 1.75;
+}
+
+/* Tailles d'icônes normalisées (18 / 22 / 28 px) */
+.icon-sm {
+  width: 18px;
+  height: 18px;
+}
+.icon-md {
+  width: 22px;
+  height: 22px;
+}
+.icon-lg {
+  width: 28px;
+  height: 28px;
 }
 
 /* Tabular figures for aligned numeric columns, dates, amounts & IDs */
@@ -84,33 +111,16 @@ body,
   padding-top: env(safe-area-inset-top, 8px);
 }
 
-/* Mobile Phone Device Frame Simulator (when toggled) */
-.mobile-device-frame {
-  max-width: 430px;
-  height: 890px;
-  border-radius: 40px;
-  border: 10px solid var(--device-frame-border);
-  box-shadow: 0 20px 50px -12px rgba(3, 8, 20, 0.35);
-  overflow: hidden;
-  position: relative;
-  margin: 0 auto;
-  background: var(--bg-canvas);
-}
-
-.mobile-dynamic-island {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 110px;
-  height: 26px;
-  background: #071123;
-  border-radius: 20px;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Print Rules for Official DRC Bulletins & Receipts */

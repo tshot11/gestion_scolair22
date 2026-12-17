@@ -31,17 +31,17 @@ export class ErrorBoundary extends React.Component {
       }
 
       return (
-        <div className="min-h-screen bg-[#F6F7F9] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-[#E5E7EB] rounded-[8px] p-6 space-y-4">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-[6px] bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] flex items-center justify-center shrink-0">
-                <AlertCircle className="w-5 h-5" aria-hidden="true" />
+              <div className="w-9 h-9 rounded-[6px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-[var(--status-error-icon)] flex items-center justify-center shrink-0">
+                <AlertCircle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-[16px] font-semibold text-[#111827]">
+                <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
                   Erreur d&apos;affichage
                 </h2>
-                <p className="text-[13px] text-[#6B7280] mt-1 leading-[1.5]">
+                <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.5]">
                   {displayMsg}
                 </p>
               </div>
@@ -50,9 +50,9 @@ export class ErrorBoundary extends React.Component {
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[6px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[13px] font-medium cursor-pointer transition-colors"
+                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[6px] bg-[var(--brand-primary)] hover:bg-[var(--brand-hover)] text-[var(--brand-on-primary)] text-[13px] font-medium cursor-pointer transition-colors"
               >
-                <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                <RefreshCw className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Recharger la page</span>
               </button>
             </div>

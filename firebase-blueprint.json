@@ -121,6 +121,7 @@
         "adresse": { "type": "string", "maxLength": 240 },
         "telephone": { "type": "string", "maxLength": 40 },
         "email": { "type": "string", "maxLength": 150 },
+        "logo": { "type": "string", "maxLength": 2048 },
         "landingProfilePhoto": { "type": "string", "maxLength": 2048 }
       },
       "required": ["nom"]
@@ -216,6 +217,18 @@
       "properties": {
         "list": { "type": "array" }
       }
+    },
+    "Media": {
+      "title": "Media",
+      "description": "Image téléversée (logo, avatar, élève, enseignant, accueil) stockée dans Firestore",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "dataUrl": { "type": "string", "maxLength": 900000 },
+        "mimeType": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "dataUrl", "mimeType"]
     }
   },
   "firestore": {
@@ -278,6 +291,10 @@
     "/meetings/{meetingId}": {
       "schema": { "$ref": "#/entities/Meeting" },
       "description": "Séances de visioconférence actives"
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/Media" },
+      "description": "Stockage persistant des photos et médias de l'établissement"
     }
   }
 }

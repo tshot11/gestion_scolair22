@@ -5,7 +5,6 @@ import {
   Plus,
   Trash2,
   Save,
-  BookOpen,
   GraduationCap,
   Building,
   ShieldAlert,
@@ -152,8 +151,8 @@ export function PedagogicalSettingsTab() {
       <Tabs tabs={subTabs} activeTab={activeSubTab} onChange={setActiveSubTab} />
 
       {activeSubTab === "cycles_niveaux" && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+          <Card className="md:col-span-6 space-y-4">
             <CardHeader
               title={`Cycles scolaires (${cycles.length})`}
               subtitle="Structure générale des cycles d'enseignement"
@@ -176,13 +175,13 @@ export function PedagogicalSettingsTab() {
               {cycles.map((c) => (
                 <div
                   key={c.id}
-                  className="px-3.5 py-2.5 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-between gap-3"
+                  className="px-3.5 py-2.5 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="w-6 h-6 rounded-[4px] bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] font-semibold flex items-center justify-center text-[11px] tabular-nums">
+                    <span className="w-6 h-6 rounded-[4px] bg-[var(--brand-tint)] text-[var(--brand-text)] border border-[var(--brand-border)] font-semibold flex items-center justify-center text-[12px] tabular-nums">
                       {c.id}
                     </span>
-                    <span className="text-[13px] font-medium text-[#111827]">{c.nom}</span>
+                    <span className="text-[13px] font-medium text-[var(--text-primary)]">{c.nom}</span>
                   </div>
                   <Button
                     type="button"
@@ -192,14 +191,14 @@ export function PedagogicalSettingsTab() {
                     iconOnly
                     aria-label="Supprimer le cycle"
                     onClick={() => setDeleteTarget({ type: "cycle", id: c.id, name: c.nom })}
-                    className="text-[#DC2626] hover:bg-[#FEF2F2]"
+                    className="text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)]"
                   />
                 </div>
               ))}
             </div>
           </Card>
 
-          <Card className="space-y-4">
+          <Card className="md:col-span-6 space-y-4">
             <CardHeader
               title={`Niveaux d'étude et promotions (${niveaux.length})`}
               subtitle="Niveaux rattachés à chaque cycle scolaire"
@@ -235,11 +234,11 @@ export function PedagogicalSettingsTab() {
                 return (
                   <div
                     key={n.id}
-                    className="px-3.5 py-2.5 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-between gap-3"
+                    className="px-3.5 py-2.5 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-between gap-3"
                   >
                     <div>
-                      <span className="text-[13px] font-medium text-[#111827] block">{n.nom}</span>
-                      <span className="text-[12px] text-[#6B7280]">
+                      <span className="text-[13px] font-medium text-[var(--text-primary)] block">{n.nom}</span>
+                      <span className="text-[12px] text-[var(--text-muted)]">
                         Cycle : {cycle?.nom || "Non rattaché"}
                       </span>
                     </div>
@@ -251,7 +250,7 @@ export function PedagogicalSettingsTab() {
                       iconOnly
                       aria-label="Supprimer le niveau"
                       onClick={() => setDeleteTarget({ type: "niveau", id: n.id, name: n.nom })}
-                      className="text-[#DC2626] hover:bg-[#FEF2F2]"
+                      className="text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)]"
                     />
                   </div>
                 );
@@ -270,7 +269,7 @@ export function PedagogicalSettingsTab() {
 
           <form
             onSubmit={handleAddOption}
-            className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#F9FAFB] p-4 rounded-[8px] border border-[#E5E7EB] items-end"
+            className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[var(--bg-subtle)] p-4 rounded-[8px] border border-[var(--border-hairline)] items-end"
           >
             <Input
               label="Nom de l'option"
@@ -302,20 +301,20 @@ export function PedagogicalSettingsTab() {
             </Button>
           </form>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
             {options.map((opt) => (
               <div
                 key={opt.id}
-                className="p-3.5 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-start justify-between gap-3"
+                className="md:col-span-6 lg:col-span-4 p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-start justify-between gap-3"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant="info">
                       <span className="tabular-nums">{opt.code}</span>
                     </Badge>
-                    <span className="text-[12px] text-[#6B7280]">{opt.section}</span>
+                    <span className="text-[12px] text-[var(--text-muted)]">{opt.section}</span>
                   </div>
-                  <h5 className="text-[14px] font-semibold text-[#111827] mt-1.5">{opt.nom}</h5>
+                  <h5 className="text-[14px] font-semibold text-[var(--text-primary)] mt-1.5">{opt.nom}</h5>
                 </div>
                 <Button
                   type="button"
@@ -325,7 +324,7 @@ export function PedagogicalSettingsTab() {
                   iconOnly
                   aria-label="Supprimer l'option"
                   onClick={() => setDeleteTarget({ type: "option", id: opt.id, name: opt.nom })}
-                  className="text-[#DC2626] hover:bg-[#FEF2F2]"
+                  className="text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)]"
                 />
               </div>
             ))}
@@ -353,19 +352,19 @@ export function PedagogicalSettingsTab() {
             </Button>
           </form>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
             {typesSalles.map((t) => (
               <div
                 key={t.id}
-                className="p-3.5 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-between gap-3"
+                className="md:col-span-6 lg:col-span-4 p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
-                    <Building className="w-4 h-4" aria-hidden="true" />
+                  <div className="w-8 h-8 rounded-[6px] bg-[var(--brand-tint)] border border-[var(--brand-border)] text-[var(--brand-text)] flex items-center justify-center shrink-0">
+                    <Building className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <h5 className="text-[13px] font-semibold text-[#111827] truncate">{t.nom}</h5>
-                    <span className="text-[12px] text-[#6B7280] block truncate">
+                    <h5 className="text-[13px] font-semibold text-[var(--text-primary)] truncate">{t.nom}</h5>
+                    <span className="text-[12px] text-[var(--text-muted)] block truncate">
                       {t.description || "Espace standard"}
                     </span>
                   </div>
@@ -378,7 +377,7 @@ export function PedagogicalSettingsTab() {
                   iconOnly
                   aria-label="Supprimer ce type de salle"
                   onClick={() => setDeleteTarget({ type: "typeSalle", id: t.id, name: t.nom })}
-                  className="text-[#DC2626] hover:bg-[#FEF2F2]"
+                  className="text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)]"
                 />
               </div>
             ))}
@@ -394,8 +393,8 @@ export function PedagogicalSettingsTab() {
           />
 
           <form onSubmit={handleSaveNormes} className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-4 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-2">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+              <div className="md:col-span-6 lg:col-span-3 p-4 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2">
                 <Input
                   label="Capacité recommandée"
                   type="number"
@@ -410,7 +409,7 @@ export function PedagogicalSettingsTab() {
                 />
               </div>
 
-              <div className="p-4 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-2">
+              <div className="md:col-span-6 lg:col-span-3 p-4 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2">
                 <Input
                   label="Seuil d'alerte (vigilance)"
                   type="number"
@@ -425,7 +424,7 @@ export function PedagogicalSettingsTab() {
                 />
               </div>
 
-              <div className="p-4 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-2">
+              <div className="md:col-span-6 lg:col-span-3 p-4 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2">
                 <Input
                   label="Capacité maximale"
                   type="number"
@@ -440,7 +439,7 @@ export function PedagogicalSettingsTab() {
                 />
               </div>
 
-              <div className="p-4 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-2">
+              <div className="md:col-span-6 lg:col-span-3 p-4 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2">
                 <Input
                   label="Surface min. / élève (m²)"
                   type="number"
@@ -457,7 +456,7 @@ export function PedagogicalSettingsTab() {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-[#E5E7EB]">
+            <div className="flex justify-end pt-3 border-t border-[var(--border-hairline)]">
               <Button type="submit" variant="primary" icon={Save}>
                 Enregistrer les normes pédagogiques
               </Button>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { X, AlertTriangle } from "lucide-react";
 import { Button } from "./Button";
 
@@ -81,53 +82,66 @@ export function Modal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   const widthClass = maxWidth || MODAL_WIDTHS[size] || MODAL_WIDTHS.md;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111827]/40 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-title"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose?.();
-      }}
-    >
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        className={`w-full ${widthClass} bg-white border border-[#E5E7EB] rounded-[8px] shadow-lg overflow-hidden flex flex-col max-h-[90vh] focus:outline-none`}
-      >
-        <div className="px-6 py-4 border-b border-[#E5E7EB] flex items-start justify-between gap-4 shrink-0">
-          <div className="min-w-0">
-            <h2 id="modal-title" className="text-[18px] font-semibold text-[#111827] leading-[1.2]">
-              {title}
-            </h2>
-            {subtitle && (
-              <p className="text-[13px] text-[#6B7280] mt-1">{subtitle}</p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer la fenêtre"
-            className="w-8 h-8 rounded-[6px] flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--overlay-backdrop)] overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-title"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) onClose?.();
+          }}
+        >
+          <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className={`w-full ${widthClass} bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] rounded-[8px] shadow-lg overflow-hidden flex flex-col max-h-[90vh] focus:outline-none`}
           >
-            <X className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
+            <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex items-start justify-between gap-4 shrink-0">
+              <div className="min-w-0">
+                <h2
+                  id="modal-title"
+                  className="text-[18px] font-semibold text-[var(--text-primary)] leading-[1.2]"
+                >
+                  {title}
+                </h2>
+                {subtitle && (
+                  <p className="text-[13px] text-[var(--text-muted)] mt-1">{subtitle}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fermer la fenêtre"
+                className="w-8 h-8 rounded-[6px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+              >
+                <X className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </div>
 
-        <div className="p-6 overflow-y-auto flex-1">{children}</div>
+            <div className="p-6 overflow-y-auto flex-1">{children}</div>
 
-        {footer && (
-          <div className="px-6 py-4 border-t border-[#E5E7EB] bg-[#F9FAFB] flex items-center justify-between gap-3 shrink-0">
-            {footer}
-          </div>
-        )}
-      </div>
-    </div>
+            {footer && (
+              <div className="px-6 py-4 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] flex items-center justify-between gap-3 shrink-0">
+                {footer}
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -159,20 +173,20 @@ export function ConfirmDeleteModal({
       }
     >
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-[6px] bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] flex items-center justify-center shrink-0">
-          <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+        <div className="w-9 h-9 rounded-[6px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-[var(--status-error-icon)] flex items-center justify-center shrink-0">
+          <AlertTriangle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
         </div>
-        <div className="space-y-1.5 text-[14px] text-[#374151] prose-measure">
+        <div className="space-y-1.5 text-[14px] text-[var(--text-secondary)] prose-measure">
           <p>
             Voulez-vous vraiment supprimer{" "}
             {objectName ? (
-              <strong className="font-semibold text-[#111827]">{objectName}</strong>
+              <strong className="font-semibold text-[var(--text-primary)]">{objectName}</strong>
             ) : (
               "cet élément"
             )}{" "}
             ?
           </p>
-          <p className="text-[13px] text-[#6B7280]">
+          <p className="text-[13px] text-[var(--text-muted)]">
             {description || "Cette action est définitive et ne pourra pas être annulée."}
           </p>
         </div>

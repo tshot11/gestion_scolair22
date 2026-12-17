@@ -72,7 +72,7 @@ export function LandingPageView() {
     { label: "Années d'expérience", value: "25", icon: ShieldCheck },
   ];
 
-  const cycles = [
+  const defaultCycles = [
     {
       titre: "École maternelle",
       badge: "3 à 5 ans",
@@ -96,18 +96,23 @@ export function LandingPageView() {
     },
   ];
 
+  const cycles =
+    Array.isArray(data?.ecoleConfig?.landingCycles) && data.ecoleConfig.landingCycles.length === 3
+      ? data.ecoleConfig.landingCycles
+      : defaultCycles;
+
   return (
-    <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 h-16 bg-white border-b border-[#E5E7EB]">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-40 min-h-16 py-2 sm:py-0 sm:h-16 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6 sm:gap-10">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <button
               type="button"
               onClick={() => setShowAvatarPreview(true)}
               title="Voir la photo de profil"
               aria-label="Voir la photo de profil"
-              className="w-10 h-10 rounded-full border-2 border-[#1D4ED8] bg-[#F3F4F6] overflow-hidden flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
+              className="w-10 h-10 rounded-full border-2 border-[var(--brand-primary)] bg-[var(--bg-muted)] overflow-hidden flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-ring)] focus-visible:ring-offset-2"
             >
               {!avatarLoadError && landingAvatar ? (
                 <img
@@ -118,22 +123,22 @@ export function LandingPageView() {
                   className="w-full h-full object-cover object-top"
                 />
               ) : (
-                <School className="w-5 h-5 text-[#1D4ED8]" aria-hidden="true" />
+                <School className="w-[18px] h-[18px] text-[var(--brand-text)]" strokeWidth={1.75} aria-hidden="true" />
               )}
             </button>
             <div className="min-w-0">
-              <div className="text-[14px] font-semibold text-[#111827] truncate">
+              <div className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
                 {data?.ecoleConfig?.nom || "Établissement scolaire"}
               </div>
-              <div className="text-[12px] text-[#6B7280] truncate hidden sm:block">
+              <div className="text-[12px] text-[var(--text-muted)] truncate hidden sm:block">
                 {data?.ecoleConfig?.adresse ||
                   "Province du Lualaba, Ville de Kolwezi, Quartier Biashara"}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <ThemeToggle showLabel />
+          <div className="flex items-center gap-3 shrink-0 pl-2 sm:pl-4">
+            <ThemeToggle responsiveLabel />
             <Button
               variant="secondary"
               size="sm"
@@ -156,13 +161,13 @@ export function LandingPageView() {
 
       <main className="flex-1">
         {/* Hero Overview */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
           <div className="max-w-2xl space-y-4">
             <Badge variant="info">Plateforme scolaire officielle</Badge>
-            <h1 className="text-[28px] sm:text-[36px] font-semibold text-[#111827] leading-[1.2] tracking-[-0.015em]">
+            <h1 className="text-[28px] sm:text-[36px] font-semibold text-[var(--text-primary)] leading-[1.2] tracking-[-0.015em]">
               {data?.ecoleConfig?.nom || "Complexe Scolaire"} — Portail académique et administratif
             </h1>
-            <p className="text-[15px] text-[#6B7280] leading-[1.6] prose-measure">
+            <p className="text-[15px] text-[var(--text-muted)] leading-[1.6] prose-measure">
               Suivi des inscriptions, présences quotidiennes, bulletins officiels RDC,
               trésorerie scolaire et communication directe entre direction, enseignants,
               parents et élèves.
@@ -189,8 +194,8 @@ export function LandingPageView() {
           {/* Announcements Carousel Card */}
           {currentSlide && (
             <Card noPadding className="overflow-hidden">
-              <div className="grid grid-cols-1 md:grid-cols-2">
-                <div className="h-60 md:h-[320px] relative bg-[#F3F4F6] overflow-hidden">
+              <div className="grid grid-cols-1 md:grid-cols-12">
+                <div className="md:col-span-6 h-60 md:h-[320px] relative bg-[var(--bg-muted)] overflow-hidden">
                   <img
                     src={currentSlide.image}
                     alt={currentSlide.title}
@@ -200,17 +205,17 @@ export function LandingPageView() {
                     <Badge variant="info">{currentSlide.badge}</Badge>
                   </div>
                 </div>
-                <div className="p-6 sm:p-8 flex flex-col justify-between gap-6">
+                <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
                   <div className="space-y-3">
-                    <h2 className="text-[18px] font-semibold text-[#111827] leading-[1.2]">
+                    <h2 className="text-[18px] font-semibold text-[var(--text-primary)] leading-[1.2]">
                       {currentSlide.title}
                     </h2>
-                    <p className="text-[14px] text-[#6B7280] leading-[1.6] prose-measure">
+                    <p className="text-[14px] text-[var(--text-muted)] leading-[1.6] prose-measure">
                       {currentSlide.desc}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4 pt-4 border-t border-[#E5E7EB]">
+                  <div className="flex items-center justify-between gap-4 pt-4 border-t border-[var(--border-hairline)]">
                     <Button
                       variant="secondary"
                       size="sm"
@@ -228,11 +233,11 @@ export function LandingPageView() {
                           )
                         }
                         aria-label="Diapositive précédente"
-                        className="w-8 h-8 rounded-[6px] border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#374151] cursor-pointer"
+                        className="w-8 h-8 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer transition-colors"
                       >
-                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                        <ChevronLeft className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                       </button>
-                      <span className="text-[12px] text-[#6B7280] tabular-nums px-1.5">
+                      <span className="text-[12px] text-[var(--text-muted)] tabular-nums px-1.5">
                         {currentIndex + 1} / {slides.length}
                       </span>
                       <button
@@ -241,9 +246,9 @@ export function LandingPageView() {
                           setCurrentIndex((prev) => (prev + 1) % slides.length)
                         }
                         aria-label="Diapositive suivante"
-                        className="w-8 h-8 rounded-[6px] border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#374151] cursor-pointer"
+                        className="w-8 h-8 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer transition-colors"
                       >
-                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                        <ChevronRight className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -253,18 +258,18 @@ export function LandingPageView() {
           )}
 
           {/* Key Indicators */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
             {stats.map((stat) => {
               const Icon = stat.icon;
               return (
-                <Card key={stat.label} className="p-4 flex flex-col justify-between">
+                <Card key={stat.label} className="md:col-span-3 p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13px] font-medium text-[#6B7280]">
+                    <span className="text-[13px] font-medium text-[var(--text-muted)]">
                       {stat.label}
                     </span>
-                    <Icon className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+                    <Icon className="w-[18px] h-[18px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <div className="mt-2 text-[24px] font-semibold text-[#111827] tabular-nums">
+                  <div className="mt-2 text-[24px] font-semibold text-[var(--text-primary)] tabular-nums">
                     {stat.value}
                   </div>
                 </Card>
@@ -275,17 +280,17 @@ export function LandingPageView() {
           {/* Academic Cycles */}
           <div className="space-y-4">
             <div>
-              <h2 className="text-[18px] font-semibold text-[#111827]">
+              <h2 className="text-[18px] font-semibold text-[var(--text-primary)]">
                 Cycles d&apos;enseignement
               </h2>
-              <p className="text-[14px] text-[#6B7280] mt-1">
+              <p className="text-[14px] text-[var(--text-muted)] mt-1">
                 Un parcours structuré de la maternelle aux humanités.
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
               {cycles.map((cycle) => (
-                <Card key={cycle.titre} noPadding className="overflow-hidden flex flex-col">
-                  <div className="h-44 bg-[#F3F4F6] overflow-hidden border-b border-[#E5E7EB]">
+                <Card key={cycle.titre} noPadding className="md:col-span-4 overflow-hidden flex flex-col">
+                  <div className="h-44 bg-[var(--bg-muted)] overflow-hidden border-b border-[var(--border-hairline)]">
                     <img
                       src={cycle.image}
                       alt={cycle.titre}
@@ -295,12 +300,12 @@ export function LandingPageView() {
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-[14px] font-semibold text-[#111827]">
+                        <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
                           {cycle.titre}
                         </h3>
                         <Badge variant="neutral">{cycle.badge}</Badge>
                       </div>
-                      <p className="text-[13px] text-[#6B7280] leading-[1.5]">
+                      <p className="text-[13px] text-[var(--text-muted)] leading-[1.5]">
                         {cycle.desc}
                       </p>
                     </div>
@@ -313,14 +318,14 @@ export function LandingPageView() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-[#E5E7EB] py-8 px-4 sm:px-6 mt-8">
+      <footer className="bg-[var(--bg-surface)] border-t border-[var(--border-hairline)] py-8 px-4 sm:px-6 lg:px-8 mt-8">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setShowAvatarPreview(true)}
               aria-label="Voir la photo de profil"
-              className="w-10 h-10 rounded-full border-2 border-[#1D4ED8] bg-[#F3F4F6] overflow-hidden flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-10 h-10 rounded-full border-2 border-[var(--brand-primary)] bg-[var(--bg-muted)] overflow-hidden flex items-center justify-center shrink-0 cursor-pointer"
             >
               {!avatarLoadError && landingAvatar ? (
                 <img
@@ -331,32 +336,39 @@ export function LandingPageView() {
                   className="w-full h-full object-cover object-top"
                 />
               ) : (
-                <School className="w-5 h-5 text-[#1D4ED8]" aria-hidden="true" />
+                <School className="w-[18px] h-[18px] text-[var(--brand-text)]" strokeWidth={1.75} aria-hidden="true" />
               )}
             </button>
             <div>
-              <div className="text-[14px] font-semibold text-[#111827]">
+              <div className="text-[14px] font-semibold text-[var(--text-primary)]">
                 {data?.ecoleConfig?.nom || "Complexe Scolaire"}
               </div>
-              <div className="text-[12px] text-[#6B7280]">
+              <div className="text-[12px] text-[var(--text-muted)]">
                 Gestion scolaire et suivi pédagogique en RDC
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-[13px] text-[#6B7280]">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 text-[13px] text-[var(--text-muted)]">
             <span className="inline-flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+              <MapPin className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {data?.ecoleConfig?.adresse ||
                   "Province du Lualaba, Ville de Kolwezi, Quartier Biashara"}
               </span>
             </span>
-            <span className="inline-flex items-center gap-2 tabular-nums">
-              <Phone className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 tabular-nums text-[var(--text-primary)] font-medium">
+              <Phone className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{data?.ecoleConfig?.telephone || "+243976121286"}</span>
             </span>
           </div>
+        </div>
+
+        <div className="max-w-6xl mx-auto pt-6 mt-6 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            © {new Date().getFullYear()} John Tshot — {data?.ecoleConfig?.nom || "Complexe Scolaire TSHOT"}. Tous droits réservés.
+          </span>
+          <span>Province du Lualaba · Ville de Kolwezi</span>
         </div>
       </footer>
 
@@ -368,7 +380,7 @@ export function LandingPageView() {
         size="sm"
       >
         <div className="flex flex-col items-center text-center space-y-4">
-          <div className="w-36 h-36 rounded-full border-2 border-[#1D4ED8] bg-[#F3F4F6] overflow-hidden flex items-center justify-center">
+          <div className="w-36 h-36 rounded-full border-2 border-[var(--brand-primary)] bg-[var(--bg-muted)] overflow-hidden flex items-center justify-center">
             {!avatarLoadError && landingAvatar ? (
               <img
                 src={landingAvatar}
@@ -378,16 +390,19 @@ export function LandingPageView() {
                 className="w-full h-full object-cover object-top"
               />
             ) : (
-              <School className="w-12 h-12 text-[#1D4ED8]" aria-hidden="true" />
+              <School className="w-[28px] h-[28px] text-[var(--brand-text)]" strokeWidth={1.75} aria-hidden="true" />
             )}
           </div>
-          <div className="space-y-1.5 text-[13px] text-[#6B7280]">
-            <p className="font-medium text-[#111827]">
+          <div className="space-y-1.5 text-[13px] text-[var(--text-muted)]">
+            <p className="font-medium text-[var(--text-primary)]">
               {data?.ecoleConfig?.adresse ||
                 "Province du Lualaba, Ville de Kolwezi, Quartier Biashara"}
             </p>
             <p className="tabular-nums">
-              Téléphone : {data?.ecoleConfig?.telephone || "+243976121286"}
+              Téléphone :{" "}
+              <span className="font-medium text-[var(--text-primary)]">
+                {data?.ecoleConfig?.telephone || "+243976121286"}
+              </span>
             </p>
           </div>
         </div>

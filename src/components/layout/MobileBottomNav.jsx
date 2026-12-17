@@ -77,7 +77,7 @@ export function MobileBottomNav({ onOpenMenu }) {
   return (
     <nav
       aria-label="Navigation mobile"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#E5E7EB] safe-bottom no-print"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-surface)] border-t border-[var(--border-hairline)] safe-bottom no-print"
     >
       <div className="flex items-center justify-around w-full max-w-md mx-auto px-2 py-1.5">
         {accessibleItems.map((item) => {
@@ -96,13 +96,13 @@ export function MobileBottomNav({ onOpenMenu }) {
               }}
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
-              className={`min-h-[44px] min-w-[56px] px-2 py-1 rounded-[6px] flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+              className={`min-h-[44px] min-w-[56px] px-2 py-1 rounded-[6px] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
                 isActive
-                  ? "text-[#1D4ED8] bg-[#EFF6FF]"
-                  : "text-[#6B7280] hover:text-[#111827]"
+                  ? "text-[var(--brand-text-strong)] bg-[var(--brand-tint)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span className="text-[11px] font-medium leading-none">{item.label}</span>
             </button>
           );

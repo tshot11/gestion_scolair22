@@ -1,7 +1,15 @@
 import React, { useState, useMemo } from "react";
 import { useApp } from "../../context/AppContext";
 import { Save, CheckCircle2, Users } from "lucide-react";
-import { PageHeader, Card, CardHeader, Select, Button, Badge, EmptyState } from "../ui";
+import {
+  PageHeader,
+  Card,
+  Select,
+  Button,
+  Badge,
+  EmptyState,
+  SensitiveValue,
+} from "../ui";
 import { getInitials } from "../../utils/format";
 
 export function ResultsView() {
@@ -64,53 +72,61 @@ export function ResultsView() {
 
       {saved && (
         <div
-          className="p-3.5 bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] rounded-[8px] flex items-center gap-2 text-[13px] font-medium"
+          className="p-3.5 bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[var(--status-success-text)] rounded-[8px] flex items-center gap-2 text-[13px] font-medium"
           role="status"
         >
-          <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <CheckCircle2 className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>Cotes enregistrées avec succès.</span>
         </div>
       )}
 
       <Card>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Select
-            label="Classe"
-            value={selectedClass}
-            onChange={(e) => setSelectedClass(Number(e.target.value))}
-            options={(data?.classes || []).map((c) => ({
-              value: String(c.id),
-              label: c.nom,
-            }))}
-          />
-          <Select
-            label="Période"
-            value={selectedTrimestre}
-            onChange={(e) => setSelectedTrimestre(e.target.value)}
-            options={(data?.periodes || []).map((p) => ({
-              value: String(p.id),
-              label: p.nom,
-            }))}
-          />
-          <Select
-            label="Cours"
-            value={selectedCours}
-            onChange={(e) => setSelectedCours(Number(e.target.value))}
-            options={courseOptions.map((c) => ({
-              value: String(c.id),
-              label: c.nom,
-            }))}
-          />
-          <Select
-            label="Type d'évaluation"
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            options={[
-              { value: "EXERCICE", label: "Exercice journalier" },
-              { value: "INTERROGATION", label: "Interrogation" },
-              { value: "EXAMEN", label: "Examen" },
-            ]}
-          />
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="md:col-span-6 lg:col-span-3">
+            <Select
+              label="Classe"
+              value={selectedClass}
+              onChange={(e) => setSelectedClass(Number(e.target.value))}
+              options={(data?.classes || []).map((c) => ({
+                value: String(c.id),
+                label: c.nom,
+              }))}
+            />
+          </div>
+          <div className="md:col-span-6 lg:col-span-3">
+            <Select
+              label="Période"
+              value={selectedTrimestre}
+              onChange={(e) => setSelectedTrimestre(e.target.value)}
+              options={(data?.periodes || []).map((p) => ({
+                value: String(p.id),
+                label: p.nom,
+              }))}
+            />
+          </div>
+          <div className="md:col-span-6 lg:col-span-3">
+            <Select
+              label="Cours"
+              value={selectedCours}
+              onChange={(e) => setSelectedCours(Number(e.target.value))}
+              options={courseOptions.map((c) => ({
+                value: String(c.id),
+                label: c.nom,
+              }))}
+            />
+          </div>
+          <div className="md:col-span-6 lg:col-span-3">
+            <Select
+              label="Type d'évaluation"
+              value={selectedType}
+              onChange={(e) => setSelectedType(e.target.value)}
+              options={[
+                { value: "EXERCICE", label: "Exercice journalier" },
+                { value: "INTERROGATION", label: "Interrogation" },
+                { value: "EXAMEN", label: "Examen" },
+              ]}
+            />
+          </div>
         </div>
       </Card>
 
@@ -122,40 +138,45 @@ export function ResultsView() {
         />
       ) : (
         <>
-          <div className="hidden md:block bg-white border border-[#E5E7EB] rounded-none overflow-x-auto">
+          <div className="hidden md:block bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-none overflow-x-auto">
             <table className="w-full border-collapse text-left">
-              <thead className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
+              <thead className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)]">
                 <tr>
-                  <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280] w-12">#</th>
-                  <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280]">Matricule</th>
-                  <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280]">Élève</th>
-                  <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280] text-right">
+                  <th className="h-10 px-4 text-[12px] font-medium text-[var(--text-muted)] w-12">#</th>
+                  <th className="h-10 px-4 text-[12px] font-medium text-[var(--text-muted)]">Matricule</th>
+                  <th className="h-10 px-4 text-[12px] font-medium text-[var(--text-muted)]">Élève</th>
+                  <th className="h-10 px-4 text-[12px] font-medium text-[var(--text-muted)] text-right">
                     Cote (/20)
                   </th>
-                  <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280] text-right">
+                  <th className="h-10 px-4 text-[12px] font-medium text-[var(--text-muted)] text-right">
                     Appréciation
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-[var(--border-hairline)]">
                 {eleves.map((e, idx) => {
                   const val = grades[e.id];
                   const hasGrade = val !== undefined && val !== "";
                   const num = Number(val);
                   return (
-                    <tr key={e.id} className="h-12 hover:bg-[#F9FAFB]">
-                      <td className="px-4 py-2 text-[13px] text-[#6B7280] tabular-nums">
+                    <tr key={e.id} className="h-12 hover:bg-[var(--bg-hover)] transition-colors">
+                      <td className="px-4 py-2 text-[13px] text-[var(--text-muted)] tabular-nums">
                         {idx + 1}
                       </td>
-                      <td className="px-4 py-2 text-[13px] font-mono text-[#374151] tabular-nums">
-                        {e.matricule}
+                      <td className="px-4 py-2 text-[13px] font-mono text-[var(--text-secondary)]">
+                        <SensitiveValue
+                          value={e.matricule}
+                          type="matricule"
+                          storageKey={`res_mat_${e.id}`}
+                          label={`le matricule de ${e.nom}`}
+                        />
                       </td>
                       <td className="px-4 py-2">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[11px] font-semibold flex items-center justify-center shrink-0">
+                          <div className="w-7 h-7 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] text-[11px] font-semibold flex items-center justify-center shrink-0">
                             {getInitials(e.prenom, e.nom)}
                           </div>
-                          <span className="text-[14px] font-medium text-[#111827]">
+                          <span className="text-[14px] font-medium text-[var(--text-primary)]">
                             {e.nom} {e.prenom}
                           </span>
                         </div>
@@ -170,7 +191,7 @@ export function ResultsView() {
                           value={val ?? ""}
                           onChange={(evt) => handleGradeChange(e.id, evt.target.value)}
                           placeholder="—"
-                          className="w-24 h-8 bg-white border border-[#E5E7EB] rounded-[6px] px-2.5 text-right text-[14px] font-medium text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8]"
+                          className="w-24 h-8 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[6px] px-2.5 text-right text-[14px] font-medium text-[var(--text-primary)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 focus:border-[var(--brand-primary)]"
                         />
                       </td>
                       <td className="px-4 py-2 text-right">
@@ -185,7 +206,7 @@ export function ResultsView() {
                               : "Insuffisant"}
                           </Badge>
                         ) : (
-                          <span className="text-[12px] text-[#9CA3AF]">Non saisi</span>
+                          <span className="text-[12px] text-[var(--text-faint)]">Non saisi</span>
                         )}
                       </td>
                     </tr>
@@ -199,11 +220,16 @@ export function ResultsView() {
             {eleves.map((e) => (
               <Card key={e.id} className="p-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[14px] font-medium text-[#111827] truncate">
+                  <div className="text-[14px] font-medium text-[var(--text-primary)] truncate">
                     {e.nom} {e.prenom}
                   </div>
-                  <div className="text-[12px] font-mono text-[#6B7280] tabular-nums">
-                    {e.matricule}
+                  <div className="text-[12px] font-mono text-[var(--text-muted)]">
+                    <SensitiveValue
+                      value={e.matricule}
+                      type="matricule"
+                      storageKey={`res_m_mat_${e.id}`}
+                      label={`le matricule de ${e.nom}`}
+                    />
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -216,9 +242,9 @@ export function ResultsView() {
                     value={grades[e.id] ?? ""}
                     onChange={(evt) => handleGradeChange(e.id, evt.target.value)}
                     placeholder="—"
-                    className="w-20 h-9 bg-white border border-[#E5E7EB] rounded-[6px] px-2.5 text-right text-[14px] font-medium text-[#111827] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8]"
+                    className="w-20 h-9 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[6px] px-2.5 text-right text-[14px] font-medium text-[var(--text-primary)] tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 focus:border-[var(--brand-primary)]"
                   />
-                  <span className="text-[12px] text-[#6B7280]">/20</span>
+                  <span className="text-[12px] text-[var(--text-muted)]">/20</span>
                 </div>
               </Card>
             ))}

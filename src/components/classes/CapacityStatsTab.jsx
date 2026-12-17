@@ -46,38 +46,44 @@ export function CapacityStatsTab({ onSelectClass }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
         <StatCard
+          className="md:col-span-4 xl:col-span-2"
           label="Classes actives"
           value={activeClasses.length}
           subvalue={`${classes.length} au total`}
           icon={BookOpen}
         />
         <StatCard
+          className="md:col-span-4 xl:col-span-2"
           label="Salles physiques"
           value={salles.length}
           subvalue={`${operationalRooms} opérationnelle(s)`}
           icon={Building}
         />
         <StatCard
+          className="md:col-span-4 xl:col-span-2"
           label="Élèves inscrits"
           value={totalStudents}
           subvalue="Effectif actif"
           icon={Users}
         />
         <StatCard
+          className="md:col-span-4 xl:col-span-2"
           label="Moyenne / classe"
           value={averageClassSize}
           subvalue="élèves par classe"
           icon={Layers}
         />
         <StatCard
+          className="md:col-span-4 xl:col-span-2"
           label="Remplissage global"
           value={`${globalFillRate}%`}
           subvalue={`sur ${totalSeats} places`}
           icon={Percent}
         />
         <StatCard
+          className="md:col-span-4 xl:col-span-2"
           label="Alertes actives"
           value={alerts.length}
           subvalue={`${overloadedClasses.length} surcharge(s)`}
@@ -85,8 +91,8 @@ export function CapacityStatsTab({ onSelectClass }) {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+        <Card className="md:col-span-6">
           <CardHeader
             title="Répartition des effectifs par cycle"
             subtitle="Distribution des élèves actifs et classes ouvertes."
@@ -110,21 +116,21 @@ export function CapacityStatsTab({ onSelectClass }) {
               return (
                 <div
                   key={cycle.id}
-                  className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-2"
+                  className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2"
                 >
                   <div className="flex items-center justify-between text-[13px]">
-                    <span className="font-medium text-[#111827]">{cycle.nom}</span>
-                    <span className="text-[#6B7280] tabular-nums">
+                    <span className="font-medium text-[var(--text-primary)]">{cycle.nom}</span>
+                    <span className="text-[var(--text-muted)] tabular-nums">
                       {cycleClasses.length} classe(s) ·{" "}
-                      <strong className="font-medium text-[#111827]">
+                      <strong className="font-medium text-[var(--text-primary)]">
                         {cycleStudents} élèves
                       </strong>{" "}
                       ({percentOfTotal}%)
                     </span>
                   </div>
-                  <div className="w-full h-1.5 bg-[#E5E7EB] rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-[var(--border-hairline)] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#1D4ED8] rounded-full transition-all"
+                      className="h-full bg-[var(--brand-primary)] rounded-full transition-all"
                       style={{ width: `${percentOfTotal}%` }}
                     />
                   </div>
@@ -134,15 +140,15 @@ export function CapacityStatsTab({ onSelectClass }) {
           </div>
         </Card>
 
-        <Card>
+        <Card className="md:col-span-6">
           <CardHeader
             title="Vigilance capacités et surcharges"
             subtitle="Classes ayant atteint le seuil d'alerte ou le plafond maximal."
           />
 
           {overloadedClasses.length === 0 && warningClasses.length === 0 ? (
-            <div className="text-center py-8 rounded-[6px] bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] space-y-1">
-              <CheckCircle2 className="w-7 h-7 mx-auto" aria-hidden="true" />
+            <div className="text-center py-8 rounded-[6px] bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[var(--status-success-text)] space-y-1">
+              <CheckCircle2 className="w-[28px] h-[28px] mx-auto" strokeWidth={1.75} aria-hidden="true" />
               <p className="text-[13px] font-semibold">
                 Toutes les classes respectent les plafonds réglementaires.
               </p>
@@ -155,18 +161,18 @@ export function CapacityStatsTab({ onSelectClass }) {
                 return (
                   <div
                     key={cls.id}
-                    className="p-3 rounded-[6px] bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-between gap-3"
+                    className="p-3 rounded-[6px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] flex items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[13px] font-semibold text-[#111827]">
+                        <span className="text-[13px] font-semibold text-[var(--text-primary)]">
                           {cls.nom}
                         </span>
                         <Badge variant="error">
                           Surcharge (+{stats.total_eleves - stats.capacite_max})
                         </Badge>
                       </div>
-                      <p className="text-[12px] text-[#991B1B] mt-0.5 tabular-nums">
+                      <p className="text-[12px] text-[var(--status-error-text)] mt-0.5 tabular-nums">
                         Effectif : {stats.total_eleves} / {stats.capacite_max} max (
                         {stats.taux_occupation}%)
                       </p>
@@ -188,16 +194,16 @@ export function CapacityStatsTab({ onSelectClass }) {
                 return (
                   <div
                     key={cls.id}
-                    className="p-3 rounded-[6px] bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-between gap-3"
+                    className="p-3 rounded-[6px] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] flex items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[13px] font-semibold text-[#111827]">
+                        <span className="text-[13px] font-semibold text-[var(--text-primary)]">
                           {cls.nom}
                         </span>
                         <Badge variant="warning">Vigilance ({stats.taux_occupation}%)</Badge>
                       </div>
-                      <p className="text-[12px] text-[#92400E] mt-0.5 tabular-nums">
+                      <p className="text-[12px] text-[var(--status-warning-text)] mt-0.5 tabular-nums">
                         Effectif : {stats.total_eleves} / {stats.capacite_max} places
                       </p>
                     </div>

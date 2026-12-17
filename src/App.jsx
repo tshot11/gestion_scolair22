@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { useApp } from "./context/AppContext";
 import { DesktopSidebar } from "./components/layout/DesktopSidebar";
 import { DesktopNavbar } from "./components/layout/DesktopNavbar";
@@ -45,21 +46,25 @@ export function App() {
 
   if (currentView === "landing") {
     return (
-      <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col antialiased">
-        <Toast />
-        <LandingPageView />
-        <Chatbot />
-      </div>
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col antialiased">
+          <Toast />
+          <LandingPageView />
+          <Chatbot />
+        </div>
+      </MotionConfig>
     );
   }
 
   if (currentView === "login") {
     return (
-      <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col antialiased">
-        <Toast />
-        <LoginView />
-        <Chatbot />
-      </div>
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col antialiased">
+          <Toast />
+          <LoginView />
+          <Chatbot />
+        </div>
+      </MotionConfig>
     );
   }
 
@@ -119,55 +124,61 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col antialiased">
-      <Toast />
-      <CommandPalette />
-      <MobileDrawerMenu
-        isOpen={isMobileMenuOpen}
-        onClose={() => setIsMobileMenuOpen(false)}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col antialiased">
+        <Toast />
+        <CommandPalette />
+        <MobileDrawerMenu
+          isOpen={isMobileMenuOpen}
+          onClose={() => setIsMobileMenuOpen(false)}
+        />
 
-      {isMobileSimulator ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 bg-[#F6F7F9]">
-          <div className="mb-3 flex items-center gap-3 bg-white border border-[#E5E7EB] px-4 py-2 rounded-[8px]">
-            <span className="text-[13px] text-[#374151] font-medium flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
-              Aperçu mobile
-            </span>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsMobileSimulator(false)}
-            >
-              Passer en plein écran web
-            </Button>
+        {isMobileSimulator ? (
+          <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 bg-[var(--bg-canvas)]">
+            <div className="mb-3 flex items-center gap-3 bg-[var(--bg-surface)] border border-[var(--border-hairline)] px-4 py-2 rounded-[8px]">
+              <span className="text-[13px] text-[var(--text-secondary)] font-medium flex items-center gap-2">
+                <Smartphone className="w-[18px] h-[18px] text-[var(--brand-text)]" strokeWidth={1.75} aria-hidden="true" />
+                Aperçu mobile
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setIsMobileSimulator(false)}
+              >
+                Passer en plein écran web
+              </Button>
+            </div>
+            <div className="w-full max-w-[420px] h-[860px] max-h-[92vh] bg-[var(--bg-canvas)] border-[8px] border-[var(--device-frame-border)] rounded-[36px] shadow-xl flex flex-col overflow-hidden relative">
+              <div className="w-24 h-4 bg-[var(--device-frame-border)] rounded-full mx-auto mt-2 shrink-0" />
+              <MobileHeader onOpenMenu={() => setIsMobileMenuOpen(true)} />
+              <main className="flex-1 overflow-y-auto px-4 py-4 pb-24">
+                {renderView()}
+              </main>
+              <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
+              <div className="w-28 h-1 bg-[var(--border-strong)] rounded-full mx-auto my-1.5 shrink-0" />
+            </div>
           </div>
-          <div className="w-full max-w-[420px] h-[860px] max-h-[92vh] bg-[#F6F7F9] border-[8px] border-[#1F2937] rounded-[36px] shadow-xl flex flex-col overflow-hidden relative">
-            <div className="w-24 h-4 bg-[#1F2937] rounded-full mx-auto mt-2 shrink-0" />
-            <MobileHeader onOpenMenu={() => setIsMobileMenuOpen(true)} />
-            <main className="flex-1 overflow-y-auto pb-24">{renderView()}</main>
-            <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
-            <div className="w-28 h-1 bg-[#D1D5DB] rounded-full mx-auto my-1.5 shrink-0" />
-          </div>
-        </div>
-      ) : (
-        <div className="flex-1 flex flex-row min-h-screen w-full max-w-full overflow-x-hidden">
-          <div className="hidden lg:flex h-screen sticky top-0 z-30 no-print">
-            <DesktopSidebar />
-          </div>
+        ) : (
+          <div className="flex-1 flex flex-row min-h-screen w-full max-w-full overflow-x-hidden">
+            <div className="hidden lg:flex h-screen sticky top-0 z-30 no-print">
+              <DesktopSidebar />
+            </div>
 
-          <div className="flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden">
-            <DesktopNavbar onOpenMenu={() => setIsMobileMenuOpen(true)} />
-            <MobileHeader onOpenMenu={() => setIsMobileMenuOpen(true)} />
-            <main className="flex-1 overflow-y-auto w-full max-w-full overflow-x-hidden pb-24 lg:pb-8">
-              {renderView()}
-            </main>
-            <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
+            <div className="flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden">
+              <DesktopNavbar onOpenMenu={() => setIsMobileMenuOpen(true)} />
+              <MobileHeader onOpenMenu={() => setIsMobileMenuOpen(true)} />
+              <main className="flex-1 overflow-y-auto w-full max-w-full overflow-x-hidden pb-24 lg:pb-8">
+                <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                  {renderView()}
+                </div>
+              </main>
+              <MobileBottomNav onOpenMenu={() => setIsMobileMenuOpen(true)} />
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <Chatbot />
-    </div>
+        <Chatbot />
+      </div>
+    </MotionConfig>
   );
 }

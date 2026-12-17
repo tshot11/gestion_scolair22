@@ -55,16 +55,16 @@ export function MobileHeader({ onOpenMenu }) {
     : "";
 
   return (
-    <header className="lg:hidden sticky top-0 z-40 bg-white border-b border-[#E5E7EB] px-4 py-2.5 w-full max-w-full no-print">
+    <header className="lg:hidden sticky top-0 z-40 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] px-4 sm:px-6 py-2.5 w-full max-w-full no-print">
       <div className="flex items-center justify-between gap-2 min-h-[44px]">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
             type="button"
             onClick={onOpenMenu}
             aria-label="Ouvrir le menu de navigation"
-            className="w-11 h-11 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] flex items-center justify-center text-[#111827] shrink-0 cursor-pointer"
+            className="w-11 h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-primary)] shrink-0 cursor-pointer"
           >
-            <Menu className="w-5 h-5" aria-hidden="true" />
+            <Menu className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </button>
 
           {canGoBack && (
@@ -72,9 +72,9 @@ export function MobileHeader({ onOpenMenu }) {
               type="button"
               onClick={goBack}
               aria-label="Retour"
-              className="w-11 h-11 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] flex items-center justify-center text-[#111827] shrink-0 cursor-pointer"
+              className="w-11 h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-primary)] shrink-0 cursor-pointer"
             >
-              <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+              <ArrowLeft className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
 
@@ -83,19 +83,19 @@ export function MobileHeader({ onOpenMenu }) {
               <img
                 src={data.ecoleConfig.logo}
                 alt="Logo"
-                className="w-7 h-7 rounded-[6px] object-contain border border-[#E5E7EB] shrink-0"
+                className="w-7 h-7 rounded-[6px] object-contain border border-[var(--border-hairline)] bg-[var(--bg-surface)] shrink-0"
               />
             ) : (
-              <div className="w-7 h-7 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
-                <School className="w-4 h-4" aria-hidden="true" />
+              <div className="w-7 h-7 rounded-[6px] bg-[var(--brand-tint)] border border-[var(--brand-border)] text-[var(--brand-text)] flex items-center justify-center shrink-0">
+                <School className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
               </div>
             )}
             <div className="min-w-0">
-              <h1 className="text-[15px] font-semibold text-[#111827] truncate leading-tight">
+              <div className="text-[15px] font-semibold text-[var(--text-primary)] truncate leading-tight">
                 {title}
-              </h1>
+              </div>
               {userName && (
-                <p className="text-[11px] text-[#6B7280] truncate">
+                <p className="text-[11px] text-[var(--text-muted)] truncate">
                   {userName} · {currentUser?.role}
                 </p>
               )}
@@ -110,20 +110,20 @@ export function MobileHeader({ onOpenMenu }) {
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
               aria-label="Recherche globale"
-              className="w-11 h-11 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] flex items-center justify-center text-[#374151] cursor-pointer"
+              className="w-11 h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
             >
-              <Search className="w-4 h-4" aria-hidden="true" />
+              <Search className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
           <button
             type="button"
             onClick={() => setCurrentView("communication")}
             aria-label="Notifications et messagerie"
-            className="relative w-11 h-11 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] flex items-center justify-center text-[#374151] cursor-pointer"
+            className="relative w-11 h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
           >
-            <Bell className="w-4 h-4" aria-hidden="true" />
+            <Bell className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             {stats.unread_notifications > 0 && (
-              <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-[#DC2626] rounded-full ring-2 ring-white" />
+              <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-[var(--status-error-solid)] rounded-full ring-2 ring-[var(--bg-surface)]" />
             )}
           </button>
         </div>

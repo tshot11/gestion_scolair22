@@ -70,47 +70,46 @@ export function DesktopNavbar() {
   const userName = currentUser
     ? `${currentUser.first_name || currentUser.nom || ""} ${currentUser.last_name || ""}`.trim()
     : "Utilisateur";
-  const initials = currentUser?.avatar || getInitials(currentUser?.first_name || currentUser?.nom, currentUser?.last_name);
+  const initials =
+    currentUser?.avatar ||
+    getInitials(currentUser?.first_name || currentUser?.nom, currentUser?.last_name);
 
   return (
     <>
-      <header className="hidden lg:flex h-16 border-b border-[#E5E7EB] bg-white px-6 items-center justify-between gap-6 sticky top-0 z-30 no-print">
-        {/* Left: Breadcrumb / Title */}
+      <header className="hidden lg:flex h-16 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-8 items-center justify-between gap-6 sticky top-0 z-30 no-print">
         <div className="min-w-0 flex items-center gap-2 text-[13px]">
-          <span className="text-[#6B7280] font-medium truncate">
+          <span className="text-[var(--text-muted)] font-medium truncate">
             {meta.section}
           </span>
           <span className="text-[var(--border-strong)]">/</span>
-          <span className="text-[#111827] font-semibold truncate">
+          <span className="text-[var(--text-primary)] font-semibold truncate">
             {meta.title}
           </span>
           {data?.ecoleConfig?.periode_active && (
-            <span className="ml-2 hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[12px] font-medium text-[#374151] tabular-nums">
+            <span className="ml-2 hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[12px] font-medium text-[var(--text-secondary)] tabular-nums">
               {data.ecoleConfig.periode_active}
             </span>
           )}
         </div>
 
-        {/* Center: Global Search Trigger */}
         <div className="flex-1 flex justify-center max-w-md">
           {!isParentOrStudent && (
             <button
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="w-full h-9 px-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] hover:border-[#D1D5DB] text-[#6B7280] hover:text-[#111827] flex items-center justify-between gap-3 text-[13px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+              className="w-full h-9 px-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-between gap-3 text-[13px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
               <span className="flex items-center gap-2 truncate">
-                <Search className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+                <Search className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span className="truncate">Rechercher un élève, enseignant, page...</span>
               </span>
-              <kbd className="px-1.5 py-0.5 rounded-[4px] bg-white border border-[#E5E7EB] text-[11px] font-mono text-[#6B7280] shrink-0">
+              <kbd className="px-1.5 py-0.5 rounded-[4px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[11px] font-mono text-[var(--text-muted)] shrink-0">
                 ⌘K
               </kbd>
             </button>
           )}
         </div>
 
-        {/* Right: Actions & User Menu */}
         <div className="flex items-center gap-2 shrink-0">
           {!isParentOrStudent && (
             <button
@@ -119,14 +118,14 @@ export function DesktopNavbar() {
               title="Basculer entre aperçu mobile et plein écran web"
               className={`h-9 px-3 rounded-[6px] border text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 isMobileSimulator
-                  ? "bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]"
-                  : "bg-white border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
+                  ? "bg-[var(--brand-tint)] border-[var(--brand-border)] text-[var(--brand-text-strong)]"
+                  : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
               }`}
             >
               {isMobileSimulator ? (
-                <Smartphone className="w-4 h-4" aria-hidden="true" />
+                <Smartphone className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <Monitor className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+                <Monitor className="w-[18px] h-[18px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
               )}
               <span className="hidden xl:inline">Aperçu mobile</span>
             </button>
@@ -136,9 +135,9 @@ export function DesktopNavbar() {
             type="button"
             onClick={() => setCurrentView("landing")}
             title="Page d'accueil de l'école"
-            className="h-9 px-3 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#374151] text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-9 px-3 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Globe className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+            <Globe className="w-[18px] h-[18px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
             <span className="hidden xl:inline">Vitrine</span>
           </button>
 
@@ -149,11 +148,11 @@ export function DesktopNavbar() {
             onClick={() => setCurrentView("communication")}
             title="Messagerie et alertes"
             aria-label="Notifications et messages"
-            className="relative h-9 w-9 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#374151] inline-flex items-center justify-center transition-colors cursor-pointer"
+            className="relative h-9 w-9 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] inline-flex items-center justify-center transition-colors cursor-pointer"
           >
-            <Bell className="w-4 h-4" aria-hidden="true" />
+            <Bell className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             {stats.unread_notifications > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#DC2626] rounded-full ring-2 ring-white" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[var(--status-error-solid)] rounded-full ring-2 ring-[var(--bg-surface)]" />
             )}
           </button>
 
@@ -163,28 +162,28 @@ export function DesktopNavbar() {
               onClick={() => setIsResetModalOpen(true)}
               title="Réinitialiser les données par défaut"
               aria-label="Réinitialiser les données par défaut"
-              className="h-9 w-9 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#6B7280] hover:text-[#DC2626] inline-flex items-center justify-center transition-colors cursor-pointer"
+              className="h-9 w-9 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--status-error-bg)] hover:border-[var(--status-error-border)] text-[var(--text-muted)] hover:text-[var(--status-error-text)] inline-flex items-center justify-center transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              <RotateCcw className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
 
           {currentUser && (
-            <div className="ml-1 pl-3 border-l border-[#E5E7EB] flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[12px] font-semibold flex items-center justify-center overflow-hidden shrink-0">
+            <div className="ml-1 pl-3 border-l border-[var(--border-hairline)] flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] text-[12px] font-semibold flex items-center justify-center overflow-hidden shrink-0">
                 {currentUser?.photo ? (
                   <img src={currentUser.photo} alt={userName} className="w-full h-full object-cover" />
                 ) : initials ? (
                   initials
                 ) : (
-                  <User className="w-4 h-4" aria-hidden="true" />
+                  <User className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 )}
               </div>
               <div className="hidden xl:block leading-tight">
-                <div className="text-[13px] font-medium text-[#111827] max-w-[140px] truncate">
+                <div className="text-[13px] font-medium text-[var(--text-primary)] max-w-[140px] truncate">
                   {userName}
                 </div>
-                <div className="text-[11px] text-[#6B7280] max-w-[140px] truncate">
+                <div className="text-[11px] text-[var(--text-muted)] max-w-[140px] truncate">
                   {currentUser.role}
                 </div>
               </div>

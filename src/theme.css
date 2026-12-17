@@ -1,7 +1,7 @@
 /* ============================================================================
- * Fichier unique des thèmes : Clair & Sombre (Bleu nuit profond)
- * Définit toutes les variables CSS (fond, surfaces, texte, bordures,
- * couleur principale et états sémantiques) pour chaque thème.
+ * Fichier unique des thèmes TSHOT : Clair & Sombre
+ * Marque : Vert sarcelle profond (#0F766E en clair, #2DD4BF en sombre)
+ * Contraste texte >= 4.5:1 garanti dans les deux thèmes.
  * ============================================================================ */
 
 :root,
@@ -14,28 +14,29 @@
   --bg-surface-elevated: #FFFFFF;
   --bg-subtle: #F9FAFB;
   --bg-muted: #F3F4F6;
-  --bg-hover: #F3F4F6;
+  --bg-hover: #F1F5F9;
   --bg-input: #FFFFFF;
 
-  /* Textes */
+  /* Textes (contraste >= 4.5:1 sur surfaces et fonds) */
   --text-primary: #111827;
   --text-secondary: #374151;
-  --text-muted: #6B7280;
-  --text-faint: #9CA3AF;
+  --text-muted: #4B5563;
+  --text-faint: #525E6E;
 
   /* Bordures */
   --border-hairline: #E5E7EB;
   --border-strong: #D1D5DB;
 
-  /* Couleur principale (Bleu institutionnel) */
-  --brand-primary: #1D4ED8;
-  --brand-hover: #1E40AF;
-  --brand-active: #1E3A8A;
+  /* Couleur principale — Vert sarcelle profond (#0F766E) */
+  --brand-primary: #0F766E;
+  --brand-hover: #0D5E58;
+  --brand-active: #115E59;
   --brand-on-primary: #FFFFFF;
-  --brand-tint: #EFF6FF;
-  --brand-text: #1D4ED8;
-  --brand-text-strong: #1E40AF;
-  --brand-border: #BFDBFE;
+  --brand-tint: #F0FDFA;
+  --brand-text: #0F766E;
+  --brand-text-strong: #115E59;
+  --brand-border: #99F6E4;
+  --brand-ring: rgba(15, 118, 110, 0.22);
 
   /* États sémantiques */
   --status-success-bg: #ECFDF5;
@@ -45,7 +46,7 @@
 
   --status-warning-bg: #FFFBEB;
   --status-warning-text: #92400E;
-  --status-warning-icon: #D97706;
+  --status-warning-icon: #B45309;
   --status-warning-border: #FDE68A;
 
   --status-error-bg: #FEF2F2;
@@ -56,10 +57,10 @@
   --status-error-hover: #B91C1C;
   --status-error-active: #991B1B;
 
-  --status-info-bg: #EFF6FF;
-  --status-info-text: #1E40AF;
-  --status-info-icon: #1D4ED8;
-  --status-info-border: #BFDBFE;
+  --status-info-bg: #F0F9FF;
+  --status-info-text: #075985;
+  --status-info-icon: #0284C7;
+  --status-info-border: #BAE6FD;
 
   --status-neutral-bg: #F3F4F6;
   --status-neutral-text: #374151;
@@ -81,66 +82,67 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Fond & Surfaces — Bleu nuit profond sans blanc pur */
+  /* Fond & Surfaces — Sombre profond sans blanc pur */
   --bg-canvas: #071123;
-  --bg-surface: #0E1C36;
-  --bg-surface-elevated: #132444;
-  --bg-subtle: #11213E;
-  --bg-muted: #172A4D;
-  --bg-hover: #1C325B;
-  --bg-input: #0A162B;
+  --bg-surface: #0E1B2E;
+  --bg-surface-elevated: #14243D;
+  --bg-subtle: #112036;
+  --bg-muted: #162844;
+  --bg-hover: #1C3252;
+  --bg-input: #0A1526;
 
-  /* Textes — Contraste élevé et doux, jamais #FFFFFF */
-  --text-primary: #DCE5F2;
-  --text-secondary: #B4C3DA;
-  --text-muted: #889CB9;
-  --text-faint: #62789A;
+  /* Textes — Contraste >= 4.5:1 sur toutes les surfaces */
+  --text-primary: #E2E8F0;
+  --text-secondary: #B8C7DA;
+  --text-muted: #94A6BE;
+  --text-faint: #7E93AE;
 
   /* Bordures */
-  --border-hairline: #1E345C;
-  --border-strong: #2B4778;
+  --border-hairline: #1E324F;
+  --border-strong: #2C466B;
 
-  /* Couleur principale — Bleu sobre adapté au fond nuit */
-  --brand-primary: #2563EB;
-  --brand-hover: #1D4ED8;
-  --brand-active: #1E40AF;
-  --brand-on-primary: #E6EEF9;
-  --brand-tint: rgba(59, 130, 246, 0.16);
-  --brand-text: #93C5FD;
-  --brand-text-strong: #BFDBFE;
-  --brand-border: #254885;
+  /* Couleur principale — Vert sarcelle lumineux (#2DD4BF) */
+  --brand-primary: #2DD4BF;
+  --brand-hover: #5EEAD4;
+  --brand-active: #14B8A6;
+  --brand-on-primary: #052E2B;
+  --brand-tint: rgba(45, 212, 191, 0.14);
+  --brand-text: #2DD4BF;
+  --brand-text-strong: #5EEAD4;
+  --brand-border: rgba(45, 212, 191, 0.34);
+  --brand-ring: rgba(45, 212, 191, 0.28);
 
-  /* États sémantiques — teintes douces haute lisibilité */
+  /* États sémantiques — teintes sobres haute lisibilité (>= 4.5:1) */
   --status-success-bg: rgba(16, 185, 129, 0.14);
   --status-success-text: #6EE7B7;
   --status-success-icon: #34D399;
-  --status-success-border: rgba(16, 185, 129, 0.30);
+  --status-success-border: rgba(16, 185, 129, 0.32);
 
-  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-bg: rgba(245, 158, 11, 0.15);
   --status-warning-text: #FCD34D;
   --status-warning-icon: #FBBF24;
-  --status-warning-border: rgba(245, 158, 11, 0.30);
+  --status-warning-border: rgba(245, 158, 11, 0.32);
 
-  --status-error-bg: rgba(239, 68, 68, 0.14);
+  --status-error-bg: rgba(239, 68, 68, 0.15);
   --status-error-text: #FCA5A5;
   --status-error-icon: #F87171;
-  --status-error-border: rgba(239, 68, 68, 0.30);
-  --status-error-solid: #B91C1C;
-  --status-error-hover: #991B1B;
-  --status-error-active: #7F1D1D;
+  --status-error-border: rgba(239, 68, 68, 0.32);
+  --status-error-solid: #DC2626;
+  --status-error-hover: #B91C1C;
+  --status-error-active: #991B1B;
 
-  --status-info-bg: rgba(59, 130, 246, 0.16);
-  --status-info-text: #93C5FD;
-  --status-info-icon: #60A5FA;
-  --status-info-border: rgba(59, 130, 246, 0.32);
+  --status-info-bg: rgba(56, 189, 248, 0.14);
+  --status-info-text: #7DD3FC;
+  --status-info-icon: #38BDF8;
+  --status-info-border: rgba(56, 189, 248, 0.32);
 
-  --status-neutral-bg: #172A4D;
+  --status-neutral-bg: #162844;
   --status-neutral-text: #CBD5E1;
-  --status-neutral-border: #2B4778;
+  --status-neutral-border: #2C466B;
 
   /* Overlays, Ombres & Divers */
-  --overlay-backdrop: rgba(3, 8, 20, 0.72);
-  --scrollbar-thumb: #243D69;
-  --scrollbar-thumb-hover: #33558F;
-  --device-frame-border: #1E345C;
+  --overlay-backdrop: rgba(3, 8, 20, 0.74);
+  --scrollbar-thumb: #243B5E;
+  --scrollbar-thumb-hover: #335280;
+  --device-frame-border: #1E324F;
 }

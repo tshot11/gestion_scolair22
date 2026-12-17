@@ -1,15 +1,29 @@
 import React from "react";
+import { motion } from "framer-motion";
 
-export function Card({ children, className = "", noPadding = false, ...props }) {
+export function Card({ children, className = "", noPadding = false, animate = true, ...props }) {
+  const baseClass = `bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] ${
+    noPadding ? "" : "p-4 sm:p-6"
+  } ${className}`;
+
+  if (!animate) {
+    return (
+      <div className={baseClass} {...props}>
+        {children}
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={`bg-white border border-[#E5E7EB] rounded-[8px] ${
-        noPadding ? "" : "p-5"
-      } ${className}`}
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.16, ease: "easeOut" }}
+      className={baseClass}
       {...props}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }
 
@@ -18,12 +32,12 @@ export function CardHeader({ title, subtitle, action, className = "" }) {
     <div className={`flex items-start justify-between gap-4 mb-4 ${className}`}>
       <div className="min-w-0">
         {title && (
-          <h3 className="text-[14px] font-semibold text-[#111827] leading-[1.2]">
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)] leading-[1.2]">
             {title}
           </h3>
         )}
         {subtitle && (
-          <p className="text-[12px] text-[#6B7280] mt-1 leading-[1.4]">
+          <p className="text-[12px] text-[var(--text-muted)] mt-1 leading-[1.4]">
             {subtitle}
           </p>
         )}

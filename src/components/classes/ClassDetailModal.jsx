@@ -11,7 +11,7 @@ import {
   Printer,
   Download,
 } from "lucide-react";
-import { Modal, Tabs, Badge, Button, SearchInput, EmptyState } from "../ui";
+import { Modal, Tabs, Badge, Button, SearchInput, EmptyState, SensitiveValue } from "../ui";
 import { formatDateFR } from "../../utils/format";
 
 export function ClassDetailModal({
@@ -94,7 +94,7 @@ export function ClassDetailModal({
               {targetClass.statut === "active" ? "Active" : "Archivée"}
             </Badge>
             {targetClass.code && (
-              <span className="text-[12px] font-mono text-[#6B7280]">{targetClass.code}</span>
+              <span className="text-[12px] font-mono text-[var(--text-muted)]">{targetClass.code}</span>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -110,47 +110,47 @@ export function ClassDetailModal({
     >
       <div className="space-y-5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-            <div className="flex items-center justify-between text-[12px] text-[#6B7280]">
+          <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+            <div className="flex items-center justify-between text-[12px] text-[var(--text-muted)]">
               <span>Effectif</span>
-              <span className="font-medium tabular-nums text-[#111827]">
+              <span className="font-medium tabular-nums text-[var(--text-primary)]">
                 {stats?.taux_occupation || 0}%
               </span>
             </div>
-            <div className="text-[16px] font-semibold text-[#111827] tabular-nums mt-1">
+            <div className="text-[16px] font-semibold text-[var(--text-primary)] tabular-nums mt-1">
               {students.length} / {stats?.capacite_max}
             </div>
-            <div className="w-full h-1.5 bg-[#E5E7EB] rounded-full overflow-hidden mt-2">
+            <div className="w-full h-1.5 bg-[var(--border-hairline)] rounded-full overflow-hidden mt-2">
               <div
                 className={`h-full rounded-full ${
                   stats?.alert_status === "surcharge"
-                    ? "bg-[#DC2626]"
+                    ? "bg-[var(--status-error-text)]"
                     : stats?.alert_status === "alerte"
-                    ? "bg-[#D97706]"
-                    : "bg-[#16A34A]"
+                    ? "bg-[var(--status-warning-text)]"
+                    : "bg-[var(--status-success-text)]"
                 }`}
                 style={{ width: `${Math.min(100, stats?.taux_occupation || 0)}%` }}
               />
             </div>
           </div>
 
-          <div className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-            <span className="text-[12px] text-[#6B7280] block">Titulaire</span>
-            <div className="text-[13px] font-semibold text-[#111827] truncate mt-1">
+          <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+            <span className="text-[12px] text-[var(--text-muted)] block">Titulaire</span>
+            <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate mt-1">
               {titulaire ? `${titulaire.nom} ${titulaire.prenom}` : "Non assigné"}
             </div>
           </div>
 
-          <div className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-            <span className="text-[12px] text-[#6B7280] block">Salle physique</span>
-            <div className="text-[13px] font-semibold text-[#111827] truncate mt-1">
+          <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+            <span className="text-[12px] text-[var(--text-muted)] block">Salle physique</span>
+            <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate mt-1">
               {salle ? `${salle.nom} (${salle.code})` : "Non assignée"}
             </div>
           </div>
 
-          <div className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-            <span className="text-[12px] text-[#6B7280] block">Parité</span>
-            <div className="flex items-center gap-3 text-[13px] font-semibold text-[#111827] tabular-nums mt-1">
+          <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+            <span className="text-[12px] text-[var(--text-muted)] block">Parité</span>
+            <div className="flex items-center gap-3 text-[13px] font-semibold text-[var(--text-primary)] tabular-nums mt-1">
               <span>{stats?.garcons || 0} garçons</span>
               <span>{stats?.filles || 0} filles</span>
             </div>
@@ -199,32 +199,37 @@ export function ClassDetailModal({
                 }
               />
             ) : (
-              <div className="border border-[#E5E7EB] rounded-none overflow-x-auto">
+              <div className="border border-[var(--border-hairline)] rounded-none overflow-x-auto">
                 <table className="w-full text-left border-collapse">
-                  <thead className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
+                  <thead className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)]">
                     <tr>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">#</th>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">#</th>
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">
                         Matricule
                       </th>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">Élève</th>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">Genre</th>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">Tuteur</th>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280] text-right">
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">Élève</th>
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">Genre</th>
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">Tuteur</th>
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)] text-right">
                         Dossier
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E5E7EB]">
+                  <tbody className="divide-y divide-[var(--border-hairline)]">
                     {filteredStudents.map((eleve, index) => (
-                      <tr key={eleve.id} className="h-10 hover:bg-[#F9FAFB]">
-                        <td className="px-3 text-[12px] text-[#6B7280] tabular-nums">
+                      <tr key={eleve.id} className="h-10 hover:bg-[var(--bg-subtle)] transition-colors">
+                        <td className="px-3 text-[12px] text-[var(--text-muted)] tabular-nums">
                           {index + 1}
                         </td>
-                        <td className="px-3 text-[12px] font-mono text-[#374151] tabular-nums">
-                          {eleve.matricule}
+                        <td className="px-3 text-[12px] font-mono text-[var(--text-secondary)] tabular-nums">
+                          <SensitiveValue
+                            value={eleve.matricule}
+                            maskType="matricule"
+                            storageKey={`cls_mat_${eleve.id}`}
+                            label="le matricule"
+                          />
                         </td>
-                        <td className="px-3 text-[13px] font-medium text-[#111827]">
+                        <td className="px-3 text-[13px] font-medium text-[var(--text-primary)]">
                           {eleve.nom} {eleve.postnom} {eleve.prenom}
                         </td>
                         <td className="px-3">
@@ -232,7 +237,7 @@ export function ClassDetailModal({
                             {eleve.sexe === "M" ? "Masculin" : "Féminin"}
                           </Badge>
                         </td>
-                        <td className="px-3 text-[12px] text-[#6B7280]">
+                        <td className="px-3 text-[12px] text-[var(--text-muted)]">
                           {eleve.nom_tuteur || "Non renseigné"}
                         </td>
                         <td className="px-3 text-right">
@@ -275,19 +280,19 @@ export function ClassDetailModal({
                   return (
                     <div
                       key={cours.id}
-                      className="p-3.5 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-start justify-between gap-3"
+                      className="p-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-start justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-mono text-[#6B7280]">
+                          <span className="text-[12px] font-mono text-[var(--text-muted)]">
                             {cours.code || "COURS"}
                           </span>
                           <Badge variant="info">
                             Coeff {cours.ponderation || cours.coefficient || 1}
                           </Badge>
                         </div>
-                        <h5 className="text-[14px] font-semibold text-[#111827]">{cours.nom}</h5>
-                        <p className="text-[12px] text-[#6B7280]">
+                        <h5 className="text-[14px] font-semibold text-[var(--text-primary)]">{cours.nom}</h5>
+                        <p className="text-[12px] text-[var(--text-muted)]">
                           Enseignant : {prof ? `${prof.nom} ${prof.prenom}` : "Non assigné"}
                         </p>
                       </div>
@@ -305,7 +310,7 @@ export function ClassDetailModal({
         {activeTab === "titulaires" && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-[14px] font-semibold text-[#111827]">
+              <h4 className="text-[14px] font-semibold text-[var(--text-primary)]">
                 Historique des titulaires
               </h4>
               <Button
@@ -328,13 +333,13 @@ export function ClassDetailModal({
                 {targetClass.titulaire_historique.map((th, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-between gap-3"
+                    className="p-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-between gap-3"
                   >
                     <div>
-                      <div className="text-[14px] font-medium text-[#111827]">
+                      <div className="text-[14px] font-medium text-[var(--text-primary)]">
                         {th.prof_nom}
                       </div>
-                      <div className="text-[12px] text-[#6B7280] tabular-nums">
+                      <div className="text-[12px] text-[var(--text-muted)] tabular-nums">
                         {formatDateFR(th.date_debut)} →{" "}
                         {th.date_fin ? formatDateFR(th.date_fin) : "En cours"}
                         {th.motif ? ` • ${th.motif}` : ""}
@@ -353,7 +358,7 @@ export function ClassDetailModal({
         {activeTab === "salles" && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-[14px] font-semibold text-[#111827]">
+              <h4 className="text-[14px] font-semibold text-[var(--text-primary)]">
                 Historique des salles
               </h4>
               <Button variant="secondary" size="sm" onClick={() => onAssignRoom(targetClass)}>
@@ -371,13 +376,13 @@ export function ClassDetailModal({
                 {targetClass.salle_historique.map((sh, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-between gap-3"
+                    className="p-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-between gap-3"
                   >
                     <div>
-                      <div className="text-[14px] font-medium text-[#111827]">
+                      <div className="text-[14px] font-medium text-[var(--text-primary)]">
                         {sh.salle_nom}
                       </div>
-                      <div className="text-[12px] text-[#6B7280] tabular-nums">
+                      <div className="text-[12px] text-[var(--text-muted)] tabular-nums">
                         {formatDateFR(sh.date_debut)} →{" "}
                         {sh.date_fin ? formatDateFR(sh.date_fin) : "En cours"}
                         {sh.motif ? ` • ${sh.motif}` : ""}
@@ -406,16 +411,16 @@ export function ClassDetailModal({
               targetClass.modification_historique.map((mod, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] text-[13px]"
+                  className="p-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[13px]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[#111827]">{mod.action}</span>
-                    <span className="text-[12px] text-[#6B7280] tabular-nums">
+                    <span className="font-medium text-[var(--text-primary)]">{mod.action}</span>
+                    <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
                       {formatDateFR(mod.date)}
                     </span>
                   </div>
-                  <p className="text-[12px] text-[#374151] mt-1">{mod.details}</p>
-                  <span className="text-[11px] text-[#6B7280] block mt-0.5">
+                  <p className="text-[12px] text-[var(--text-secondary)] mt-1">{mod.details}</p>
+                  <span className="text-[12px] text-[var(--text-muted)] block mt-0.5">
                     Par : {mod.auteur || "Administration"}
                   </span>
                 </div>

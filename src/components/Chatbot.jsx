@@ -130,27 +130,27 @@ export function Chatbot() {
           setIsMinimized(false);
         }}
         aria-label="Ouvrir l'assistant"
-        className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 w-12 h-12 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer no-print focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
+        className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 w-12 h-12 rounded-[8px] bg-[var(--brand-primary)] hover:bg-[var(--brand-hover)] text-[var(--brand-on-primary)] shadow-lg flex items-center justify-center transition-colors cursor-pointer no-print focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2"
       >
-        <MessageSquare className="w-5 h-5" aria-hidden="true" />
+        <MessageSquare className="w-[22px] h-[22px]" strokeWidth={1.75} aria-hidden="true" />
       </button>
     );
   }
 
   return (
     <div
-      className={`fixed z-50 flex flex-col bg-white border border-[#E5E7EB] shadow-xl rounded-[8px] overflow-hidden no-print ${
+      className={`fixed z-50 flex flex-col bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-xl rounded-[8px] overflow-hidden no-print ${
         isMinimized
           ? "w-72 h-12 bottom-20 lg:bottom-6 right-4 sm:right-6"
           : "w-[calc(100vw-2rem)] sm:w-96 h-[480px] max-h-[80vh] bottom-20 lg:bottom-6 right-4 sm:right-6"
       }`}
     >
-      <div className="flex items-center justify-between px-4 h-12 bg-[#1D4ED8] text-white shrink-0">
+      <div className="flex items-center justify-between px-4 h-12 bg-[var(--brand-primary)] text-[var(--brand-on-primary)] shrink-0">
         <div className="flex items-center gap-2">
           {activeTab === "ai" ? (
-            <Bot className="w-4 h-4" aria-hidden="true" />
+            <Bot className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <Headphones className="w-4 h-4" aria-hidden="true" />
+            <Headphones className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           )}
           <span className="font-semibold text-[14px]">Assistance système</span>
         </div>
@@ -158,36 +158,36 @@ export function Chatbot() {
           <button
             type="button"
             onClick={() => setIsMinimized(!isMinimized)}
-            className="w-8 h-8 hover:bg-white/15 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 hover:bg-black/10 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer"
             aria-label={isMinimized ? "Agrandir" : "Réduire"}
           >
             {isMinimized ? (
-              <Maximize2 className="w-4 h-4" aria-hidden="true" />
+              <Maximize2 className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <Minus className="w-4 h-4" aria-hidden="true" />
+              <Minus className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             )}
           </button>
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="w-8 h-8 hover:bg-white/15 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 hover:bg-black/10 rounded-[6px] flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Fermer l'assistant"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
+            <X className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {!isMinimized && (
         <>
-          <div className="flex border-b border-[#E5E7EB] bg-[#F9FAFB] px-4 gap-6 shrink-0">
+          <div className="flex border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 gap-6 shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab("ai")}
               className={`py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-colors cursor-pointer ${
                 activeTab === "ai"
-                  ? "border-[#1D4ED8] text-[#1D4ED8]"
-                  : "border-transparent text-[#6B7280] hover:text-[#111827]"
+                  ? "border-[var(--brand-primary)] text-[var(--brand-text)]"
+                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
               Assistant IA
@@ -197,8 +197,8 @@ export function Chatbot() {
               onClick={() => setActiveTab("human")}
               className={`py-2.5 text-[13px] font-medium border-b-2 -mb-px transition-colors cursor-pointer ${
                 activeTab === "human"
-                  ? "border-[#1D4ED8] text-[#1D4ED8]"
-                  : "border-transparent text-[#6B7280] hover:text-[#111827]"
+                  ? "border-[var(--brand-primary)] text-[var(--brand-text)]"
+                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
               Administration
@@ -206,7 +206,7 @@ export function Chatbot() {
           </div>
 
           {activeTab === "ai" ? (
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F6F7F9]">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[var(--bg-canvas)]">
               {messages.map((msg, i) => (
                 <div
                   key={i}
@@ -215,8 +215,8 @@ export function Chatbot() {
                   <div
                     className={`max-w-[85%] rounded-[8px] px-3.5 py-2.5 text-[13px] whitespace-pre-wrap leading-[1.5] ${
                       msg.role === "user"
-                        ? "bg-[#1D4ED8] text-white"
-                        : "bg-white text-[#111827] border border-[#E5E7EB]"
+                        ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
+                        : "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)]"
                     }`}
                   >
                     {msg.text}
@@ -225,8 +225,8 @@ export function Chatbot() {
               ))}
               {isLoading && (
                 <div className="flex justify-start">
-                  <div className="bg-white rounded-[8px] px-3.5 py-2 border border-[#E5E7EB] flex items-center gap-2 text-[12px] text-[#6B7280]">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1D4ED8]" aria-hidden="true" />
+                  <div className="bg-[var(--bg-surface)] rounded-[8px] px-3.5 py-2 border border-[var(--border-hairline)] flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
+                    <Loader2 className="w-[18px] h-[18px] animate-spin text-[var(--brand-text)]" strokeWidth={1.75} aria-hidden="true" />
                     <span>Réponse en cours...</span>
                   </div>
                 </div>
@@ -234,24 +234,24 @@ export function Chatbot() {
               <div ref={messagesEndRef} />
             </div>
           ) : (
-            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[#F6F7F9]">
-              <p className="text-[12px] text-[#6B7280]">
+            <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-[var(--bg-canvas)]">
+              <p className="text-[12px] text-[var(--text-muted)]">
                 Personnel administratif disponible
               </p>
               {onlineStaff.map((staff) => (
                 <div
                   key={staff.id}
-                  className="flex items-center justify-between p-3 bg-white rounded-[8px] border border-[#E5E7EB]"
+                  className="flex items-center justify-between p-3 bg-[var(--bg-surface)] rounded-[8px] border border-[var(--border-hairline)]"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] flex items-center justify-center text-[#374151]">
-                      <User className="w-4 h-4" aria-hidden="true" />
+                    <div className="w-8 h-8 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-secondary)]">
+                      <User className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                     </div>
                     <div>
-                      <div className="text-[13px] font-medium text-[#111827]">
+                      <div className="text-[13px] font-medium text-[var(--text-primary)]">
                         {staff.name}
                       </div>
-                      <div className="text-[12px] text-[#6B7280]">
+                      <div className="text-[12px] text-[var(--text-muted)]">
                         {staff.role}
                       </div>
                     </div>
@@ -265,7 +265,7 @@ export function Chatbot() {
           {activeTab === "ai" && (
             <form
               onSubmit={handleSend}
-              className="p-3 bg-white border-t border-[#E5E7EB] shrink-0"
+              className="p-3 bg-[var(--bg-surface)] border-t border-[var(--border-hairline)] shrink-0"
             >
               <div className="flex items-center gap-2">
                 <input
@@ -273,15 +273,15 @@ export function Chatbot() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Posez votre question..."
-                  className="flex-1 h-10 bg-white border border-[#E5E7EB] rounded-[6px] px-3 text-[13px] text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8]"
+                  className="flex-1 h-10 bg-[var(--bg-input)] border border-[var(--border-hairline)] rounded-[6px] px-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)]"
                 />
                 <button
                   type="submit"
                   disabled={!input.trim() || isLoading}
                   aria-label="Envoyer"
-                  className="w-10 h-10 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white rounded-[6px] flex items-center justify-center disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
+                  className="w-10 h-10 bg-[var(--brand-primary)] hover:bg-[var(--brand-hover)] text-[var(--brand-on-primary)] rounded-[6px] flex items-center justify-center disabled:opacity-50 transition-colors shrink-0 cursor-pointer"
                 >
-                  <Send className="w-4 h-4" aria-hidden="true" />
+                  <Send className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
             </form>

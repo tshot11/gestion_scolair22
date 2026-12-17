@@ -21,6 +21,7 @@ import {
   PasswordField,
   CopyablePassword,
   RequiredFieldsNotice,
+  SensitiveValue,
 } from "../ui";
 import { getInitials } from "../../utils/format";
 
@@ -252,14 +253,25 @@ export function UserManagementView() {
         const displayName = `${u.nom || ""} ${u.prenom || ""}`.trim() || "Utilisateur";
         return (
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[12px] font-semibold flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] text-[12px] font-semibold flex items-center justify-center shrink-0">
               {getInitials(u.prenom, u.nom)}
             </div>
             <div className="min-w-0">
-              <div className="text-[14px] font-medium text-[#111827] truncate">
+              <div className="text-[14px] font-medium text-[var(--text-primary)] truncate">
                 {displayName}
               </div>
-              <div className="text-[12px] text-[#6B7280] truncate">{u.email}</div>
+              <div className="text-[12px] text-[var(--text-muted)] truncate">
+                {u.email ? (
+                  <SensitiveValue
+                    value={u.email}
+                    maskType="email"
+                    storageKey={`usr_mail_${u.id || u.email}`}
+                    label="l'identifiant"
+                  />
+                ) : (
+                  "—"
+                )}
+              </div>
             </div>
           </div>
         );
@@ -269,7 +281,7 @@ export function UserManagementView() {
       key: "telephone",
       label: "Téléphone",
       render: (u) => (
-        <span className="text-[13px] text-[#374151] tabular-nums">
+        <span className="text-[13px] text-[var(--text-secondary)] tabular-nums">
           {u.telephone || "—"}
         </span>
       ),
@@ -297,13 +309,13 @@ export function UserManagementView() {
       key: "acces",
       label: "Mot de passe",
       render: () => (
-        <span className="text-[13px] text-[#6B7280] font-mono">••••••••</span>
+        <span className="text-[13px] text-[var(--text-muted)] font-mono">••••••••</span>
       ),
     },
   ];
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+    <div className="space-y-6">
       <PageHeader
         showBack={false}
         title="Comptes utilisateurs"
@@ -369,7 +381,7 @@ export function UserManagementView() {
           <RequiredFieldsNotice />
 
           {formError && (
-            <div className="p-3 rounded-[6px] bg-[#FEF2F2] border border-[#FECACA] text-[13px] text-[#B91C1C]">
+            <div className="p-3 rounded-[6px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-[13px] text-[var(--status-error-text)]">
               {formError}
             </div>
           )}
@@ -465,7 +477,7 @@ export function UserManagementView() {
             showRules={!editId || form.password.length > 0}
           />
 
-          <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between gap-3">
             <Button
               type="button"
               variant="secondary"
@@ -507,9 +519,9 @@ export function UserManagementView() {
       >
         {issuedCredentials && (
           <div className="space-y-4">
-            <div className="text-[13px] text-[#374151]">
+            <div className="text-[13px] text-[var(--text-secondary)]">
               Compte :{" "}
-              <strong className="font-medium text-[#111827]">
+              <strong className="font-medium text-[var(--text-primary)]">
                 {issuedCredentials.email}
               </strong>
             </div>

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useApp } from "../../context/AppContext";
-import { BookOpen, Plus, ExternalLink } from "lucide-react";
+import { Plus, ExternalLink } from "lucide-react";
 import {
   PageHeader,
   Table,
@@ -94,7 +94,7 @@ export function CoursesView() {
       label: "Code",
       sortable: true,
       render: (c) => (
-        <span className="font-mono text-[13px] font-medium text-[#374151] tabular-nums">
+        <span className="font-mono text-[13px] font-medium text-[var(--text-secondary)] tabular-nums">
           {c.code || `CRS-${c.id}`}
         </span>
       ),
@@ -105,9 +105,9 @@ export function CoursesView() {
       sortable: true,
       render: (c) => (
         <div className="min-w-0 max-w-md">
-          <div className="font-medium text-[#111827] truncate">{c.nom}</div>
+          <div className="font-medium text-[var(--text-primary)] truncate">{c.nom}</div>
           {c.description && (
-            <div className="text-[12px] text-[#6B7280] truncate">{c.description}</div>
+            <div className="text-[12px] text-[var(--text-muted)] truncate">{c.description}</div>
           )}
         </div>
       ),
@@ -118,7 +118,7 @@ export function CoursesView() {
       render: (c) => {
         const teacher = (data?.enseignants || []).find((t) => t.id === c.enseignant_id);
         return (
-          <span className="text-[#374151]">
+          <span className="text-[var(--text-secondary)]">
             {teacher ? `${teacher.nom} ${teacher.prenom}` : "Non assigné"}
           </span>
         );
@@ -131,7 +131,7 @@ export function CoursesView() {
         const option = (data?.options || []).find((o) => o.id === c.option_id);
         const cls = (data?.classes || []).find((cl) => cl.id === c.classe_id);
         return (
-          <span className="text-[13px] text-[#6B7280]">
+          <span className="text-[13px] text-[var(--text-muted)]">
             {option ? option.nom : cls ? cls.nom : "Tronc commun"}
           </span>
         );
@@ -150,7 +150,7 @@ export function CoursesView() {
       align: "right",
       sortable: true,
       render: (c) => (
-        <span className="tabular-nums text-[#374151]">
+        <span className="tabular-nums text-[var(--text-secondary)]">
           {c.volume_horaire ? `${c.volume_horaire} h/sem` : "—"}
         </span>
       ),

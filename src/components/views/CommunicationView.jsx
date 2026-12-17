@@ -55,7 +55,7 @@ export function CommunicationView() {
     (data?.messages || []).find((m) => m.id === selectedMsgId) || (data?.messages || [])[0];
 
   return (
-    <div className="space-y-6 pb-20 sm:pb-8">
+    <div className="space-y-6">
       <PageHeader
         title="Messagerie et alertes scolaires"
         subtitle="Circulaires officielles, convocations et communications parents-direction"
@@ -66,8 +66,8 @@ export function CommunicationView() {
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="space-y-3 p-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <Card className="lg:col-span-4 space-y-3 p-4">
           <SearchInput
             placeholder="Filtrer les messages..."
             value={search}
@@ -76,7 +76,7 @@ export function CommunicationView() {
 
           <div className="space-y-2 max-h-[550px] overflow-y-auto pr-1">
             {filteredMessages.length === 0 ? (
-              <p className="text-[13px] text-[#6B7280] text-center py-8">
+              <p className="text-[13px] text-[var(--text-muted)] text-center py-8">
                 Aucun message trouvé.
               </p>
             ) : (
@@ -87,24 +87,26 @@ export function CommunicationView() {
                     key={msg.id}
                     type="button"
                     onClick={() => setSelectedMsgId(msg.id)}
-                    className={`w-full text-left p-3.5 rounded-[6px] border transition-colors space-y-1.5 cursor-pointer ${
+                    className={`w-full text-left p-3 rounded-[6px] border transition-colors space-y-1.5 cursor-pointer ${
                       isSelected
-                        ? "bg-[#EFF6FF] border-[#BFDBFE]"
-                        : "bg-white border-[#E5E7EB] hover:bg-[#F9FAFB]"
+                        ? "bg-[var(--brand-tint)] border-[var(--brand-border)]"
+                        : "bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)]"
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[12px] text-[#6B7280]">
-                      <span className="font-medium text-[#1D4ED8] truncate max-w-[160px]">
+                    <div className="flex items-center justify-between text-[12px] text-[var(--text-muted)]">
+                      <span className="font-medium text-[var(--brand-text)] truncate max-w-[160px]">
                         {msg.expediteur}
                       </span>
                       <span className="tabular-nums">
                         {formatDateFR((msg.date || "").split(" ")[0])}
                       </span>
                     </div>
-                    <div className="text-[13px] font-semibold text-[#111827] truncate">
+                    <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate">
                       {msg.sujet}
                     </div>
-                    <p className="text-[12px] text-[#6B7280] line-clamp-2">{msg.contenu}</p>
+                    <p className="text-[12px] text-[var(--text-muted)] line-clamp-2">
+                      {msg.contenu}
+                    </p>
                   </button>
                 );
               })
@@ -112,30 +114,36 @@ export function CommunicationView() {
           </div>
         </Card>
 
-        <Card className="lg:col-span-2 flex flex-col justify-between space-y-4">
+        <Card className="lg:col-span-8 flex flex-col justify-between space-y-4">
           {activeMsg ? (
             <div className="space-y-4">
-              <div className="pb-4 border-b border-[#E5E7EB] space-y-2">
+              <div className="pb-4 border-b border-[var(--border-hairline)] space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <Badge variant="info">Circulaire officielle</Badge>
-                  <span className="text-[12px] text-[#6B7280] font-mono tabular-nums">
+                  <span className="text-[12px] text-[var(--text-muted)] font-mono tabular-nums">
                     {activeMsg.date}
                   </span>
                 </div>
-                <h3 className="text-[18px] font-semibold text-[#111827] leading-[1.2]">
+                <h3 className="text-[18px] font-semibold text-[var(--text-primary)] leading-[1.2]">
                   {activeMsg.sujet}
                 </h3>
-                <div className="flex flex-wrap items-center gap-4 text-[13px] text-[#6B7280]">
+                <div className="flex flex-wrap items-center gap-4 text-[13px] text-[var(--text-muted)]">
                   <div>
-                    De : <strong className="font-medium text-[#111827]">{activeMsg.expediteur}</strong>
+                    De :{" "}
+                    <strong className="font-medium text-[var(--text-primary)]">
+                      {activeMsg.expediteur}
+                    </strong>
                   </div>
                   <div>
-                    À : <strong className="font-medium text-[#111827]">{activeMsg.destinataire}</strong>
+                    À :{" "}
+                    <strong className="font-medium text-[var(--text-primary)]">
+                      {activeMsg.destinataire}
+                    </strong>
                   </div>
                 </div>
               </div>
 
-              <div className="text-[14px] text-[#111827] leading-[1.6] whitespace-pre-line bg-[#F9FAFB] p-5 rounded-[8px] border border-[#E5E7EB]">
+              <div className="text-[14px] text-[var(--text-primary)] leading-[1.6] whitespace-pre-line bg-[var(--bg-subtle)] p-5 rounded-[8px] border border-[var(--border-hairline)]">
                 {activeMsg.contenu}
               </div>
             </div>
@@ -147,9 +155,9 @@ export function CommunicationView() {
             />
           )}
 
-          <div className="pt-4 border-t border-[#E5E7EB] flex items-center text-[12px] text-[#6B7280]">
-            <span className="inline-flex items-center gap-1.5 text-[#1D4ED8] font-medium">
-              <CheckCheck className="w-4 h-4" aria-hidden="true" />
+          <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center text-[12px] text-[var(--text-muted)]">
+            <span className="inline-flex items-center gap-1.5 text-[var(--brand-text)] font-medium">
+              <CheckCheck className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
               Diffusé sur le portail des parents
             </span>
           </div>

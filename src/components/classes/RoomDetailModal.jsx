@@ -136,7 +136,7 @@ export function RoomDetailModal({
           <>
             <div className="flex items-center gap-2">
               <Badge variant={etatBadgeVariant}>{etatLabel}</Badge>
-              <span className="text-[12px] font-mono text-[#6B7280]">{targetRoom.code}</span>
+              <span className="text-[12px] font-mono text-[var(--text-muted)]">{targetRoom.code}</span>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="secondary" icon={Edit} onClick={() => onEditRoom(targetRoom)}>
@@ -151,42 +151,42 @@ export function RoomDetailModal({
       >
         <div className="space-y-5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-              <span className="text-[12px] text-[#6B7280] block">Surface</span>
-              <div className="text-[16px] font-semibold text-[#111827] tabular-nums mt-1">
+            <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+              <span className="text-[12px] text-[var(--text-muted)] block">Surface</span>
+              <div className="text-[16px] font-semibold text-[var(--text-primary)] tabular-nums mt-1">
                 {targetRoom.surface} m²
               </div>
-              <span className="text-[11px] text-[#6B7280] tabular-nums">
+              <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
                 {targetRoom.longueur}m × {targetRoom.largeur}m
               </span>
             </div>
 
-            <div className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-              <span className="text-[12px] text-[#6B7280] block">Capacité</span>
-              <div className="text-[16px] font-semibold text-[#111827] tabular-nums mt-1">
+            <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+              <span className="text-[12px] text-[var(--text-muted)] block">Capacité</span>
+              <div className="text-[16px] font-semibold text-[var(--text-primary)] tabular-nums mt-1">
                 {targetRoom.capacite_max} places
               </div>
-              <span className="text-[11px] text-[#6B7280] tabular-nums">
+              <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
                 {roomStats?.surface_par_eleve} m² / élève
               </span>
             </div>
 
-            <div className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-              <span className="text-[12px] text-[#6B7280] block">Occupation</span>
-              <div className="text-[16px] font-semibold text-[#111827] tabular-nums mt-1">
+            <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+              <span className="text-[12px] text-[var(--text-muted)] block">Occupation</span>
+              <div className="text-[16px] font-semibold text-[var(--text-primary)] tabular-nums mt-1">
                 {assignedClasses.length} classe(s)
               </div>
-              <span className="text-[11px] text-[#6B7280] tabular-nums">
+              <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
                 {roomStats?.totalStudentsOccupying || 0} élèves
               </span>
             </div>
 
-            <div className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-              <span className="text-[12px] text-[#6B7280] block">Matériel</span>
-              <div className="text-[16px] font-semibold text-[#111827] tabular-nums mt-1">
+            <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+              <span className="text-[12px] text-[var(--text-muted)] block">Matériel</span>
+              <div className="text-[16px] font-semibold text-[var(--text-primary)] tabular-nums mt-1">
                 {roomStats?.equipementsCount || 0} unités
               </div>
-              <span className="text-[11px] text-[#065F46] tabular-nums">
+              <span className="text-[12px] text-[var(--status-success-text)] tabular-nums">
                 {roomStats?.equipementsEnBonEtat || 0} en bon état
               </span>
             </div>
@@ -216,7 +216,7 @@ export function RoomDetailModal({
           {activeTab === "equipements" && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-[14px] font-semibold text-[#111827]">
+                <h4 className="text-[14px] font-semibold text-[var(--text-primary)]">
                   Matériel didactique et mobilier
                 </h4>
                 <div className="flex items-center gap-2">
@@ -251,37 +251,37 @@ export function RoomDetailModal({
                   }
                 />
               ) : (
-                <div className="border border-[#E5E7EB] rounded-none overflow-x-auto">
+                <div className="border border-[var(--border-hairline)] rounded-none overflow-x-auto">
                   <table className="w-full text-left border-collapse">
-                    <thead className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
+                    <thead className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)]">
                       <tr>
-                        <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">
+                        <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">
                           Désignation
                         </th>
-                        <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280] text-right">
+                        <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)] text-right">
                           Qté
                         </th>
-                        <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">
+                        <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">
                           État
                         </th>
-                        <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">
+                        <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">
                           Date d&apos;ajout
                         </th>
-                        <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">
+                        <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">
                           Observations
                         </th>
-                        <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280] text-right">
+                        <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)] text-right">
                           Actions
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5E7EB]">
+                    <tbody className="divide-y divide-[var(--border-hairline)]">
                       {equipements.map((eq) => (
-                        <tr key={eq.id} className="h-10 hover:bg-[#F9FAFB]">
-                          <td className="px-3 text-[13px] font-medium text-[#111827]">
+                        <tr key={eq.id} className="h-10 hover:bg-[var(--bg-subtle)] transition-colors">
+                          <td className="px-3 text-[13px] font-medium text-[var(--text-primary)]">
                             {eq.nom}
                           </td>
-                          <td className="px-3 text-[13px] text-right tabular-nums text-[#374151]">
+                          <td className="px-3 text-[13px] text-right tabular-nums text-[var(--text-secondary)]">
                             {eq.quantite}
                           </td>
                           <td className="px-3">
@@ -297,10 +297,10 @@ export function RoomDetailModal({
                               {eq.etat}
                             </Badge>
                           </td>
-                          <td className="px-3 text-[12px] text-[#6B7280] tabular-nums">
+                          <td className="px-3 text-[12px] text-[var(--text-muted)] tabular-nums">
                             {formatDateFR(eq.date_ajout || "2025-08-20")}
                           </td>
-                          <td className="px-3 text-[12px] text-[#6B7280]">
+                          <td className="px-3 text-[12px] text-[var(--text-muted)]">
                             {eq.observation || "—"}
                           </td>
                           <td className="px-3 text-right space-x-1">
@@ -319,7 +319,7 @@ export function RoomDetailModal({
                               iconOnly
                               aria-label="Supprimer l'équipement"
                               onClick={() => setEquipToDelete(eq)}
-                              className="text-[#DC2626] hover:bg-[#FEF2F2]"
+                              className="text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)]"
                             />
                           </td>
                         </tr>
@@ -334,7 +334,7 @@ export function RoomDetailModal({
           {activeTab === "classes" && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-[14px] font-semibold text-[#111827]">
+                <h4 className="text-[14px] font-semibold text-[var(--text-primary)]">
                   Classes occupant cet espace
                 </h4>
                 <Button variant="secondary" size="sm" onClick={() => onAssignClass(targetRoom)}>
@@ -359,18 +359,18 @@ export function RoomDetailModal({
                     return (
                       <div
                         key={cls.id}
-                        className="p-3.5 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-1.5"
+                        className="p-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-1.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <span className="text-[11px] text-[#6B7280] block">{cls.cycle}</span>
-                            <h5 className="text-[14px] font-semibold text-[#111827]">
+                            <span className="text-[12px] text-[var(--text-muted)] block">{cls.cycle}</span>
+                            <h5 className="text-[14px] font-semibold text-[var(--text-primary)]">
                               {cls.nom}
                             </h5>
                           </div>
                           <Badge variant="success">{stCount} élèves</Badge>
                         </div>
-                        <p className="text-[12px] text-[#6B7280]">
+                        <p className="text-[12px] text-[var(--text-muted)]">
                           Titulaire :{" "}
                           {titulaire ? `${titulaire.nom} ${titulaire.prenom}` : "Non assigné"}
                         </p>
@@ -394,19 +394,19 @@ export function RoomDetailModal({
                 historique.map((h, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] text-[13px]"
+                    className="p-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[13px]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-[#111827]">{h.classe_nom}</span>
-                      <span className="text-[12px] text-[#6B7280] tabular-nums">
+                      <span className="font-medium text-[var(--text-primary)]">{h.classe_nom}</span>
+                      <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
                         {formatDateFR(h.date_debut)} →{" "}
                         {h.date_fin ? formatDateFR(h.date_fin) : "En cours"}
                       </span>
                     </div>
-                    <p className="text-[12px] text-[#374151] mt-1">
+                    <p className="text-[12px] text-[var(--text-secondary)] mt-1">
                       Motif : {h.motif || "Affectation pédagogique"}
                     </p>
-                    <span className="text-[11px] text-[#6B7280] block mt-0.5">
+                    <span className="text-[12px] text-[var(--text-muted)] block mt-0.5">
                       Par : {h.modifie_par || "Direction"}
                     </span>
                   </div>
@@ -417,55 +417,55 @@ export function RoomDetailModal({
 
           {activeTab === "technique" && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
-              <div className="p-4 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-2">
-                <h5 className="font-semibold text-[#111827]">Données métriques</h5>
+              <div className="p-4 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2">
+                <h5 className="font-semibold text-[var(--text-primary)]">Données métriques</h5>
                 <div className="space-y-1.5 tabular-nums">
                   <div className="flex justify-between">
-                    <span className="text-[#6B7280]">Longueur :</span>
-                    <span className="font-medium text-[#111827]">{targetRoom.longueur} m</span>
+                    <span className="text-[var(--text-muted)]">Longueur :</span>
+                    <span className="font-medium text-[var(--text-primary)]">{targetRoom.longueur} m</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6B7280]">Largeur :</span>
-                    <span className="font-medium text-[#111827]">{targetRoom.largeur} m</span>
+                    <span className="text-[var(--text-muted)]">Largeur :</span>
+                    <span className="font-medium text-[var(--text-primary)]">{targetRoom.largeur} m</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6B7280]">Hauteur :</span>
-                    <span className="font-medium text-[#111827]">{targetRoom.hauteur} m</span>
+                    <span className="text-[var(--text-muted)]">Hauteur :</span>
+                    <span className="font-medium text-[var(--text-primary)]">{targetRoom.hauteur} m</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6B7280]">Surface :</span>
-                    <span className="font-medium text-[#111827]">{targetRoom.surface} m²</span>
+                    <span className="text-[var(--text-muted)]">Surface :</span>
+                    <span className="font-medium text-[var(--text-primary)]">{targetRoom.surface} m²</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6B7280]">Volume aéré :</span>
-                    <span className="font-medium text-[#111827]">
+                    <span className="text-[var(--text-muted)]">Volume aéré :</span>
+                    <span className="font-medium text-[var(--text-primary)]">
                       {(targetRoom.surface * (targetRoom.hauteur || 3.0)).toFixed(1)} m³
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-2">
-                <h5 className="font-semibold text-[#111827]">Normes et sécurité</h5>
+              <div className="p-4 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2">
+                <h5 className="font-semibold text-[var(--text-primary)]">Normes et sécurité</h5>
                 <div className="space-y-1.5 tabular-nums">
                   <div className="flex justify-between">
-                    <span className="text-[#6B7280]">Places assises :</span>
-                    <span className="font-medium text-[#111827]">
+                    <span className="text-[var(--text-muted)]">Places assises :</span>
+                    <span className="font-medium text-[var(--text-primary)]">
                       {targetRoom.places_assises} places
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6B7280]">Ratio actuel :</span>
-                    <span className="font-medium text-[#111827]">
+                    <span className="text-[var(--text-muted)]">Ratio actuel :</span>
+                    <span className="font-medium text-[var(--text-primary)]">
                       {roomStats?.surface_par_eleve} m² / élève
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6B7280]">Norme minimale :</span>
-                    <span className="font-medium text-[#111827]">1.30 m² / élève</span>
+                    <span className="text-[var(--text-muted)]">Norme minimale :</span>
+                    <span className="font-medium text-[var(--text-primary)]">1.30 m² / élève</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6B7280]">Issue de secours :</span>
+                    <span className="text-[var(--text-muted)]">Issue de secours :</span>
                     <Badge variant="success">Conforme</Badge>
                   </div>
                 </div>

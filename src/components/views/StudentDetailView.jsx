@@ -21,6 +21,7 @@ import {
   Table,
   ConfirmDeleteModal,
   EmptyState,
+  SensitiveValue,
 } from "../ui";
 import { formatDateFR, formatMoney, getInitials } from "../../utils/format";
 
@@ -41,7 +42,7 @@ export function StudentDetailView() {
 
   if (!eleve) {
     return (
-      <div className="p-4 sm:p-6 max-w-4xl mx-auto">
+      <div className="space-y-6">
         <EmptyState
           icon={User}
           title="Élève introuvable"
@@ -76,8 +77,8 @@ export function StudentDetailView() {
       sortable: true,
       render: (res) => (
         <div>
-          <div className="text-[14px] font-medium text-[#111827]">{res.cours_nom}</div>
-          <div className="text-[12px] text-[#6B7280] font-mono">{res.cours_code}</div>
+          <div className="text-[14px] font-medium text-[var(--text-primary)]">{res.cours_nom}</div>
+          <div className="text-[12px] text-[var(--text-muted)] font-mono">{res.cours_code}</div>
         </div>
       ),
     },
@@ -108,7 +109,7 @@ export function StudentDetailView() {
       key: "appreciation",
       label: "Appréciation",
       render: (res) => (
-        <span className="text-[13px] text-[#374151]">
+        <span className="text-[13px] text-[var(--text-secondary)]">
           {res.appreciation || "Satisfaisant"}
         </span>
       ),
@@ -117,7 +118,7 @@ export function StudentDetailView() {
       key: "enseignant_nom",
       label: "Enseignant",
       render: (res) => (
-        <span className="text-[13px] text-[#6B7280]">
+        <span className="text-[13px] text-[var(--text-muted)]">
           {res.enseignant_nom || "Titulaire"}
         </span>
       ),
@@ -125,10 +126,10 @@ export function StudentDetailView() {
   ];
 
   return (
-    <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title={`${eleve.nom} ${eleve.postnom || ""} ${eleve.prenom}`}
-        subtitle={`Matricule ${eleve.matricule || `2025-${eleve.id}`} · ${classe?.nom || "Classe non assignée"}${opt ? ` · Option ${opt.nom}` : ""}`}
+        subtitle={`${classe?.nom || "Classe non assignée"}${opt ? ` · Option ${opt.nom}` : ""}`}
         onBack={() => setCurrentView("eleves")}
         backLabel="Retour aux élèves"
         action={
@@ -141,12 +142,11 @@ export function StudentDetailView() {
               Bulletin officiel
             </Button>
             <Button
-              variant="secondary"
+              variant="destructiveOutline"
               icon={Trash2}
               iconOnly
               title="Supprimer cet élève"
               aria-label="Supprimer cet élève"
-              className="text-[#6B7280] hover:text-[#DC2626] hover:border-[#FECACA] hover:bg-[#FEF2F2]"
               onClick={() => setIsDeleteModalOpen(true)}
             />
           </div>
@@ -157,7 +157,7 @@ export function StudentDetailView() {
       <Card className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-16 h-16 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] font-semibold text-[18px] flex items-center justify-center overflow-hidden shrink-0">
+            <div className="w-16 h-16 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] font-semibold text-[18px] flex items-center justify-center overflow-hidden shrink-0">
               {eleve.photo ? (
                 <img
                   src={eleve.photo}
@@ -170,7 +170,7 @@ export function StudentDetailView() {
             </div>
             <div className="space-y-1.5 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[16px] font-semibold text-[#111827]">
+                <span className="text-[16px] font-semibold text-[var(--text-primary)]">
                   {eleve.nom} {eleve.postnom || ""} {eleve.prenom}
                 </span>
                 <Badge variant="neutral">
@@ -178,46 +178,69 @@ export function StudentDetailView() {
                 </Badge>
                 {eleve.est_boursier && <Badge variant="success">Boursier</Badge>}
               </div>
-              <div className="text-[13px] text-[#6B7280]">
-                {classe?.nom || "Non affecté"} {opt ? `· ${opt.nom}` : ""}
+              <div className="text-[13px] text-[var(--text-muted)] flex items-center gap-2 flex-wrap">
+                <span>Matricule :</span>
+                <SensitiveValue
+                  value={eleve.matricule || `2025-${eleve.id}`}
+                  type="matricule"
+                  storageKey={`detail_mat_${eleve.id}`}
+                  label="le matricule"
+                  className="font-mono"
+                />
+                <span>· {classe?.nom || "Non affecté"}</span>
               </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center gap-4 shrink-0">
+          <div className="p-4 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center gap-4 shrink-0">
             <div>
-              <div className="text-[12px] font-medium text-[#6B7280]">
+              <div className="text-[12px] font-medium text-[var(--text-muted)]">
                 Moyenne générale
               </div>
-              <div className="text-[24px] font-semibold text-[#111827] tabular-nums leading-tight mt-0.5">
-                {eleve.moyenne} <span className="text-[14px] font-normal text-[#6B7280]">/ 20</span>
+              <div className="text-[24px] font-semibold text-[var(--text-primary)] tabular-nums leading-tight mt-0.5">
+                {eleve.moyenne}{" "}
+                <span className="text-[14px] font-normal text-[var(--text-muted)]">/ 20</span>
               </div>
-              <div className="text-[12px] text-[#6B7280] tabular-nums">
+              <div className="text-[12px] text-[var(--text-muted)] tabular-nums">
                 {eleve.pourcentage}% · {eleve.mention || "—"}
               </div>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-[#E5E7EB] text-[13px] text-[#374151]">
-          <div className="flex items-center gap-2 p-2.5 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-            <MapPin className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-4 border-t border-[var(--border-hairline)] text-[13px] text-[var(--text-secondary)]">
+          <div className="md:col-span-4 flex items-center gap-2 p-2.5 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] min-w-0">
+            <MapPin className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span className="truncate">
               {eleve.adresse || "Province du Lualaba, Kolwezi, Quartier Biashara"}
             </span>
           </div>
-          <div className="flex items-center gap-2 p-2.5 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-            <User className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              Tuteur : {eleve.nom_tuteur || eleve.nom_parent || "Non renseigné"} (
-              {eleve.telephone_tuteur || eleve.telephone || "—"})
-            </span>
+          <div className="md:col-span-4 flex items-center gap-2 p-2.5 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] min-w-0">
+            <User className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+              <span className="truncate">
+                Tuteur : {eleve.nom_tuteur || eleve.nom_parent || "Non renseigné"}
+              </span>
+              <span className="tabular-nums">
+                {eleve.telephone_tuteur || eleve.telephone || "—"}
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-2 p-2.5 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-            <Key className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              Portail : {studentEmail || "Non configuré"}
-            </span>
+          <div className="md:col-span-4 flex items-center gap-2 p-2.5 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] min-w-0">
+            <Key className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span>Portail :</span>
+              {studentEmail ? (
+                <SensitiveValue
+                  value={studentEmail}
+                  type="email"
+                  storageKey={`detail_mail_${eleve.id}`}
+                  label="l'e-mail portail"
+                />
+              ) : (
+                <span>Non configuré</span>
+              )}
+            </div>
           </div>
         </div>
       </Card>
@@ -255,11 +278,11 @@ export function StudentDetailView() {
 
       {activeTab === "notes" && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-[13px] text-[#6B7280]">
+          <div className="flex items-center justify-between text-[13px] text-[var(--text-muted)]">
             <span>
               Période : {(data?.ecoleConfig || {}).periode_active || "En cours"}
             </span>
-            <span className="tabular-nums font-medium text-[#111827]">
+            <span className="tabular-nums font-medium text-[var(--text-primary)]">
               Total : {eleve.totalPoints} / {eleve.totalCoeff * 20}
             </span>
           </div>
@@ -276,21 +299,21 @@ export function StudentDetailView() {
         <Card>
           <CardHeader title="Historique des pointages" />
           {(eleve.pointages || []).length === 0 ? (
-            <p className="py-8 text-center text-[13px] text-[#6B7280]">
+            <p className="py-8 text-center text-[13px] text-[var(--text-muted)]">
               Aucun pointage enregistré pour cet élève.
             </p>
           ) : (
-            <div className="divide-y divide-[#E5E7EB]">
+            <div className="divide-y divide-[var(--border-hairline)]">
               {(eleve.pointages || []).map((pt) => (
                 <div
                   key={pt.id}
                   className="py-3 flex items-center justify-between gap-3"
                 >
                   <div>
-                    <div className="text-[14px] font-medium text-[#111827] capitalize">
+                    <div className="text-[14px] font-medium text-[var(--text-primary)] capitalize">
                       {pt.statut}
                     </div>
-                    <div className="text-[12px] text-[#6B7280] tabular-nums">
+                    <div className="text-[12px] text-[var(--text-muted)] tabular-nums">
                       {formatDateFR(pt.date)}
                       {pt.heure_arrivee ? ` · Arrivée à ${pt.heure_arrivee}` : ""}
                     </div>
@@ -319,19 +342,34 @@ export function StudentDetailView() {
 
       {activeTab === "finances" && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <StatCard
-              label="Total réglé"
-              value={formatMoney(eleve.totalFraisPayes || 0, "CDF")}
-            />
-            <StatCard
-              label="Frais annuels"
-              value={formatMoney(eleve.totalFraisTheoriques || 0, "CDF")}
-            />
-            <StatCard
-              label="Solde restant"
-              value={formatMoney(eleve.soldeFraisDu || 0, "CDF")}
-            />
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+            <div className="md:col-span-4">
+              <StatCard
+                label="Total réglé"
+                value={formatMoney(eleve.totalFraisPayes || 0, "CDF")}
+                sensitive
+                sensitiveType="amount"
+                maskKey={`detail_paid_${eleve.id}`}
+              />
+            </div>
+            <div className="md:col-span-4">
+              <StatCard
+                label="Frais annuels"
+                value={formatMoney(eleve.totalFraisTheoriques || 0, "CDF")}
+                sensitive
+                sensitiveType="amount"
+                maskKey={`detail_theo_${eleve.id}`}
+              />
+            </div>
+            <div className="md:col-span-4">
+              <StatCard
+                label="Solde restant"
+                value={formatMoney(eleve.soldeFraisDu || 0, "CDF")}
+                sensitive
+                sensitiveType="amount"
+                maskKey={`detail_due_${eleve.id}`}
+              />
+            </div>
           </div>
 
           <Card>
@@ -348,29 +386,33 @@ export function StudentDetailView() {
               }
             />
             {(eleve.paiements || []).length === 0 ? (
-              <p className="py-8 text-center text-[13px] text-[#6B7280]">
+              <p className="py-8 text-center text-[13px] text-[var(--text-muted)]">
                 Aucun paiement enregistré pour cet élève.
               </p>
             ) : (
-              <div className="divide-y divide-[#E5E7EB]">
+              <div className="divide-y divide-[var(--border-hairline)]">
                 {(eleve.paiements || []).map((pay) => (
                   <div
                     key={pay.id}
-                    className="py-3 flex items-center justify-between gap-3"
+                    className="py-3 flex items-center justify-between gap-3 flex-wrap"
                   >
                     <div>
-                      <div className="text-[14px] font-medium text-[#111827]">
+                      <div className="text-[14px] font-medium text-[var(--text-primary)]">
                         {pay.frais_nom || pay.motif || "Frais scolaires"}
                       </div>
-                      <div className="text-[12px] text-[#6B7280] tabular-nums">
+                      <div className="text-[12px] text-[var(--text-muted)] tabular-nums">
                         {pay.reference} · {pay.mode} ·{" "}
                         {formatDateFR(pay.date_paiement || pay.date)}
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="text-[14px] font-semibold text-[#065F46] tabular-nums">
-                        {formatMoney(pay.montant_paye ?? pay.montant ?? 0, pay.devise || "CDF")}
-                      </span>
+                      <SensitiveValue
+                        value={formatMoney(pay.montant_paye ?? pay.montant ?? 0, pay.devise || "CDF")}
+                        type="amount"
+                        storageKey={`detail_pay_${pay.id}`}
+                        label="le montant du paiement"
+                        className="text-[14px] font-semibold text-[var(--status-success-text)]"
+                      />
                       <Button
                         variant="secondary"
                         size="sm"
@@ -394,7 +436,7 @@ export function StudentDetailView() {
         <Card>
           <CardHeader title="Dossier disciplinaire" />
           {(eleve.incidents || []).length === 0 ? (
-            <p className="py-8 text-center text-[13px] text-[#6B7280]">
+            <p className="py-8 text-center text-[13px] text-[var(--text-muted)]">
               Aucun avertissement ni sanction disciplinaire dans le dossier.
             </p>
           ) : (
@@ -402,17 +444,17 @@ export function StudentDetailView() {
               {(eleve.incidents || []).map((inc) => (
                 <div
                   key={inc.id}
-                  className="p-4 rounded-[6px] border border-[#FECACA] bg-[#FEF2F2]/60 space-y-1.5"
+                  className="p-4 rounded-[6px] border border-[var(--status-error-border)] bg-[var(--status-error-bg)] space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="error">{inc.type || inc.motif}</Badge>
-                    <span className="text-[12px] text-[#6B7280] tabular-nums">
+                    <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
                       {formatDateFR(inc.date_incident || inc.date)} ·{" "}
                       {inc.rapporte_par || "Préfecture"}
                     </span>
                   </div>
-                  <p className="text-[14px] text-[#111827]">{inc.description}</p>
-                  <p className="text-[12px] text-[#92400E]">
+                  <p className="text-[14px] text-[var(--text-primary)]">{inc.description}</p>
+                  <p className="text-[12px] text-[var(--status-warning-text)]">
                     Sanction : {inc.sanction || "Avertissement verbal"}
                   </p>
                 </div>

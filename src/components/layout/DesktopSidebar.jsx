@@ -171,7 +171,9 @@ export function DesktopSidebar() {
   const userName = currentUser
     ? `${currentUser.first_name || currentUser.nom || ""} ${currentUser.last_name || ""}`.trim()
     : "Utilisateur";
-  const initials = currentUser?.avatar || getInitials(currentUser?.first_name || currentUser?.nom, currentUser?.last_name);
+  const initials =
+    currentUser?.avatar ||
+    getInitials(currentUser?.first_name || currentUser?.nom, currentUser?.last_name);
 
   return (
     <Sidebar
@@ -185,18 +187,18 @@ export function DesktopSidebar() {
               <img
                 src={data.ecoleConfig.logo}
                 alt="Logo établissement"
-                className="w-8 h-8 rounded-[6px] object-contain border border-[#E5E7EB] bg-white shrink-0"
+                className="w-8 h-8 rounded-[6px] object-contain border border-[var(--border-hairline)] bg-[var(--bg-surface)] shrink-0"
               />
             ) : (
-              <div className="w-8 h-8 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
-                <School className="w-4 h-4" aria-hidden="true" />
+              <div className="w-8 h-8 rounded-[6px] bg-[var(--brand-tint)] border border-[var(--brand-border)] text-[var(--brand-text)] flex items-center justify-center shrink-0">
+                <School className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
               </div>
             )}
             <div className="min-w-0">
-              <div className="text-[13px] font-semibold text-[#111827] truncate leading-tight">
+              <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-tight">
                 {(data?.ecoleConfig || {}).nom || "Gestion Scolaire"}
               </div>
-              <div className="text-[11px] text-[#6B7280] tabular-nums truncate">
+              <div className="text-[11px] text-[var(--text-muted)] tabular-nums truncate">
                 {(data?.ecoleConfig || {}).annee_courante}
               </div>
             </div>
@@ -207,16 +209,16 @@ export function DesktopSidebar() {
             onClick={() => setCurrentView("landing")}
             title="Vitrine de l'école"
             aria-label="Ouvrir la page d'accueil de l'école"
-            className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors shrink-0 cursor-pointer"
+            className="w-8 h-8 rounded-[6px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors shrink-0 cursor-pointer"
           >
-            <Globe className="w-4 h-4" aria-hidden="true" />
+            <Globe className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       }
       footer={
         <div className="space-y-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[12px] font-semibold flex items-center justify-center shrink-0 overflow-hidden">
+            <div className="w-8 h-8 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] text-[12px] font-semibold flex items-center justify-center shrink-0 overflow-hidden">
               {currentUser?.photo ? (
                 <img src={currentUser.photo} alt={userName} className="w-full h-full object-cover" />
               ) : (
@@ -224,31 +226,31 @@ export function DesktopSidebar() {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-medium text-[#111827] truncate">
+              <div className="text-[13px] font-medium text-[var(--text-primary)] truncate">
                 {userName}
               </div>
-              <div className="text-[12px] text-[#6B7280] truncate">
+              <div className="text-[12px] text-[var(--text-muted)] truncate">
                 {currentUser?.role || "Session active"}
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 pt-2 border-t border-[#E5E7EB]">
+          <div className="flex items-center gap-1.5 pt-2 border-t border-[var(--border-hairline)]">
             <button
               type="button"
               onClick={() => setCurrentView("login")}
-              className="flex-1 h-8 px-2.5 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[12px] font-medium text-[#374151] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="flex-1 h-8 px-2.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] text-[12px] font-medium text-[var(--text-secondary)] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Lock className="w-3.5 h-3.5 text-[#6B7280]" aria-hidden="true" />
-              <span>Changer de compte</span>
+              <Lock className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="truncate">Changer de compte</span>
             </button>
             <button
               type="button"
               onClick={logout}
               title="Se déconnecter"
               aria-label="Se déconnecter"
-              className="h-8 w-8 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#6B7280] hover:text-[#DC2626] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="h-8 w-8 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--status-error-bg)] hover:border-[var(--status-error-border)] text-[var(--text-muted)] hover:text-[var(--status-error-text)] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
-              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <LogOut className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </div>

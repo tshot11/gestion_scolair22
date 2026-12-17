@@ -24,6 +24,7 @@ import {
   Input,
   Select,
   RequiredFieldsNotice,
+  SensitiveValue,
 } from "../ui";
 import { formatDateFR, formatMoney, getInitials } from "../../utils/format";
 import {
@@ -220,14 +221,25 @@ export function FinanceView() {
       montant: String(fee.montant ?? ""),
       devise: fee.devise || "USD",
       periode: fee.periode || "",
-      cible_type: fee.cible_type || (fee.classe_id ? "classe" : fee.eleve_ids?.length ? "eleves" : fee.niveau && fee.niveau !== "tous" ? "niveau" : "tous"),
+      cible_type:
+        fee.cible_type ||
+        (fee.classe_id
+          ? "classe"
+          : fee.eleve_ids?.length
+          ? "eleves"
+          : fee.niveau && fee.niveau !== "tous"
+          ? "niveau"
+          : "tous"),
       niveau: fee.niveau || "tous",
       classe_id: fee.classe_id ? String(fee.classe_id) : "",
       eleve_ids: Array.isArray(fee.eleve_ids) ? fee.eleve_ids.map(Number) : [],
       date_echeance: fee.date_echeance || "",
       equipement_id: fee.equipement_id ? String(fee.equipement_id) : "",
       quantite: Number(fee.quantite) || 1,
-      prix_unitaire: fee.prix_unitaire !== undefined && fee.prix_unitaire !== null ? String(fee.prix_unitaire) : "",
+      prix_unitaire:
+        fee.prix_unitaire !== undefined && fee.prix_unitaire !== null
+          ? String(fee.prix_unitaire)
+          : "",
     });
     setShowQuickEquip(false);
     setStudentSearchFee("");
@@ -442,9 +454,9 @@ export function FinanceView() {
       sortable: true,
       render: (f) => (
         <div className="min-w-0">
-          <div className="text-[14px] font-medium text-[#111827] truncate">{f.nom}</div>
+          <div className="text-[14px] font-medium text-[var(--text-primary)] truncate">{f.nom}</div>
           {f.type === "Achat / Équipement" && f.equipement_nom && (
-            <div className="text-[12px] text-[#6B7280] tabular-nums">
+            <div className="text-[12px] text-[var(--text-muted)] tabular-nums">
               {f.equipement_nom} · Qté {f.quantite || 1} ×{" "}
               {formatMoney(f.prix_unitaire || 0, f.devise || "USD")}
             </div>
@@ -475,8 +487,8 @@ export function FinanceView() {
       label: "Période & Public",
       render: (f) => (
         <div>
-          <div className="text-[13px] text-[#111827]">{f.periode || "Annuel"}</div>
-          <div className="text-[12px] text-[#6B7280]">{getCibleLabel(f)}</div>
+          <div className="text-[13px] text-[var(--text-primary)]">{f.periode || "Annuel"}</div>
+          <div className="text-[12px] text-[var(--text-muted)]">{getCibleLabel(f)}</div>
         </div>
       ),
     },
@@ -485,7 +497,7 @@ export function FinanceView() {
       label: "Échéance",
       sortable: true,
       render: (f) => (
-        <span className="text-[13px] text-[#6B7280] tabular-nums">
+        <span className="text-[13px] text-[var(--text-muted)] tabular-nums">
           {f.date_echeance ? formatDateFR(f.date_echeance) : "—"}
         </span>
       ),
@@ -497,9 +509,13 @@ export function FinanceView() {
       numeric: true,
       sortable: true,
       render: (f) => (
-        <span className="text-[14px] font-semibold text-[#111827] tabular-nums">
-          {formatMoney(f.montant, f.devise || "CDF")}
-        </span>
+        <SensitiveValue
+          value={formatMoney(f.montant, f.devise || "CDF")}
+          type="amount"
+          storageKey={`fin_fee_${f.id}`}
+          label={`le montant de ${f.nom}`}
+          className="text-[14px] font-semibold text-[var(--text-primary)]"
+        />
       ),
     },
     {
@@ -516,18 +532,18 @@ export function FinanceView() {
             title="Modifier ce frais"
             aria-label={`Modifier ${f.nom}`}
             onClick={() => handleOpenEditFee(f)}
-            className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[#6B7280] hover:text-[#1D4ED8] hover:bg-[#EFF6FF] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--brand-text)] hover:bg-[var(--brand-tint)] transition-colors cursor-pointer"
           >
-            <Pencil className="w-4 h-4" aria-hidden="true" />
+            <Pencil className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </button>
           <button
             type="button"
             title="Supprimer ce frais"
             aria-label={`Supprimer ${f.nom}`}
             onClick={() => setFeeToDelete(f)}
-            className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[#6B7280] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)] transition-colors cursor-pointer"
           >
-            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <Trash2 className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       ),
@@ -541,12 +557,14 @@ export function FinanceView() {
       sortable: true,
       render: (p) => (
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[12px] font-semibold flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] text-[12px] font-semibold flex items-center justify-center shrink-0">
             {p._eleve ? getInitials(p._eleve.prenom, p._eleve.nom) : "EL"}
           </div>
           <div className="min-w-0">
-            <div className="text-[14px] font-medium text-[#111827] truncate">{p._fullName}</div>
-            <div className="text-[12px] text-[#6B7280] font-mono tabular-nums">
+            <div className="text-[14px] font-medium text-[var(--text-primary)] truncate">
+              {p._fullName}
+            </div>
+            <div className="text-[12px] text-[var(--text-muted)] font-mono tabular-nums">
               {p.reference || `REC-${p.id}`}
             </div>
           </div>
@@ -559,8 +577,8 @@ export function FinanceView() {
       sortable: true,
       render: (p) => (
         <div>
-          <div className="text-[14px] text-[#111827]">{p._motif}</div>
-          <div className="text-[12px] text-[#6B7280]">{p.mode || "Caisse"}</div>
+          <div className="text-[14px] text-[var(--text-primary)]">{p._motif}</div>
+          <div className="text-[12px] text-[var(--text-muted)]">{p.mode || "Caisse"}</div>
         </div>
       ),
     },
@@ -569,7 +587,7 @@ export function FinanceView() {
       label: "Date",
       sortable: true,
       render: (p) => (
-        <span className="text-[13px] text-[#6B7280] tabular-nums">
+        <span className="text-[13px] text-[var(--text-muted)] tabular-nums">
           {formatDateFR(p._dateStr)}
         </span>
       ),
@@ -581,9 +599,13 @@ export function FinanceView() {
       numeric: true,
       sortable: true,
       render: (p) => (
-        <span className="text-[14px] font-semibold text-[#111827] tabular-nums">
-          {formatMoney(p._amount, p._currency)}
-        </span>
+        <SensitiveValue
+          value={formatMoney(p._amount, p._currency)}
+          type="amount"
+          storageKey={`fin_pay_${p.id}`}
+          label="le montant du paiement"
+          className="text-[14px] font-semibold text-[var(--text-primary)]"
+        />
       ),
     },
     {
@@ -616,18 +638,18 @@ export function FinanceView() {
               setSelectedPaiementId(p.id);
               setCurrentView("recu");
             }}
-            className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[#6B7280] hover:text-[#1D4ED8] hover:bg-[#EFF6FF] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--brand-text)] hover:bg-[var(--brand-tint)] transition-colors cursor-pointer"
           >
-            <FileText className="w-4 h-4" aria-hidden="true" />
+            <FileText className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </button>
           <button
             type="button"
             title="Supprimer ce paiement"
             aria-label={`Supprimer paiement ${p.reference || p.id}`}
             onClick={() => setPaymentToDelete(p)}
-            className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[#6B7280] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)] transition-colors cursor-pointer"
           >
-            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <Trash2 className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       ),
@@ -646,13 +668,13 @@ export function FinanceView() {
   }, [eleves, studentSearchFee]);
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+    <div className="space-y-6">
       <PageHeader
         showBack={false}
         title="Finances, frais et paiements"
         subtitle="Configuration des frais scolaires, facturation d'équipements et suivi des encaissements."
         action={
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-3">
             <Button variant="secondary" icon={Plus} onClick={handleOpenCreateFee}>
               Ajouter un frais
             </Button>
@@ -663,32 +685,54 @@ export function FinanceView() {
         }
       />
 
-      {/* Computed Summary Bar (strictly from Firestore records) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          label="Total attendu (estimé)"
-          value={formatMoney(summary.totalAttenduCDF, "CDF")}
-          subvalue={`${frais.length} frais sur ${eleves.length} élève(s)`}
-          icon={FileText}
-        />
-        <StatCard
-          label="Total encaissé"
-          value={formatMoney(summary.totalEncaisseCDF, "CDF")}
-          subvalue={`${normalizedPayments.filter((p) => isConfirmedPayment(p)).length} paiement(s) confirmé(s)`}
-          icon={Wallet}
-        />
-        <StatCard
-          label="Solde restant à recouvrer"
-          value={formatMoney(summary.totalRestantCDF, "CDF")}
-          subvalue="Différence réel - attendu"
-          icon={Clock}
-        />
-        <StatCard
-          label="Montants en retard"
-          value={formatMoney(summary.totalEnRetardCDF, "CDF")}
-          subvalue={`${summary.overdueFeesCount} échéance(s) dépassée(s)`}
-          icon={AlertCircle}
-        />
+      {/* Computed Summary Bar in 12-column equal height grid (masked by default) */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+        <div className="md:col-span-6 xl:col-span-3">
+          <StatCard
+            label="Total attendu (estimé)"
+            value={formatMoney(summary.totalAttenduCDF, "CDF")}
+            subvalue={`${frais.length} frais sur ${eleves.length} élève(s)`}
+            icon={FileText}
+            sensitive
+            sensitiveType="amount"
+            maskKey="fin_expected"
+          />
+        </div>
+        <div className="md:col-span-6 xl:col-span-3">
+          <StatCard
+            label="Total encaissé"
+            value={formatMoney(summary.totalEncaisseCDF, "CDF")}
+            subvalue={`${
+              normalizedPayments.filter((p) => isConfirmedPayment(p)).length
+            } paiement(s) confirmé(s)`}
+            icon={Wallet}
+            sensitive
+            sensitiveType="amount"
+            maskKey="fin_collected"
+          />
+        </div>
+        <div className="md:col-span-6 xl:col-span-3">
+          <StatCard
+            label="Solde restant à recouvrer"
+            value={formatMoney(summary.totalRestantCDF, "CDF")}
+            subvalue="Différence réel - attendu"
+            icon={Clock}
+            sensitive
+            sensitiveType="amount"
+            maskKey="fin_remaining"
+          />
+        </div>
+        <div className="md:col-span-6 xl:col-span-3">
+          <StatCard
+            label="Montants en retard"
+            value={formatMoney(summary.totalEnRetardCDF, "CDF")}
+            subvalue={`${summary.overdueFeesCount} échéance(s) dépassée(s)`}
+            icon={AlertCircle}
+            sensitive
+            sensitiveType="amount"
+            maskKey="fin_overdue"
+          />
+        </div>
       </div>
 
       <Tabs
@@ -796,23 +840,23 @@ export function FinanceView() {
           </div>
 
           {feeForm.type === "Achat / Équipement" && (
-            <div className="p-3.5 rounded-[8px] border border-[#E5E7EB] bg-[#F9FAFB] space-y-3">
+            <div className="p-3.5 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-[13px] font-medium text-[#111827]">
-                  <Package className="w-4 h-4 text-[#1D4ED8]" aria-hidden="true" />
+                <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--text-primary)]">
+                  <Package className="w-[18px] h-[18px] text-[var(--brand-text)]" strokeWidth={1.75} aria-hidden="true" />
                   <span>Sélection de l&apos;équipement</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowQuickEquip((v) => !v)}
-                  className="text-[12px] font-medium text-[#1D4ED8] hover:underline cursor-pointer"
+                  className="text-[12px] font-medium text-[var(--brand-text)] hover:underline cursor-pointer"
                 >
                   {showQuickEquip ? "Fermer" : "+ Nouvel équipement"}
                 </button>
               </div>
 
               {showQuickEquip && (
-                <div className="p-3 bg-white border border-[#E5E7EB] rounded-[6px] space-y-3">
+                <div className="p-3 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[6px] space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <Input
                       label="Nom"
@@ -895,7 +939,7 @@ export function FinanceView() {
                       ? formatMoney(feeForm.montant, feeForm.devise || "USD")
                       : "0"
                   }
-                  className="bg-white font-semibold tabular-nums"
+                  className="bg-[var(--bg-surface)] font-semibold tabular-nums"
                 />
               </div>
             </div>
@@ -979,9 +1023,9 @@ export function FinanceView() {
           )}
 
           {feeForm.cible_type === "eleves" && (
-            <div className="border border-[#E5E7EB] rounded-[6px] p-3 space-y-2 bg-[#F9FAFB]">
+            <div className="border border-[var(--border-hairline)] rounded-[6px] p-3 space-y-2 bg-[var(--bg-subtle)]">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-medium text-[#374151]">
+                <span className="text-[12px] font-medium text-[var(--text-secondary)]">
                   Élèves sélectionnés ({feeForm.eleve_ids.length})
                 </span>
                 <input
@@ -989,42 +1033,48 @@ export function FinanceView() {
                   value={studentSearchFee}
                   onChange={(e) => setStudentSearchFee(e.target.value)}
                   placeholder="Filtrer..."
-                  className="h-7 px-2.5 text-[12px] bg-white border border-[#E5E7EB] rounded-[4px]"
+                  className="h-7 px-2.5 text-[12px] bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[4px]"
                 />
               </div>
-              <div className="max-h-36 overflow-y-auto divide-y divide-[#E5E7EB] bg-white border border-[#E5E7EB] rounded-[4px]">
+              <div className="max-h-36 overflow-y-auto divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[4px]">
                 {filteredStudentsForFee.map((el) => (
                   <label
                     key={el.id}
-                    className="flex items-center gap-2.5 px-3 py-1.5 text-[13px] cursor-pointer hover:bg-[#F9FAFB]"
+                    className="flex items-center gap-2.5 px-3 py-1.5 text-[13px] cursor-pointer hover:bg-[var(--bg-hover)]"
                   >
                     <input
                       type="checkbox"
                       checked={feeForm.eleve_ids.includes(Number(el.id))}
                       onChange={() => handleToggleStudentTarget(el.id)}
-                      className="w-4 h-4 rounded border-[#D1D5DB] text-[#1D4ED8]"
+                      className="w-4 h-4 rounded border-[var(--border-strong)] accent-[var(--brand-primary)]"
                     />
-                    <span className="text-[#111827] truncate">
+                    <span className="text-[var(--text-primary)] truncate">
                       {el.nom} {el.prenom}
                     </span>
-                    <span className="text-[11px] text-[#6B7280] font-mono ml-auto">
+                    <span className="text-[11px] text-[var(--text-muted)] font-mono ml-auto">
                       {el.matricule || el.id}
                     </span>
                   </label>
                 ))}
                 {filteredStudentsForFee.length === 0 && (
-                  <p className="text-[12px] text-[#6B7280] p-3 text-center">Aucun élève trouvé.</p>
+                  <p className="text-[12px] text-[var(--text-muted)] p-3 text-center">
+                    Aucun élève trouvé.
+                  </p>
                 )}
               </div>
             </div>
           )}
 
-          <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between gap-3">
             <Button type="button" variant="secondary" onClick={() => setIsFeeModalOpen(false)}>
               Annuler
             </Button>
             <Button type="submit" variant="primary" loading={isSaving} disabled={isSaving}>
-              {isSaving ? "Enregistrement..." : feeForm.id ? "Enregistrer les modifications" : "Enregistrer le frais"}
+              {isSaving
+                ? "Enregistrement..."
+                : feeForm.id
+                ? "Enregistrer les modifications"
+                : "Enregistrer le frais"}
             </Button>
           </div>
         </form>
@@ -1123,7 +1173,7 @@ export function FinanceView() {
             ]}
           />
 
-          <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between gap-3">
             <Button
               type="button"
               variant="secondary"

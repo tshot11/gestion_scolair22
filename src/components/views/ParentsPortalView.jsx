@@ -27,6 +27,7 @@ import {
   EmptyState,
   Badge,
   RequiredFieldsNotice,
+  SensitiveValue,
 } from "../ui";
 import { formatDateFR, formatMoney } from "../../utils/format";
 import { isConfirmedPayment } from "../../utils/fees";
@@ -155,11 +156,7 @@ export function ParentsPortalView() {
       }
 
       setInitiatedTx(result);
-      if (result.checkoutUrl && !result.requiresConfirmation) {
-        setPaymentStep("pending_confirm");
-      } else {
-        setPaymentStep("pending_confirm");
-      }
+      setPaymentStep("pending_confirm");
       showToast("Transaction initialisée. Veuillez confirmer le règlement.", "info");
     } catch (error) {
       console.error("Erreur paiement en ligne:", error);
@@ -192,7 +189,6 @@ export function ParentsPortalView() {
         throw new Error(result.error || "Confirmation du paiement refusée.");
       }
 
-      // Sync confirmed payment into AppContext + Firestore client state immediately
       await addPaiement(result.payment);
       setPaymentStep("done");
       showToast("Paiement confirmé et enregistré ! Le solde de l'élève a été mis à jour.");
@@ -237,7 +233,7 @@ export function ParentsPortalView() {
         title="Espace Tuteurs & Parents"
         subtitle="Consultez la situation scolaire, le solde des frais et effectuez vos paiements en ligne."
         action={
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-3">
             {parentChildren.length > 1 && (
               <Select
                 aria-label="Sélectionner un enfant"
@@ -258,14 +254,14 @@ export function ParentsPortalView() {
       />
 
       {activeMeetings.length > 0 && (
-        <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[#BFDBFE] bg-[#EFF6FF]">
+        <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[var(--brand-border)] bg-[var(--brand-tint)]">
           <div className="flex items-center gap-3">
-            <Video className="w-5 h-5 text-[#1D4ED8] shrink-0" aria-hidden="true" />
+            <Video className="w-[22px] h-[22px] text-[var(--brand-text)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <div>
-              <div className="text-[14px] font-semibold text-[#111827]">
+              <div className="text-[14px] font-semibold text-[var(--text-primary)]">
                 Réunion ou cours en direct disponible
               </div>
-              <div className="text-[13px] text-[#374151]">{activeMeetings[0].title}</div>
+              <div className="text-[13px] text-[var(--text-secondary)]">{activeMeetings[0].title}</div>
             </div>
           </div>
           <Button variant="primary" size="sm" onClick={() => setCurrentView("visio")}>
@@ -274,26 +270,43 @@ export function ParentsPortalView() {
         </Card>
       )}
 
-      {/* Financial summary KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard
-          label="Total des frais dus"
-          value={formatMoney(totalFraisTheoriques, "CDF")}
-          subvalue={`${applicableFees.length} frais applicable(s)`}
-          icon={FileText}
-        />
-        <StatCard
-          label="Total payé"
-          value={formatMoney(totalFraisPayes, "CDF")}
-          subvalue={`${childPayments.filter((p) => isConfirmedPayment(p)).length} paiement(s) validé(s)`}
-          icon={CheckCircle2}
-        />
-        <StatCard
-          label="Solde restant"
-          value={formatMoney(soldeRestant, "CDF")}
-          subvalue={soldeRestant === 0 ? "Compte soldé" : "À régler"}
-          icon={Wallet}
-        />
+      {/* Financial summary KPIs in 12-col equal height grid */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+        <div className="md:col-span-4">
+          <StatCard
+            label="Total des frais dus"
+            value={formatMoney(totalFraisTheoriques, "CDF")}
+            subvalue={`${applicableFees.length} frais applicable(s)`}
+            icon={FileText}
+            sensitive
+            sensitiveType="amount"
+            maskKey={`par_due_${eleve.id}`}
+          />
+        </div>
+        <div className="md:col-span-4">
+          <StatCard
+            label="Total payé"
+            value={formatMoney(totalFraisPayes, "CDF")}
+            subvalue={`${
+              childPayments.filter((p) => isConfirmedPayment(p)).length
+            } paiement(s) validé(s)`}
+            icon={CheckCircle2}
+            sensitive
+            sensitiveType="amount"
+            maskKey={`par_paid_${eleve.id}`}
+          />
+        </div>
+        <div className="md:col-span-4">
+          <StatCard
+            label="Solde restant"
+            value={formatMoney(soldeRestant, "CDF")}
+            subvalue={soldeRestant === 0 ? "Compte soldé" : "À régler"}
+            icon={Wallet}
+            sensitive
+            sensitiveType="amount"
+            maskKey={`par_bal_${eleve.id}`}
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -328,14 +341,16 @@ export function ParentsPortalView() {
                       setSelectedEleveId(eleve.id);
                       setCurrentView(item.view);
                     }}
-                    className="text-left p-3.5 rounded-[8px] bg-white border border-[#E5E7EB] hover:border-[#D1D5DB] hover:bg-[#F9FAFB] transition-colors cursor-pointer space-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                    className="text-left p-3.5 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer space-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
                   >
-                    <div className="w-8 h-8 rounded-[6px] bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] flex items-center justify-center">
-                      <Icon className="w-4 h-4" aria-hidden="true" />
+                    <div className="w-8 h-8 rounded-[6px] bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center">
+                      <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                     </div>
                     <div>
-                      <div className="text-[13px] font-medium text-[#111827]">{item.label}</div>
-                      <div className="text-[12px] text-[#6B7280]">{item.desc}</div>
+                      <div className="text-[13px] font-medium text-[var(--text-primary)]">
+                        {item.label}
+                      </div>
+                      <div className="text-[12px] text-[var(--text-muted)]">{item.desc}</div>
                     </div>
                   </button>
                 );
@@ -352,30 +367,36 @@ export function ParentsPortalView() {
               subtitle="Cliquez sur Payer pour régler un frais par carte bancaire ou Mobile Money."
             />
             {applicableFees.length === 0 ? (
-              <p className="text-[13px] text-[#6B7280] py-4 text-center">
+              <p className="text-[13px] text-[var(--text-muted)] py-4 text-center">
                 Aucun frais assigné à cet élève pour le moment.
               </p>
             ) : (
-              <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB]">
+              <div className="divide-y divide-[var(--border-hairline)] border border-[var(--border-hairline)]">
                 {applicableFees.map((fee) => (
                   <div
                     key={fee.id}
-                    className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white hover:bg-[#F9FAFB]"
+                    className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)] transition-colors"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[14px] font-medium text-[#111827]">{fee.nom}</span>
+                        <span className="text-[14px] font-medium text-[var(--text-primary)]">
+                          {fee.nom}
+                        </span>
                         <Badge variant="neutral">{fee.type}</Badge>
                       </div>
-                      <div className="text-[12px] text-[#6B7280] mt-0.5 tabular-nums">
+                      <div className="text-[12px] text-[var(--text-muted)] mt-0.5 tabular-nums">
                         {fee.periode || "Annuel"}
                         {fee.date_echeance ? ` · Échéance : ${formatDateFR(fee.date_echeance)}` : ""}
                       </div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-[14px] font-semibold text-[#111827] tabular-nums">
-                        {formatMoney(fee.montant, fee.devise || "CDF")}
-                      </span>
+                      <SensitiveValue
+                        value={formatMoney(fee.montant, fee.devise || "CDF")}
+                        type="amount"
+                        storageKey={`par_fee_${fee.id}`}
+                        label={`le montant de ${fee.nom}`}
+                        className="text-[14px] font-semibold text-[var(--text-primary)]"
+                      />
                       <Button
                         variant="secondary"
                         size="sm"
@@ -398,35 +419,53 @@ export function ParentsPortalView() {
               subtitle="Paiements effectués en caisse ou en ligne avec quittances."
             />
             {childPayments.length === 0 ? (
-              <p className="text-[13px] text-[#6B7280] py-4 text-center">
+              <p className="text-[13px] text-[var(--text-muted)] py-4 text-center">
                 Aucun paiement enregistré pour cet élève.
               </p>
             ) : (
-              <div className="border border-[#E5E7EB] overflow-x-auto">
+              <div className="border border-[var(--border-hairline)] overflow-x-auto">
                 <table className="w-full border-collapse text-left">
-                  <thead className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
+                  <thead className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)]">
                     <tr>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">Référence</th>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">Frais / Mode</th>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280] text-right">Montant</th>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280]">Statut</th>
-                      <th className="h-9 px-3 text-[12px] font-medium text-[#6B7280] text-right">Reçu</th>
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">
+                        Référence
+                      </th>
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">
+                        Frais / Mode
+                      </th>
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)] text-right">
+                        Montant
+                      </th>
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)]">
+                        Statut
+                      </th>
+                      <th className="h-9 px-3 text-[12px] font-medium text-[var(--text-muted)] text-right">
+                        Reçu
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E5E7EB]">
+                  <tbody className="divide-y divide-[var(--border-hairline)]">
                     {childPayments.map((p) => (
-                      <tr key={p.id} className="hover:bg-[#F9FAFB]">
-                        <td className="px-3 py-2.5 text-[12px] font-mono text-[#111827] tabular-nums">
+                      <tr key={p.id} className="hover:bg-[var(--bg-hover)] transition-colors">
+                        <td className="px-3 py-2.5 text-[12px] font-mono text-[var(--text-primary)] tabular-nums">
                           {p.reference || `REC-${p.id}`}
                         </td>
                         <td className="px-3 py-2.5">
-                          <div className="text-[13px] font-medium text-[#111827]">{p.frais_nom}</div>
-                          <div className="text-[11px] text-[#6B7280]">
+                          <div className="text-[13px] font-medium text-[var(--text-primary)]">
+                            {p.frais_nom}
+                          </div>
+                          <div className="text-[11px] text-[var(--text-muted)]">
                             {p.mode} · {formatDateFR(p.date_paiement)}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-[13px] font-semibold text-[#111827] text-right tabular-nums">
-                          {formatMoney(p.montant_paye, p.devise || "CDF")}
+                        <td className="px-3 py-2.5 text-right">
+                          <SensitiveValue
+                            value={formatMoney(p.montant_paye, p.devise || "CDF")}
+                            type="amount"
+                            storageKey={`par_pay_${p.id}`}
+                            label="le montant payé"
+                            className="text-[13px] font-semibold text-[var(--text-primary)]"
+                          />
                         </td>
                         <td className="px-3 py-2.5">
                           <Badge variant={isConfirmedPayment(p) ? "success" : "warning"}>
@@ -442,9 +481,9 @@ export function ParentsPortalView() {
                               setSelectedPaiementId(p.id);
                               setCurrentView("recu");
                             }}
-                            className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[#6B7280] hover:text-[#1D4ED8] hover:bg-[#EFF6FF] cursor-pointer"
+                            className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--brand-text)] hover:bg-[var(--brand-tint)] cursor-pointer transition-colors"
                           >
-                            <FileText className="w-4 h-4" aria-hidden="true" />
+                            <FileText className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                           </button>
                         </td>
                       </tr>
@@ -462,7 +501,7 @@ export function ParentsPortalView() {
         isOpen={isPayModalOpen}
         onClose={() => setIsPayModalOpen(false)}
         title="Paiement scolaire en ligne"
-        subtitle={`Élève : ${eleve.nom} ${eleve.prenom} (${eleve.matricule || eleve.id})`}
+        subtitle={`Élève : ${eleve.nom} ${eleve.prenom}`}
         size="md"
       >
         {paymentStep === "form" && (
@@ -474,7 +513,9 @@ export function ParentsPortalView() {
                 label="Frais à régler"
                 value={payForm.frais_id}
                 onChange={(e) => {
-                  const f = applicableFees.find((item) => String(item.id) === String(e.target.value));
+                  const f = applicableFees.find(
+                    (item) => String(item.id) === String(e.target.value)
+                  );
                   setPayForm((prev) => ({
                     ...prev,
                     frais_id: e.target.value,
@@ -523,8 +564,9 @@ export function ParentsPortalView() {
             </div>
 
             <div className="space-y-2">
-              <span className="block text-[12px] font-medium text-[#374151]">
-                Choisissez votre moyen de paiement <span className="text-[#DC2626]">*</span>
+              <span className="block text-[12px] font-medium text-[var(--text-secondary)]">
+                Choisissez votre moyen de paiement{" "}
+                <span className="text-[var(--status-error-text)]">*</span>
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
@@ -532,19 +574,24 @@ export function ParentsPortalView() {
                   onClick={() => setPayForm({ ...payForm, method: "mobile_money" })}
                   className={`p-3 rounded-[8px] border text-left transition-colors cursor-pointer flex items-center gap-3 ${
                     payForm.method === "mobile_money"
-                      ? "border-[#1D4ED8] bg-[#EFF6FF]"
-                      : "border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]"
+                      ? "border-[var(--brand-primary)] bg-[var(--brand-tint)]"
+                      : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)]"
                   }`}
                 >
                   <Smartphone
-                    className={`w-5 h-5 shrink-0 ${
-                      payForm.method === "mobile_money" ? "text-[#1D4ED8]" : "text-[#6B7280]"
+                    className={`w-[22px] h-[22px] shrink-0 ${
+                      payForm.method === "mobile_money"
+                        ? "text-[var(--brand-text)]"
+                        : "text-[var(--text-muted)]"
                     }`}
+                    strokeWidth={1.75}
                     aria-hidden="true"
                   />
                   <div>
-                    <div className="text-[13px] font-semibold text-[#111827]">Mobile Money</div>
-                    <div className="text-[11px] text-[#6B7280]">M-Pesa, Airtel, Orange</div>
+                    <div className="text-[13px] font-semibold text-[var(--text-primary)]">
+                      Mobile Money
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)]">M-Pesa, Airtel, Orange</div>
                   </div>
                 </button>
 
@@ -553,26 +600,33 @@ export function ParentsPortalView() {
                   onClick={() => setPayForm({ ...payForm, method: "card" })}
                   className={`p-3 rounded-[8px] border text-left transition-colors cursor-pointer flex items-center gap-3 ${
                     payForm.method === "card"
-                      ? "border-[#1D4ED8] bg-[#EFF6FF]"
-                      : "border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]"
+                      ? "border-[var(--brand-primary)] bg-[var(--brand-tint)]"
+                      : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)]"
                   }`}
                 >
                   <CreditCard
-                    className={`w-5 h-5 shrink-0 ${
-                      payForm.method === "card" ? "text-[#1D4ED8]" : "text-[#6B7280]"
+                    className={`w-[22px] h-[22px] shrink-0 ${
+                      payForm.method === "card"
+                        ? "text-[var(--brand-text)]"
+                        : "text-[var(--text-muted)]"
                     }`}
+                    strokeWidth={1.75}
                     aria-hidden="true"
                   />
                   <div>
-                    <div className="text-[13px] font-semibold text-[#111827]">Carte bancaire</div>
-                    <div className="text-[11px] text-[#6B7280]">Visa / Mastercard (Stripe)</div>
+                    <div className="text-[13px] font-semibold text-[var(--text-primary)]">
+                      Carte bancaire
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)]">
+                      Visa / Mastercard (Stripe)
+                    </div>
                   </div>
                 </button>
               </div>
             </div>
 
             {payForm.method === "mobile_money" && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
                 <Select
                   label="Opérateur"
                   value={payForm.operator}
@@ -595,12 +649,16 @@ export function ParentsPortalView() {
               </div>
             )}
 
-            <div className="flex items-center gap-2 text-[12px] text-[#6B7280] bg-[#F9FAFB] px-3 py-2 rounded-[6px] border border-[#E5E7EB]">
-              <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-[12px] text-[var(--text-muted)] bg-[var(--bg-subtle)] px-3 py-2 rounded-[6px] border border-[var(--border-hairline)]">
+              <ShieldCheck
+                className="w-[18px] h-[18px] text-[var(--status-success-text)] shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
               <span>Transaction sécurisée traitée exclusivement côté serveur.</span>
             </div>
 
-            <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+            <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between gap-3">
               <Button type="button" variant="secondary" onClick={() => setIsPayModalOpen(false)}>
                 Annuler
               </Button>
@@ -618,44 +676,44 @@ export function ParentsPortalView() {
 
         {paymentStep === "pending_confirm" && initiatedTx && (
           <div className="space-y-4">
-            <div className="p-4 rounded-[8px] bg-[#EFF6FF] border border-[#BFDBFE] space-y-2">
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#1E40AF]">
-                <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <div className="p-4 rounded-[8px] bg-[var(--brand-tint)] border border-[var(--brand-border)] space-y-2">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--brand-text-strong)]">
+                <Clock className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Transaction en attente de validation</span>
               </div>
-              <p className="text-[13px] text-[#1E3A8A]">
+              <p className="text-[13px] text-[var(--text-primary)]">
                 Référence : <strong className="font-mono">{initiatedTx.reference}</strong> ·{" "}
                 {initiatedTx.provider}
               </p>
-              <p className="text-[13px] text-[#1E3A8A] tabular-nums">
-                Montant :{" "}
-                <strong>{formatMoney(payForm.montant, payForm.devise)}</strong>
+              <p className="text-[13px] text-[var(--text-primary)] tabular-nums">
+                Montant : <strong>{formatMoney(payForm.montant, payForm.devise)}</strong>
               </p>
             </div>
 
             {initiatedTx.checkoutUrl ? (
               <div className="space-y-2">
-                <p className="text-[13px] text-[#374151]">
-                  Ouvrez le portail de paiement du prestataire, puis cliquez sur « Vérifier et finaliser ».
+                <p className="text-[13px] text-[var(--text-secondary)]">
+                  Ouvrez le portail de paiement du prestataire, puis cliquez sur « Vérifier et
+                  finaliser ».
                 </p>
                 <a
                   href={initiatedTx.checkoutUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center w-full h-10 px-4 rounded-[6px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[14px] font-medium transition-colors"
+                  className="inline-flex items-center justify-center w-full h-10 px-4 rounded-[6px] bg-[var(--brand-primary)] hover:bg-[var(--brand-hover)] text-[var(--brand-on-primary)] text-[14px] font-medium transition-colors"
                 >
                   Ouvrir la page de paiement ({initiatedTx.provider})
                 </a>
               </div>
             ) : (
-              <p className="text-[13px] text-[#374151]">
+              <p className="text-[13px] text-[var(--text-secondary)]">
                 {payForm.method === "mobile_money"
                   ? `Une demande de débit a été préparée sur ${payForm.operator} (${payForm.phone}). Confirmez la validation serveur ci-dessous pour enregistrer le paiement et mettre à jour le solde.`
                   : "Session carte bancaire prête côté serveur. Confirmez la validation pour enregistrer le règlement et générer votre quittance."}
               </p>
             )}
 
-            <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+            <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between gap-3">
               <Button
                 type="button"
                 variant="secondary"
@@ -672,7 +730,9 @@ export function ParentsPortalView() {
                 disabled={paymentSubmitting}
                 onClick={handleConfirmOnlinePayment}
               >
-                {paymentSubmitting ? "Validation en cours..." : "Confirmer et valider le paiement"}
+                {paymentSubmitting
+                  ? "Validation en cours..."
+                  : "Confirmer et valider le paiement"}
               </Button>
             </div>
           </div>
@@ -680,16 +740,16 @@ export function ParentsPortalView() {
 
         {paymentStep === "done" && (
           <div className="space-y-4 text-center py-4">
-            <div className="w-12 h-12 rounded-full bg-[#ECFDF5] text-[#059669] mx-auto flex items-center justify-center">
-              <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+            <div className="w-12 h-12 rounded-full bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[var(--status-success-text)] mx-auto flex items-center justify-center">
+              <CheckCircle2 className="w-[22px] h-[22px]" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div>
-              <h4 className="text-[16px] font-semibold text-[#111827]">
+              <h4 className="text-[16px] font-semibold text-[var(--text-primary)]">
                 Paiement confirmé avec succès
               </h4>
-              <p className="text-[13px] text-[#6B7280] mt-1">
+              <p className="text-[13px] text-[var(--text-muted)] mt-1">
                 Le règlement de{" "}
-                <strong className="text-[#111827]">
+                <strong className="text-[var(--text-primary)]">
                   {formatMoney(payForm.montant, payForm.devise)}
                 </strong>{" "}
                 a été enregistré dans la base et le solde de l&apos;élève est à jour.

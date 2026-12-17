@@ -134,6 +134,7 @@ service cloud.firestore {
         && isOptStr(data, 'adresse', 240)
         && isOptStr(data, 'telephone', 40)
         && isOptStr(data, 'email', 150)
+        && isOptStr(data, 'logo', 2048)
         && isOptStr(data, 'landingProfilePhoto', 2048)
         && isOptStr(data, 'updatedAt', 64);
     }
@@ -160,6 +161,17 @@ service cloud.firestore {
 
     function isValidGenericRecord(data) {
       return data is map && data.keys().size() >= 1 && data.keys().size() <= 60;
+    }
+
+    function isValidMedia(data) {
+      return data is map
+        && data.keys().hasAll(['id', 'dataUrl', 'mimeType'])
+        && data.keys().hasOnly(['id', 'dataUrl', 'mimeType', 'updatedAt'])
+        && isNonEmptyStr(data.id, 128)
+        && data.dataUrl is string && data.dataUrl.size() >= 10 && data.dataUrl.size() <= 900000
+        && data.dataUrl.matches('^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$')
+        && isNonEmptyStr(data.mimeType, 64)
+        && isOptStr(data, 'updatedAt', 64);
     }
 
     // 3. Blueprint & App Collections
@@ -360,6 +372,13 @@ service cloud.firestore {
       allow list: if resource.data is map;
       allow create: if isValidId(logId) && isValidGenericRecord(incoming());
       allow update, delete: if false;
+    }
+
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if false;
+      allow create, update: if isValidId(mediaId) && isValidMedia(incoming());
+      allow delete: if isValidId(mediaId);
     }
 
     match /test/{docId} {

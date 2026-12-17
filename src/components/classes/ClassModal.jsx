@@ -172,7 +172,7 @@ export function ClassModal({ isOpen, onClose, editingClass = null }) {
         <RequiredFieldsNotice />
 
         <div className="space-y-4">
-          <h3 className="text-[14px] font-semibold text-[#111827]">
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
             1. Identification et nomenclature
           </h3>
 
@@ -240,8 +240,8 @@ export function ClassModal({ isOpen, onClose, editingClass = null }) {
           </div>
         </div>
 
-        <div className="space-y-4 pt-4 border-t border-[#E5E7EB]">
-          <h3 className="text-[14px] font-semibold text-[#111827]">
+        <div className="space-y-4 pt-4 border-t border-[var(--border-hairline)]">
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
             2. Normes d&apos;effectifs et capacités
           </h3>
 
@@ -283,8 +283,8 @@ export function ClassModal({ isOpen, onClose, editingClass = null }) {
           </div>
         </div>
 
-        <div className="space-y-4 pt-4 border-t border-[#E5E7EB]">
-          <h3 className="text-[14px] font-semibold text-[#111827]">
+        <div className="space-y-4 pt-4 border-t border-[var(--border-hairline)]">
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
             3. Affectations administratives et locaux
           </h3>
 
@@ -316,8 +316,8 @@ export function ClassModal({ isOpen, onClose, editingClass = null }) {
           </div>
 
           {roomWarning && (
-            <div className="p-3 rounded-[6px] bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[13px] flex items-start gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="p-3 rounded-[6px] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] text-[var(--status-warning-text)] text-[13px] flex items-start gap-2">
+              <AlertTriangle className="w-[18px] h-[18px] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 La capacité de la salle sélectionnée ({selectedRoomObj.capacite_max} places) est
                 inférieure à la capacité maximale de la classe ({formData.capacite_max} places).

@@ -36,7 +36,6 @@ export function RowActionMenu({ actions = [], row }) {
   const visibleActions = actions.filter((a) => !a.hidden);
   if (visibleActions.length === 0) return null;
 
-  // Render discrete inline icon buttons with tooltips for standard action sets (Edit / Delete / View)
   if (visibleActions.length <= 4) {
     return (
       <div
@@ -53,13 +52,13 @@ export function RowActionMenu({ actions = [], row }) {
               aria-label={action.label}
               disabled={action.disabled}
               onClick={() => action.onClick?.(row)}
-              className={`w-8 h-8 rounded-[6px] inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
+              className={`w-8 h-8 rounded-[6px] inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                 action.destructive
-                  ? "text-[#6B7280] hover:text-[#DC2626] hover:bg-[#FEF2F2]"
-                  : "text-[#6B7280] hover:text-[#1D4ED8] hover:bg-[#EFF6FF]"
+                  ? "text-[var(--text-muted)] hover:text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--brand-text)] hover:bg-[var(--brand-tint)]"
               }`}
             >
-              <Icon className="w-4 h-4" aria-hidden="true" />
+              <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
           );
         })}
@@ -80,15 +79,15 @@ export function RowActionMenu({ actions = [], row }) {
         aria-label="Actions"
         aria-expanded={open}
         aria-haspopup="menu"
-        className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+        className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
       >
-        <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
+        <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-9 z-40 min-w-[180px] bg-white border border-[#E5E7EB] rounded-[6px] shadow-lg py-1"
+          className="absolute right-0 top-9 z-40 min-w-[180px] bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] rounded-[6px] shadow-lg py-1"
         >
           {visibleActions.map((action, idx) => {
             const Icon = action.icon;
@@ -104,11 +103,11 @@ export function RowActionMenu({ actions = [], row }) {
                 }}
                 className={`w-full px-3 py-2 text-left text-[13px] flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   action.destructive
-                    ? "text-[#DC2626] hover:bg-[#FEF2F2]"
-                    : "text-[#111827] hover:bg-[#F9FAFB]"
+                    ? "text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)]"
+                    : "text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
                 }`}
               >
-                {Icon && <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                {Icon && <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />}
                 <span>{action.label}</span>
               </button>
             );
@@ -146,7 +145,6 @@ export function Table({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(defaultPageSize);
 
-  // Reset to page 1 when data length or search/filters change
   useEffect(() => {
     setPage(1);
   }, [data.length, searchValue, activeFilterChips.length]);
@@ -197,9 +195,9 @@ export function Table({
   return (
     <div className={`space-y-3 ${className}`}>
       {hasToolbar && (
-        <div className="bg-white border border-[#E5E7EB] rounded-[8px] p-3 space-y-3">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] p-3 space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 flex-wrap">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 flex-wrap">
               {onSearchChange && (
                 <SearchInput
                   value={searchValue}
@@ -225,21 +223,21 @@ export function Table({
           </div>
 
           {activeFilterChips.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#E5E7EB]">
-              <span className="text-[12px] text-[#6B7280]">Filtres actifs :</span>
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-hairline)]">
+              <span className="text-[12px] text-[var(--text-muted)]">Filtres actifs :</span>
               {activeFilterChips.map((chip) => (
                 <span
                   key={chip.key}
-                  className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#EFF6FF] text-[#1E40AF] border border-[#BFDBFE] text-[12px] font-medium"
+                  className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[var(--brand-tint)] text-[var(--brand-text-strong)] border border-[var(--brand-border)] text-[12px] font-medium"
                 >
                   <span>{chip.label}</span>
                   <button
                     type="button"
                     onClick={chip.onRemove}
                     aria-label={`Retirer le filtre ${chip.label}`}
-                    className="hover:text-[#111827] cursor-pointer"
+                    className="hover:text-[var(--text-primary)] cursor-pointer"
                   >
-                    <X className="w-3 h-3" aria-hidden="true" />
+                    <X className="w-[14px] h-[14px]" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </span>
               ))}
@@ -247,7 +245,7 @@ export function Table({
                 <button
                   type="button"
                   onClick={onResetFilters}
-                  className="text-[12px] font-medium text-[#1D4ED8] hover:text-[#1E40AF] hover:underline ml-1 cursor-pointer"
+                  className="text-[12px] font-medium text-[var(--brand-text)] hover:text-[var(--brand-text-strong)] hover:underline ml-1 cursor-pointer"
                 >
                   Réinitialiser
                 </button>
@@ -257,10 +255,10 @@ export function Table({
         </div>
       )}
 
-      {/* Desktop Table Container (0px border radius per spec) */}
-      <div className="hidden md:block bg-white border border-[#E5E7EB] rounded-none overflow-x-auto">
+      {/* Desktop Table Container */}
+      <div className="hidden md:block bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-none overflow-x-auto">
         <table className="w-full border-collapse text-left">
-          <thead className="bg-[#F9FAFB] border-b border-[#E5E7EB] sticky top-0 z-10">
+          <thead className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)] sticky top-0 z-10">
             <tr>
               {columns.map((col) => {
                 const isNumeric = col.align === "right";
@@ -269,7 +267,7 @@ export function Table({
                   <th
                     key={col.key}
                     scope="col"
-                    className={`h-10 px-4 text-[12px] font-medium text-[#6B7280] select-none whitespace-nowrap ${
+                    className={`h-10 px-4 text-[12px] font-medium text-[var(--text-muted)] select-none whitespace-nowrap ${
                       isNumeric ? "text-right" : col.align === "center" ? "text-center" : "text-left"
                     } ${col.headerClassName || ""}`}
                   >
@@ -277,19 +275,19 @@ export function Table({
                       <button
                         type="button"
                         onClick={() => handleSort(col)}
-                        className={`inline-flex items-center gap-1 hover:text-[#111827] cursor-pointer focus-visible:outline-none focus-visible:underline ${
+                        className={`inline-flex items-center gap-1 hover:text-[var(--text-primary)] cursor-pointer focus-visible:outline-none focus-visible:underline ${
                           isNumeric ? "flex-row-reverse" : ""
                         }`}
                       >
                         <span>{col.label}</span>
                         {isSorted ? (
                           sortConfig.direction === "asc" ? (
-                            <ArrowUp className="w-3.5 h-3.5 text-[#1D4ED8]" aria-hidden="true" />
+                            <ArrowUp className="w-[14px] h-[14px] text-[var(--brand-text)]" strokeWidth={1.75} aria-hidden="true" />
                           ) : (
-                            <ArrowDown className="w-3.5 h-3.5 text-[#1D4ED8]" aria-hidden="true" />
+                            <ArrowDown className="w-[14px] h-[14px] text-[var(--brand-text)]" strokeWidth={1.75} aria-hidden="true" />
                           )
                         ) : (
-                          <ArrowUpDown className="w-3.5 h-3.5 text-[#9CA3AF]" aria-hidden="true" />
+                          <ArrowUpDown className="w-[14px] h-[14px] text-[var(--text-faint)]" strokeWidth={1.75} aria-hidden="true" />
                         )}
                       </button>
                     ) : (
@@ -299,25 +297,25 @@ export function Table({
                 );
               })}
               {rowActions && (
-                <th scope="col" className="h-10 px-4 text-right text-[12px] font-medium text-[#6B7280] w-14">
+                <th scope="col" className="h-10 px-4 text-right text-[12px] font-medium text-[var(--text-muted)] w-14">
                   <span className="sr-only">Actions</span>
                 </th>
               )}
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-[#E5E7EB]">
+          <tbody className="divide-y divide-[var(--border-hairline)]">
             {loading ? (
               Array.from({ length: 5 }).map((_, idx) => (
                 <tr key={idx} className="h-11">
                   {columns.map((col) => (
                     <td key={col.key} className="px-4 py-2">
-                      <div className="h-3.5 bg-[#F3F4F6] rounded animate-pulse w-3/4" />
+                      <div className="h-3.5 bg-[var(--bg-muted)] rounded w-3/4" />
                     </td>
                   ))}
                   {rowActions && (
                     <td className="px-4 py-2 text-right">
-                      <div className="h-4 w-4 bg-[#F3F4F6] rounded animate-pulse ml-auto" />
+                      <div className="h-4 w-4 bg-[var(--bg-muted)] rounded ml-auto" />
                     </td>
                   )}
                 </tr>
@@ -328,8 +326,8 @@ export function Table({
                   colSpan={columns.length + (rowActions ? 1 : 0)}
                   className="px-6 py-12 text-center"
                 >
-                  <p className="text-[14px] font-semibold text-[#111827]">{emptyTitle}</p>
-                  <p className="text-[13px] text-[#6B7280] mt-1">{emptyDescription}</p>
+                  <p className="text-[14px] font-semibold text-[var(--text-primary)]">{emptyTitle}</p>
+                  <p className="text-[13px] text-[var(--text-muted)] mt-1">{emptyDescription}</p>
                   {emptyAction && <div className="mt-4">{emptyAction}</div>}
                 </td>
               </tr>
@@ -343,14 +341,14 @@ export function Table({
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
                     className={`h-11 transition-colors ${
                       onRowClick
-                        ? "hover:bg-[#F9FAFB] cursor-pointer"
-                        : "hover:bg-[#F9FAFB]/60"
+                        ? "hover:bg-[var(--bg-hover)] cursor-pointer"
+                        : "hover:bg-[var(--bg-subtle)]"
                     }`}
                   >
                     {columns.map((col) => (
                       <td
                         key={col.key}
-                        className={`px-4 py-2.5 text-[14px] text-[#111827] ${
+                        className={`px-4 py-2.5 text-[14px] text-[var(--text-primary)] ${
                           col.align === "right"
                             ? "text-right tabular-nums"
                             : col.align === "center"
@@ -375,18 +373,18 @@ export function Table({
       </div>
 
       {/* Mobile Stacked Cards (< 768px) */}
-      <div className="md:hidden space-y-2.5">
+      <div className="md:hidden space-y-2">
         {loading ? (
           Array.from({ length: 3 }).map((_, idx) => (
-            <div key={idx} className="bg-white border border-[#E5E7EB] rounded-[8px] p-4 space-y-2">
-              <div className="h-4 w-40 bg-[#F3F4F6] rounded animate-pulse" />
-              <div className="h-3.5 w-28 bg-[#F3F4F6] rounded animate-pulse" />
+            <div key={idx} className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] p-4 space-y-2">
+              <div className="h-4 w-40 bg-[var(--bg-muted)] rounded" />
+              <div className="h-3.5 w-28 bg-[var(--bg-muted)] rounded" />
             </div>
           ))
         ) : paginatedData.length === 0 ? (
-          <div className="bg-white border border-[#E5E7EB] rounded-[8px] p-6 text-center">
-            <p className="text-[14px] font-semibold text-[#111827]">{emptyTitle}</p>
-            <p className="text-[13px] text-[#6B7280] mt-1">{emptyDescription}</p>
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] p-6 text-center">
+            <p className="text-[14px] font-semibold text-[var(--text-primary)]">{emptyTitle}</p>
+            <p className="text-[13px] text-[var(--text-muted)] mt-1">{emptyDescription}</p>
             {emptyAction && <div className="mt-4">{emptyAction}</div>}
           </div>
         ) : (
@@ -401,12 +399,12 @@ export function Table({
             return (
               <div
                 key={rowKey}
-                className="bg-white border border-[#E5E7EB] rounded-[8px] p-4 space-y-3"
+                className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] p-4 space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     {primaryCol && (
-                      <div className="text-[14px] font-medium text-[#111827]">
+                      <div className="text-[14px] font-medium text-[var(--text-primary)]">
                         {primaryCol.render ? primaryCol.render(row) : row[primaryCol.key]}
                       </div>
                     )}
@@ -414,11 +412,11 @@ export function Table({
                   {actions && actions.length > 0 && <RowActionMenu actions={actions} row={row} />}
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-[#E5E7EB]">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-[var(--border-hairline)]">
                   {otherCols.map((col) => (
                     <div key={col.key} className="min-w-0">
-                      <span className="block text-[12px] text-[#6B7280]">{col.label}</span>
-                      <div className="text-[13px] text-[#111827] tabular-nums truncate mt-0.5">
+                      <span className="block text-[12px] text-[var(--text-muted)]">{col.label}</span>
+                      <div className="text-[13px] text-[var(--text-primary)] tabular-nums truncate mt-0.5">
                         {col.render ? col.render(row) : row[col.key] ?? "—"}
                       </div>
                     </div>
@@ -426,7 +424,7 @@ export function Table({
                 </div>
 
                 {onRowClick && (
-                  <div className="pt-2 border-t border-[#E5E7EB] flex justify-end">
+                  <div className="pt-2 border-t border-[var(--border-hairline)] flex justify-end">
                     <Button variant="secondary" size="sm" onClick={() => onRowClick(row)}>
                       Voir plus
                     </Button>
@@ -440,7 +438,7 @@ export function Table({
 
       {/* Pagination Footer */}
       {totalItems > 0 && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 pt-1 text-[12px] text-[#6B7280]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 pt-1 text-[12px] text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
             <span>Lignes par page</span>
             <select
@@ -450,7 +448,7 @@ export function Table({
                 setPageSize(Number(e.target.value));
                 setPage(1);
               }}
-              className="h-8 bg-white border border-[#E5E7EB] rounded-[6px] px-2 text-[12px] text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8]"
+              className="h-8 bg-[var(--bg-input)] border border-[var(--border-hairline)] rounded-[6px] px-2 text-[12px] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)]"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>

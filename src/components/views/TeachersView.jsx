@@ -10,6 +10,7 @@ import {
   ConfirmDeleteModal,
   Input,
   RequiredFieldsNotice,
+  SensitiveValue,
 } from "../ui";
 import { getInitials } from "../../utils/format";
 
@@ -87,18 +88,25 @@ export function TeachersView() {
             <img
               src={prof.photo}
               alt={`${prof.nom} ${prof.prenom}`}
-              className="w-8 h-8 rounded-full object-cover border border-[#E5E7EB] shrink-0"
+              className="w-8 h-8 rounded-full object-cover border border-[var(--border-hairline)] shrink-0"
             />
           ) : (
-            <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[12px] font-semibold flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] text-[12px] font-semibold flex items-center justify-center shrink-0">
               {getInitials(prof.prenom, prof.nom)}
             </div>
           )}
           <div className="min-w-0">
-            <div className="font-medium text-[#111827] truncate">
+            <div className="font-medium text-[var(--text-primary)] truncate">
               {prof.nom} {prof.prenom}
             </div>
-            <div className="text-[12px] text-[#6B7280] truncate">{prof.email || "—"}</div>
+            <div className="text-[12px] text-[var(--text-muted)]">
+              <SensitiveValue
+                value={prof.email}
+                type="email"
+                storageKey={`prof_mail_${prof.id}`}
+                label={`l'e-mail de ${prof.nom}`}
+              />
+            </div>
           </div>
         </div>
       ),
@@ -108,7 +116,9 @@ export function TeachersView() {
       label: "Téléphone",
       numeric: true,
       render: (prof) => (
-        <span className="text-[#374151] tabular-nums">{prof.telephone || "Non renseigné"}</span>
+        <span className="text-[var(--text-secondary)] tabular-nums">
+          {prof.telephone || "—"}
+        </span>
       ),
     },
     {
@@ -118,7 +128,7 @@ export function TeachersView() {
         const titulaireDe = classes.filter((c) => c.prof_id === prof.id);
         const nbCours = cours.filter((c) => c.enseignant_id === prof.id).length;
         return (
-          <div className="text-[13px] text-[#374151] tabular-nums">
+          <div className="text-[13px] text-[var(--text-secondary)] tabular-nums">
             {titulaireDe.length > 0
               ? `Titulaire : ${titulaireDe.map((c) => c.nom).join(", ")}`
               : `${nbCours} cours assigné${nbCours > 1 ? "s" : ""}`}
@@ -141,7 +151,9 @@ export function TeachersView() {
     <div className="space-y-6">
       <PageHeader
         title="Corps professoral"
-        subtitle={`${enseignants.length} enseignant${enseignants.length > 1 ? "s" : ""} enregistré${enseignants.length > 1 ? "s" : ""} et leurs affectations.`}
+        subtitle={`${enseignants.length} enseignant${
+          enseignants.length > 1 ? "s" : ""
+        } enregistré${enseignants.length > 1 ? "s" : ""} et leurs affectations.`}
         action={
           <Button variant="primary" icon={Plus} onClick={() => setIsModalOpen(true)}>
             Nouvel enseignant
@@ -178,22 +190,22 @@ export function TeachersView() {
           },
         ]}
         mobileCardRender={(prof) => (
-          <div className="bg-white border border-[#E5E7EB] rounded-[8px] p-4 space-y-3">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {prof.photo ? (
                   <img
                     src={prof.photo}
                     alt={`${prof.nom} ${prof.prenom}`}
-                    className="w-10 h-10 rounded-full object-cover border border-[#E5E7EB] shrink-0"
+                    className="w-10 h-10 rounded-full object-cover border border-[var(--border-hairline)] shrink-0"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[13px] font-semibold flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] text-[13px] font-semibold flex items-center justify-center shrink-0">
                     {getInitials(prof.prenom, prof.nom)}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <div className="text-[14px] font-semibold text-[#111827] truncate">
+                  <div className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
                     {prof.nom} {prof.prenom}
                   </div>
                   <Badge variant={prof.is_active !== false ? "success" : "neutral"} className="mt-1">
@@ -211,14 +223,19 @@ export function TeachersView() {
               />
             </div>
 
-            <div className="pt-2 border-t border-[#E5E7EB] space-y-1 text-[13px] text-[#6B7280]">
+            <div className="pt-2 border-t border-[var(--border-hairline)] space-y-1.5 text-[13px] text-[var(--text-muted)]">
               <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{prof.email || "—"}</span>
+                <Mail className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <SensitiveValue
+                  value={prof.email}
+                  type="email"
+                  storageKey={`prof_m_mail_${prof.id}`}
+                  label={`l'e-mail de ${prof.nom}`}
+                />
               </div>
-              <div className="flex items-center gap-2 tabular-nums">
-                <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{prof.telephone || "Non renseigné"}</span>
+              <div className="flex items-center gap-2">
+                <Phone className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span className="tabular-nums">{prof.telephone || "—"}</span>
               </div>
             </div>
           </div>
@@ -252,7 +269,7 @@ export function TeachersView() {
           <RequiredFieldsNotice />
 
           <div>
-            <span className="block text-[12px] font-medium text-[#374151] mb-1.5">
+            <span className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5">
               Photo de profil
             </span>
             <div className="flex items-center gap-3">
@@ -260,15 +277,15 @@ export function TeachersView() {
                 <img
                   src={form.photo}
                   alt="Aperçu"
-                  className="w-12 h-12 rounded-full object-cover border border-[#E5E7EB]"
+                  className="w-12 h-12 rounded-full object-cover border border-[var(--border-hairline)]"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] flex items-center justify-center text-[#6B7280]">
-                  <Camera className="w-5 h-5" aria-hidden="true" />
+                <div className="w-12 h-12 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-muted)]">
+                  <Camera className="w-[22px] h-[22px]" strokeWidth={1.75} aria-hidden="true" />
                 </div>
               )}
-              <label className="inline-flex items-center gap-2 h-9 px-3 rounded-[6px] border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-[13px] font-medium text-[#111827] cursor-pointer transition-colors">
-                <GraduationCap className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+              <label className="inline-flex items-center gap-2 h-9 px-3 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)] text-[13px] font-medium text-[var(--text-primary)] cursor-pointer transition-colors">
+                <GraduationCap className="w-[18px] h-[18px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Choisir une photo</span>
                 <input
                   type="file"

@@ -151,7 +151,7 @@ export function RoomModal({ isOpen, onClose, editingRoom = null }) {
         <RequiredFieldsNotice />
 
         <div className="space-y-4">
-          <h3 className="text-[14px] font-semibold text-[#111827]">
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
             1. Identification de la salle
           </h3>
 
@@ -227,8 +227,8 @@ export function RoomModal({ isOpen, onClose, editingRoom = null }) {
           </div>
         </div>
 
-        <div className="space-y-4 pt-4 border-t border-[#E5E7EB]">
-          <h3 className="text-[14px] font-semibold text-[#111827]">
+        <div className="space-y-4 pt-4 border-t border-[var(--border-hairline)]">
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
             2. Dimensions métriques et surface
           </h3>
 
@@ -269,8 +269,8 @@ export function RoomModal({ isOpen, onClose, editingRoom = null }) {
           </div>
         </div>
 
-        <div className="space-y-4 pt-4 border-t border-[#E5E7EB]">
-          <h3 className="text-[14px] font-semibold text-[#111827]">
+        <div className="space-y-4 pt-4 border-t border-[var(--border-hairline)]">
+          <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
             3. Capacité et état opérationnel
           </h3>
 

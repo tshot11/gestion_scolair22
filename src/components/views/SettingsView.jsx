@@ -145,6 +145,33 @@ export function SettingsView() {
     data?.ecoleConfig?.landingProfilePhoto || "/assets/landing_profile_avatar.jpg"
   );
 
+  React.useEffect(() => {
+    const cfg = data?.ecoleConfig;
+    if (!cfg) return;
+    setConfigForm({
+      nom: cfg.nom || "",
+      code_ministeriel: cfg.code_ministeriel || "",
+      province_educationnelle: cfg.province_educationnelle || "",
+      annee_courante: cfg.annee_courante || "",
+      periode_active: cfg.periode_active || "",
+      taux_change_usd: cfg.taux_change_usd || 0,
+      adresse: cfg.adresse || "Province du Lualaba, Ville de Kolwezi, Quartier Biashara",
+      telephone: cfg.telephone || "+243976121286",
+    });
+    if (Array.isArray(cfg.landingSlides) && cfg.landingSlides.length > 0) {
+      setSlides(cfg.landingSlides);
+    }
+    if (Array.isArray(cfg.landingCycles) && cfg.landingCycles.length === 3) {
+      setCycles(cfg.landingCycles);
+    }
+    if (cfg.logo !== undefined) {
+      setLogo(cfg.logo || "");
+    }
+    if (cfg.landingProfilePhoto) {
+      setLandingProfilePhoto(cfg.landingProfilePhoto);
+    }
+  }, [data?.ecoleConfig]);
+
   const handleSaveConfig = async (e) => {
     e.preventDefault();
     await updateEcoleConfig({
@@ -255,7 +282,7 @@ export function SettingsView() {
   ];
 
   return (
-    <div className="space-y-6 max-w-4xl pb-20 sm:pb-8">
+    <div className="space-y-6">
       <PageHeader
         title="Paramètres de l'établissement"
         subtitle="Personnalisation des informations légales RDC, taux de change, médias d'accueil et sauvegarde"
@@ -264,7 +291,7 @@ export function SettingsView() {
       <Tabs tabs={settingsTabs} activeTab={activeTab} onChange={setActiveTab} />
 
       {activeTab === "general" && (
-        <div className="space-y-6">
+        <div className="space-y-6 max-w-4xl">
           <Card>
             <CardHeader
               title="Informations officielles du complexe scolaire"
@@ -333,7 +360,7 @@ export function SettingsView() {
                   className="tabular-nums"
                 />
               </div>
-              <div className="flex justify-end pt-2 border-t border-[#E5E7EB]">
+              <div className="flex justify-end pt-3 border-t border-[var(--border-hairline)]">
                 <Button type="submit" variant="primary" loading={isSaving} disabled={isSaving}>
                   {isSaving ? "Enregistrement..." : "Enregistrer les modifications"}
                 </Button>
@@ -345,10 +372,10 @@ export function SettingsView() {
             <CardHeader
               title="Apparence et thème de l'interface"
               subtitle={`Choix mémorisé pour votre compte · Actif : ${
-                resolvedTheme === "dark" ? "Sombre (Bleu nuit)" : "Clair"
+                resolvedTheme === "dark" ? "Sombre (Bleu nuit & sarcelle)" : "Clair (Sarcelle)"
               }${themePreference === "system" ? ` (système : ${systemTheme === "dark" ? "Sombre" : "Clair"})` : ""}`}
             />
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 {
                   id: "system",
@@ -365,7 +392,7 @@ export function SettingsView() {
                 {
                   id: "dark",
                   label: "Thème sombre bleu",
-                  desc: "Bleu nuit profond",
+                  desc: "Bleu nuit et sarcelle",
                   icon: Moon,
                 },
               ].map((opt) => {
@@ -386,7 +413,7 @@ export function SettingsView() {
                         : "bg-[var(--bg-surface)] border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)]"
                     }`}
                   >
-                    <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <div className="min-w-0">
                       <div className="text-[13px] font-semibold truncate">{opt.label}</div>
                       <div className="text-[12px] text-[var(--text-muted)] truncate">{opt.desc}</div>
@@ -400,14 +427,14 @@ export function SettingsView() {
           <Card>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
-                  <Smartphone className="w-5 h-5" aria-hidden="true" />
+                <div className="w-10 h-10 rounded-[6px] bg-[var(--brand-tint)] border border-[var(--brand-border)] text-[var(--brand-text)] flex items-center justify-center shrink-0">
+                  <Smartphone className="w-[22px] h-[22px]" strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-[14px] font-semibold text-[#111827]">
+                  <h3 className="text-[14px] font-semibold text-[var(--text-primary)]">
                     Simulateur mobile / écran réduit
                   </h3>
-                  <p className="text-[13px] text-[#6B7280]">
+                  <p className="text-[13px] text-[var(--text-muted)]">
                     Tester l&apos;ergonomie tactile mobile et les menus déroulants
                   </p>
                 </div>
@@ -428,11 +455,11 @@ export function SettingsView() {
               subtitle="Exportez l'intégralité des données au format JSON ou restaurez l'état initial"
             />
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-2 text-[13px] text-[#6B7280]">
-                <Database className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-[13px] text-[var(--text-muted)]">
+                <Database className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>Élèves, cotes, paiements et présences inclus dans l&apos;archive JSON.</span>
               </div>
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-3 shrink-0">
                 <Button variant="secondary" size="sm" icon={Download} onClick={handleExportJSON}>
                   Exporter JSON
                 </Button>
@@ -451,7 +478,7 @@ export function SettingsView() {
       )}
 
       {activeTab === "equipements" && (
-        <div className="space-y-4">
+        <div className="space-y-4 max-w-4xl">
           <Card className="space-y-4">
             <CardHeader
               title="Catalogue des équipements et fournitures"
@@ -464,33 +491,43 @@ export function SettingsView() {
             />
 
             {equipements.length === 0 ? (
-              <div className="p-8 text-center border border-dashed border-[#E5E7EB] rounded-[8px] bg-[#F9FAFB]">
-                <p className="text-[14px] font-medium text-[#111827]">Aucun équipement enregistré</p>
-                <p className="text-[13px] text-[#6B7280] mt-1">
+              <div className="p-8 text-center border border-dashed border-[var(--border-hairline)] rounded-[8px] bg-[var(--bg-subtle)]">
+                <p className="text-[14px] font-medium text-[var(--text-primary)]">
+                  Aucun équipement enregistré
+                </p>
+                <p className="text-[13px] text-[var(--text-muted)] mt-1">
                   Ajoutez des uniformes, manuels ou cartes scolaires pour les facturer rapidement.
                 </p>
               </div>
             ) : (
-              <div className="border border-[#E5E7EB] overflow-x-auto">
+              <div className="border border-[var(--border-hairline)] overflow-x-auto">
                 <table className="w-full border-collapse text-left">
-                  <thead className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
+                  <thead className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)]">
                     <tr>
-                      <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280]">Équipement</th>
-                      <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280]">Catégorie</th>
-                      <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280] text-right">Prix unitaire</th>
-                      <th className="h-10 px-4 text-[12px] font-medium text-[#6B7280] text-right w-24">Actions</th>
+                      <th className="h-10 px-4 text-[12px] font-medium text-[var(--text-muted)]">
+                        Équipement
+                      </th>
+                      <th className="h-10 px-4 text-[12px] font-medium text-[var(--text-muted)]">
+                        Catégorie
+                      </th>
+                      <th className="h-10 px-4 text-[12px] font-medium text-[var(--text-muted)] text-right">
+                        Prix unitaire
+                      </th>
+                      <th className="h-10 px-4 text-[12px] font-medium text-[var(--text-muted)] text-right w-24">
+                        Actions
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E5E7EB]">
+                  <tbody className="divide-y divide-[var(--border-hairline)]">
                     {equipements.map((eq) => (
-                      <tr key={eq.id} className="hover:bg-[#F9FAFB]">
-                        <td className="px-4 py-2.5 text-[14px] font-medium text-[#111827]">
+                      <tr key={eq.id} className="hover:bg-[var(--bg-subtle)] transition-colors">
+                        <td className="px-4 py-2.5 text-[14px] font-medium text-[var(--text-primary)]">
                           {eq.nom}
                         </td>
                         <td className="px-4 py-2.5">
                           <Badge variant="neutral">{eq.categorie || "Fournitures"}</Badge>
                         </td>
-                        <td className="px-4 py-2.5 text-[14px] font-semibold text-[#111827] text-right tabular-nums">
+                        <td className="px-4 py-2.5 text-[14px] font-semibold text-[var(--text-primary)] text-right tabular-nums">
                           {formatMoney(eq.prix_unitaire, eq.devise || "USD")}
                         </td>
                         <td className="px-4 py-2.5 text-right">
@@ -500,18 +537,18 @@ export function SettingsView() {
                               title="Modifier l'équipement"
                               aria-label={`Modifier ${eq.nom}`}
                               onClick={() => handleOpenEquipEdit(eq)}
-                              className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[#6B7280] hover:text-[#1D4ED8] hover:bg-[#EFF6FF] transition-colors cursor-pointer"
+                              className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--brand-text)] hover:bg-[var(--brand-tint)] transition-colors cursor-pointer"
                             >
-                              <Pencil className="w-4 h-4" aria-hidden="true" />
+                              <Pencil className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                             </button>
                             <button
                               type="button"
                               title="Supprimer l'équipement"
                               aria-label={`Supprimer ${eq.nom}`}
                               onClick={() => setEquipToDelete(eq)}
-                              className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[#6B7280] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+                              className="w-8 h-8 rounded-[6px] inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)] transition-colors cursor-pointer"
                             >
-                              <Trash2 className="w-4 h-4" aria-hidden="true" />
+                              <Trash2 className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                             </button>
                           </div>
                         </td>
@@ -526,23 +563,23 @@ export function SettingsView() {
       )}
 
       {activeTab === "images" && (
-        <div className="space-y-6">
+        <div className="space-y-6 max-w-4xl">
           <Card className="space-y-4">
             <CardHeader
               title="Logo de l'établissement"
               subtitle="Affiché sur le portail interne et les documents imprimés"
             />
             <div className="flex flex-wrap items-center gap-4">
-              <div className="w-20 h-20 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0">
+              <div className="w-20 h-20 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-center overflow-hidden shrink-0">
                 {logo ? (
                   <img src={logo} alt="Logo" className="w-full h-full object-contain" />
                 ) : (
-                  <School className="w-8 h-8 text-[#9CA3AF]" aria-hidden="true" />
+                  <School className="w-[28px] h-[28px] text-[var(--text-faint)]" strokeWidth={1.75} aria-hidden="true" />
                 )}
               </div>
-              <div className="space-y-1.5">
-                <label className="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-[#F9FAFB] text-[#111827] rounded-[6px] text-[13px] font-medium border border-[#E5E7EB] cursor-pointer transition-colors">
-                  <Edit2 className="w-4 h-4" aria-hidden="true" />
+              <div className="space-y-2">
+                <label className="inline-flex items-center gap-2 px-3 py-2 bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] rounded-[6px] text-[13px] font-medium border border-[var(--border-hairline)] cursor-pointer transition-colors">
+                  <Edit2 className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                   <span>Changer le logo</span>
                   <input
                     type="file"
@@ -551,7 +588,7 @@ export function SettingsView() {
                     onChange={(e) => handleImageUpload(e, setLogo)}
                   />
                 </label>
-                <p className="text-[12px] text-[#6B7280]">
+                <p className="text-[12px] text-[var(--text-muted)]">
                   Format PNG ou JPG recommandé (max 2 Mo).
                 </p>
               </div>
@@ -564,8 +601,8 @@ export function SettingsView() {
               subtitle="Affichée dans la barre d'accueil publique pour les liens partagés"
             />
             <div className="flex flex-wrap items-center gap-4">
-              <div className="w-20 h-20 rounded-full p-0.5 border-2 border-[#1D4ED8] bg-white shrink-0">
-                <div className="w-full h-full rounded-full overflow-hidden bg-[#F3F4F6] flex items-center justify-center">
+              <div className="w-20 h-20 rounded-full p-0.5 border-2 border-[var(--brand-primary)] bg-[var(--bg-surface)] shrink-0">
+                <div className="w-full h-full rounded-full overflow-hidden bg-[var(--bg-muted)] flex items-center justify-center">
                   {landingProfilePhoto ? (
                     <img
                       src={landingProfilePhoto}
@@ -573,14 +610,14 @@ export function SettingsView() {
                       className="w-full h-full object-cover object-top"
                     />
                   ) : (
-                    <School className="w-8 h-8 text-[#9CA3AF]" aria-hidden="true" />
+                    <School className="w-[28px] h-[28px] text-[var(--text-faint)]" strokeWidth={1.75} aria-hidden="true" />
                   )}
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-[#F9FAFB] text-[#111827] rounded-[6px] text-[13px] font-medium border border-[#E5E7EB] cursor-pointer transition-colors">
-                    <Edit2 className="w-4 h-4" aria-hidden="true" />
+                  <label className="inline-flex items-center gap-2 px-3 py-2 bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] rounded-[6px] text-[13px] font-medium border border-[var(--border-hairline)] cursor-pointer transition-colors">
+                    <Edit2 className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                     <span>Changer l&apos;avatar d&apos;accueil</span>
                     <input
                       type="file"
@@ -599,7 +636,7 @@ export function SettingsView() {
                     Photo par défaut
                   </Button>
                 </div>
-                <p className="text-[12px] text-[#6B7280]">
+                <p className="text-[12px] text-[var(--text-muted)]">
                   Enregistrez les modifications en bas de page pour publier l&apos;avatar dans la base de données.
                 </p>
               </div>
@@ -621,7 +658,7 @@ export function SettingsView() {
               {slides.map((slide, index) => (
                 <div
                   key={index}
-                  className="bg-[#F9FAFB] rounded-[8px] border border-[#E5E7EB] p-4 relative"
+                  className="bg-[var(--bg-subtle)] rounded-[8px] border border-[var(--border-hairline)] p-4 relative"
                 >
                   <Button
                     type="button"
@@ -636,7 +673,7 @@ export function SettingsView() {
 
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                     <div className="md:col-span-5">
-                      <div className="aspect-video bg-white rounded-[6px] border border-[#E5E7EB] overflow-hidden flex items-center justify-center relative">
+                      <div className="aspect-video bg-[var(--bg-surface)] rounded-[6px] border border-[var(--border-hairline)] overflow-hidden flex items-center justify-center relative">
                         {slide.image ? (
                           <img
                             src={slide.image}
@@ -644,14 +681,14 @@ export function SettingsView() {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="text-center text-[#9CA3AF]">
-                            <Image className="w-7 h-7 mx-auto mb-1" aria-hidden="true" />
+                          <div className="text-center text-[var(--text-faint)]">
+                            <Image className="w-[28px] h-[28px] mx-auto mb-1" strokeWidth={1.75} aria-hidden="true" />
                             <span className="text-[12px]">Aucune image</span>
                           </div>
                         )}
-                        <label className="absolute inset-0 bg-[#111827]/50 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
-                          <span className="px-3 py-1.5 bg-white text-[#111827] text-[12px] font-medium rounded-[6px] inline-flex items-center gap-1.5">
-                            <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <label className="absolute inset-0 bg-[#090F1E]/60 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+                          <span className="px-3 py-1.5 bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] text-[12px] font-medium rounded-[6px] inline-flex items-center gap-1.5">
+                            <Edit2 className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                             Modifier la photo
                           </span>
                           <input
@@ -702,8 +739,8 @@ export function SettingsView() {
               ))}
 
               {slides.length === 0 && (
-                <div className="text-center p-8 border border-dashed border-[#E5E7EB] rounded-[8px] bg-[#F9FAFB]">
-                  <p className="text-[13px] text-[#6B7280]">
+                <div className="text-center p-8 border border-dashed border-[var(--border-hairline)] rounded-[8px] bg-[var(--bg-subtle)]">
+                  <p className="text-[13px] text-[var(--text-muted)]">
                     Aucune image configurée pour le diaporama d&apos;accueil.
                   </p>
                 </div>
@@ -721,11 +758,11 @@ export function SettingsView() {
               {cycles.map((cycle, index) => (
                 <div
                   key={index}
-                  className="bg-[#F9FAFB] rounded-[8px] border border-[#E5E7EB] p-4"
+                  className="bg-[var(--bg-subtle)] rounded-[8px] border border-[var(--border-hairline)] p-4"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                     <div className="md:col-span-4">
-                      <div className="aspect-video bg-white rounded-[6px] border border-[#E5E7EB] overflow-hidden flex items-center justify-center relative">
+                      <div className="aspect-video bg-[var(--bg-surface)] rounded-[6px] border border-[var(--border-hairline)] overflow-hidden flex items-center justify-center relative">
                         {cycle.image ? (
                           <img
                             src={cycle.image}
@@ -733,11 +770,11 @@ export function SettingsView() {
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <Image className="w-7 h-7 text-[#9CA3AF]" aria-hidden="true" />
+                          <Image className="w-[28px] h-[28px] text-[var(--text-faint)]" strokeWidth={1.75} aria-hidden="true" />
                         )}
-                        <label className="absolute inset-0 bg-[#111827]/50 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
-                          <span className="px-3 py-1.5 bg-white text-[#111827] text-[12px] font-medium rounded-[6px] inline-flex items-center gap-1.5">
-                            <Edit2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <label className="absolute inset-0 bg-[#090F1E]/60 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+                          <span className="px-3 py-1.5 bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] text-[12px] font-medium rounded-[6px] inline-flex items-center gap-1.5">
+                            <Edit2 className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                             Modifier la photo
                           </span>
                           <input
@@ -793,7 +830,7 @@ export function SettingsView() {
               ))}
             </div>
 
-            <div className="flex justify-end pt-4 border-t border-[#E5E7EB]">
+            <div className="flex justify-end pt-4 border-t border-[var(--border-hairline)]">
               <Button
                 variant="primary"
                 icon={CheckCircle2}
@@ -857,7 +894,7 @@ export function SettingsView() {
               ]}
             />
           </div>
-          <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-end gap-2">
+          <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setIsEquipModalOpen(false)}>
               Annuler
             </Button>

@@ -27,7 +27,7 @@ export function LoginView() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col justify-center items-center px-4 py-8">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-8">
       <div className="w-full max-w-[440px] space-y-5">
         <div className="flex items-center justify-between">
           <Button
@@ -39,8 +39,8 @@ export function LoginView() {
             Retour à l&apos;accueil
           </Button>
           <div className="flex items-center gap-2.5">
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-[12px] font-medium text-[#6B7280]">
-              <ShieldCheck className="w-4 h-4 text-[#059669]" aria-hidden="true" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-muted)]">
+              <ShieldCheck className="w-[18px] h-[18px] text-[var(--status-success-text)]" strokeWidth={1.75} aria-hidden="true" />
               Connexion sécurisée
             </span>
             <ThemeToggle showLabel />
@@ -53,17 +53,17 @@ export function LoginView() {
               <img
                 src={data.ecoleConfig.logo}
                 alt="Logo établissement"
-                className="w-14 h-14 object-contain rounded-[8px] border border-[#E5E7EB] p-1 bg-white"
+                className="w-14 h-14 object-contain rounded-[8px] border border-[var(--border-hairline)] p-1 bg-[var(--bg-surface)]"
               />
             ) : (
-              <div className="w-12 h-12 rounded-[8px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center">
-                <School className="w-6 h-6" aria-hidden="true" />
+              <div className="w-12 h-12 rounded-[8px] bg-[var(--brand-tint)] border border-[var(--brand-border)] text-[var(--brand-text)] flex items-center justify-center">
+                <School className="w-[22px] h-[22px]" strokeWidth={1.75} aria-hidden="true" />
               </div>
             )}
-            <h1 className="text-[24px] font-semibold text-[#111827] leading-[1.2]">
+            <h1 className="text-[24px] font-semibold text-[var(--text-primary)] leading-[1.2]">
               Connexion au portail
             </h1>
-            <p className="text-[14px] text-[#6B7280]">
+            <p className="text-[14px] text-[var(--text-muted)]">
               {data?.ecoleConfig?.nom || "Gestion Scolaire RDC"}
             </p>
           </div>
@@ -71,9 +71,9 @@ export function LoginView() {
           {error && (
             <div
               role="alert"
-              className="p-3.5 rounded-[6px] bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-[13px] flex items-start gap-2.5"
+              className="p-3 rounded-[6px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-[var(--status-error-text)] text-[13px] flex items-start gap-2.5"
             >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#DC2626]" aria-hidden="true" />
+              <AlertCircle className="w-[18px] h-[18px] shrink-0 mt-0.5 text-[var(--status-error-text)]" strokeWidth={1.75} aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
@@ -117,7 +117,7 @@ export function LoginView() {
             </Button>
           </form>
 
-          <div className="pt-4 border-t border-[#E5E7EB] text-center text-[12px] text-[#6B7280]">
+          <div className="pt-4 border-t border-[var(--border-hairline)] text-center text-[12px] text-[var(--text-muted)]">
             Portail conforme aux normes du Ministère de l&apos;EPST
           </div>
         </Card>

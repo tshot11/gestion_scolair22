@@ -1,7 +1,16 @@
 import React, { useState, useMemo } from "react";
 import { useApp } from "../../context/AppContext";
-import { CheckCircle2, XCircle, Clock, Users, FileText } from "lucide-react";
-import { PageHeader, Card, CardHeader, Select, Badge, EmptyState, Table } from "../ui";
+import { CheckCircle2, XCircle, Users, FileText } from "lucide-react";
+import {
+  PageHeader,
+  Card,
+  CardHeader,
+  Select,
+  Badge,
+  EmptyState,
+  Table,
+  SensitiveValue,
+} from "../ui";
 import { formatDateFR, getInitials } from "../../utils/format";
 
 export function AttendanceView() {
@@ -52,7 +61,7 @@ export function AttendanceView() {
         label: "Date",
         sortable: true,
         render: (p) => (
-          <span className="font-medium text-[#111827] tabular-nums">
+          <span className="font-medium text-[var(--text-primary)] tabular-nums">
             {formatDateFR(p.date)}
           </span>
         ),
@@ -83,13 +92,17 @@ export function AttendanceView() {
         label: "Heure d'arrivée",
         numeric: true,
         render: (p) => (
-          <span className="tabular-nums text-[#374151]">{p.heure_arrivee || "—"}</span>
+          <span className="tabular-nums text-[var(--text-secondary)]">
+            {p.heure_arrivee || "—"}
+          </span>
         ),
       },
       {
         key: "motif",
         label: "Motif",
-        render: (p) => <span className="text-[#6B7280]">{p.motif || "—"}</span>,
+        render: (p) => (
+          <span className="text-[var(--text-muted)]">{p.motif || "—"}</span>
+        ),
       },
     ];
 
@@ -125,10 +138,12 @@ export function AttendanceView() {
           />
         ) : (
           <Card noPadding>
-            <div className="px-5 py-4 border-b border-[#E5E7EB]">
+            <div className="px-5 py-4 border-b border-[var(--border-hairline)]">
               <CardHeader
                 title={`Relevé de ${child.nom} ${child.prenom}`}
-                subtitle={`${childPointages.length} enregistrement${childPointages.length > 1 ? "s" : ""}`}
+                subtitle={`${childPointages.length} enregistrement${
+                  childPointages.length > 1 ? "s" : ""
+                }`}
                 className="mb-0"
               />
             </div>
@@ -189,58 +204,65 @@ export function AttendanceView() {
           description="Sélectionnez une autre classe ou inscrivez des élèves dans cette promotion."
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
           {classStudents.map((eleve) => {
             const present = isStudentPresent(eleve.id);
             const absent = isStudentAbsent(eleve.id);
 
             return (
-              <Card key={eleve.id} className="p-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] text-[13px] font-semibold flex items-center justify-center shrink-0">
-                    {getInitials(eleve.prenom, eleve.nom)}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[14px] font-medium text-[#111827] truncate">
-                      {eleve.nom} {eleve.prenom}
+              <div key={eleve.id} className="md:col-span-6 lg:col-span-4">
+                <Card className="h-full p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] text-[13px] font-semibold flex items-center justify-center shrink-0">
+                      {getInitials(eleve.prenom, eleve.nom)}
                     </div>
-                    <div className="text-[12px] text-[#6B7280] font-mono tabular-nums truncate">
-                      {eleve.matricule}
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-medium text-[var(--text-primary)] truncate">
+                        {eleve.nom} {eleve.prenom}
+                      </div>
+                      <div className="text-[12px] text-[var(--text-muted)] font-mono truncate">
+                        <SensitiveValue
+                          value={eleve.matricule}
+                          type="matricule"
+                          storageKey={`att_mat_${eleve.id}`}
+                          label={`le matricule de ${eleve.nom}`}
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => togglePointage && togglePointage(eleve.id, "present")}
-                    aria-label={`Marquer ${eleve.nom} présent`}
-                    aria-pressed={present}
-                    className={`h-8 px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                      present
-                        ? "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
-                        : "bg-white text-[#6B7280] border-[#E5E7EB] hover:bg-[#F9FAFB] hover:text-[#111827]"
-                    }`}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Présent</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => togglePointage && togglePointage(eleve.id, "absent")}
-                    aria-label={`Marquer ${eleve.nom} absent`}
-                    aria-pressed={absent}
-                    className={`h-8 px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
-                      absent
-                        ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
-                        : "bg-white text-[#6B7280] border-[#E5E7EB] hover:bg-[#F9FAFB] hover:text-[#111827]"
-                    }`}
-                  >
-                    <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Absent</span>
-                  </button>
-                </div>
-              </Card>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => togglePointage && togglePointage(eleve.id, "present")}
+                      aria-label={`Marquer ${eleve.nom} présent`}
+                      aria-pressed={present}
+                      className={`h-8 px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                        present
+                          ? "bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]"
+                          : "bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      <CheckCircle2 className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Présent</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => togglePointage && togglePointage(eleve.id, "absent")}
+                      aria-label={`Marquer ${eleve.nom} absent`}
+                      aria-pressed={absent}
+                      className={`h-8 px-2.5 rounded-[6px] border text-[12px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                        absent
+                          ? "bg-[var(--status-error-bg)] text-[var(--status-error-text)] border-[var(--status-error-border)]"
+                          : "bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      <XCircle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>Absent</span>
+                    </button>
+                  </div>
+                </Card>
+              </div>
             );
           })}
         </div>

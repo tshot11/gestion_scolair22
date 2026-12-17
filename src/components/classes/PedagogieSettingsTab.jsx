@@ -1,11 +1,8 @@
 import React, { useState } from "react";
 import { useApp } from "../../context/AppContext";
 import {
-  BookOpen,
-  Building,
   Plus,
   Trash2,
-  Sliders,
   Save,
 } from "lucide-react";
 import { Card, CardHeader, Input, Button, ConfirmDeleteModal } from "../ui";
@@ -104,10 +101,10 @@ export function PedagogieSettingsTab() {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-[18px] font-semibold text-[#111827] leading-[1.2]">
+        <h3 className="text-[18px] font-semibold text-[var(--text-primary)] leading-[1.2]">
           Paramètres pédagogiques et normes d&apos;espaces scolaires
         </h3>
-        <p className="text-[13px] text-[#6B7280] mt-1">
+        <p className="text-[13px] text-[var(--text-muted)] mt-1">
           Configuration des cycles d&apos;enseignement, options congolaises et seuils d&apos;accueil
         </p>
       </div>
@@ -174,7 +171,7 @@ export function PedagogieSettingsTab() {
         {isAddingOption && (
           <form
             onSubmit={handleAddOption}
-            className="p-4 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-3"
+            className="p-4 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3"
           >
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <Input
@@ -210,15 +207,15 @@ export function PedagogieSettingsTab() {
           </form>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
           {options.map((opt) => (
             <div
               key={opt.id}
-              className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-between gap-2"
+              className="md:col-span-6 lg:col-span-4 p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
-                <span className="text-[13px] font-semibold text-[#111827] block truncate">{opt.nom}</span>
-                <span className="text-[12px] text-[#6B7280] block truncate">
+                <span className="text-[13px] font-semibold text-[var(--text-primary)] block truncate">{opt.nom}</span>
+                <span className="text-[12px] text-[var(--text-muted)] block truncate">
                   Code : {opt.code} — {opt.section}
                 </span>
               </div>
@@ -230,7 +227,7 @@ export function PedagogieSettingsTab() {
                 iconOnly
                 aria-label="Supprimer l'option"
                 onClick={() => setDeleteTarget({ type: "option", id: opt.id, name: opt.nom })}
-                className="text-[#DC2626] hover:bg-[#FEF2F2]"
+                className="text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)]"
               />
             </div>
           ))}
@@ -257,7 +254,7 @@ export function PedagogieSettingsTab() {
         {isAddingTypeSalle && (
           <form
             onSubmit={handleAddTypeSalle}
-            className="p-4 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-3"
+            className="p-4 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3"
           >
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Input
@@ -291,15 +288,15 @@ export function PedagogieSettingsTab() {
           </form>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
           {typesSalles.map((t) => (
             <div
               key={t.id}
-              className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-between gap-2"
+              className="md:col-span-6 lg:col-span-4 p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
-                <span className="text-[13px] font-semibold text-[#111827] block truncate">{t.nom}</span>
-                <span className="text-[12px] text-[#065F46] tabular-nums block">
+                <span className="text-[13px] font-semibold text-[var(--text-primary)] block truncate">{t.nom}</span>
+                <span className="text-[12px] text-[var(--status-success-text)] tabular-nums block">
                   Norme : {t.ratio_m2_eleve} m² / élève
                 </span>
               </div>
@@ -311,7 +308,7 @@ export function PedagogieSettingsTab() {
                 iconOnly
                 aria-label="Supprimer le type de salle"
                 onClick={() => setDeleteTarget({ type: "typeSalle", id: t.id, name: t.nom })}
-                className="text-[#DC2626] hover:bg-[#FEF2F2]"
+                className="text-[var(--status-error-text)] hover:bg-[var(--status-error-bg)]"
               />
             </div>
           ))}

@@ -12,8 +12,8 @@ export function ClassAlertsBanner({ alerts = [], onSelectClass, onSelectRoom }) 
   return (
     <Card className="p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-[13px] font-semibold text-[#111827]">
-          <AlertCircle className="w-4 h-4 text-[#D97706]" aria-hidden="true" />
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)]">
+          <AlertCircle className="w-[18px] h-[18px] text-[var(--status-warning-text)]" strokeWidth={1.75} aria-hidden="true" />
           <span>Alertes pédagogiques et capacités ({alerts.length})</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -29,7 +29,7 @@ export function ClassAlertsBanner({ alerts = [], onSelectClass, onSelectRoom }) 
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
         {alerts.slice(0, 6).map((alert) => {
           const isDanger = alert.type === "danger";
           const isWarning = alert.type === "warning";
@@ -37,40 +37,40 @@ export function ClassAlertsBanner({ alerts = [], onSelectClass, onSelectRoom }) 
           return (
             <div
               key={alert.id}
-              className={`p-3 rounded-[6px] border flex items-start justify-between gap-2.5 ${
+              className={`md:col-span-6 lg:col-span-4 p-3 rounded-[6px] border flex items-start justify-between gap-2.5 ${
                 isDanger
-                  ? "bg-[#FEF2F2] border-[#FECACA]"
+                  ? "bg-[var(--status-error-bg)] border-[var(--status-error-border)]"
                   : isWarning
-                  ? "bg-[#FFFBEB] border-[#FDE68A]"
-                  : "bg-[#EFF6FF] border-[#BFDBFE]"
+                  ? "bg-[var(--status-warning-bg)] border-[var(--status-warning-border)]"
+                  : "bg-[var(--status-info-bg)] border-[var(--status-info-border)]"
               }`}
             >
               <div className="flex items-start gap-2.5 min-w-0">
                 <div
                   className={`mt-0.5 shrink-0 ${
                     isDanger
-                      ? "text-[#DC2626]"
+                      ? "text-[var(--status-error-text)]"
                       : isWarning
-                      ? "text-[#D97706]"
-                      : "text-[#1D4ED8]"
+                      ? "text-[var(--status-warning-text)]"
+                      : "text-[var(--status-info-text)]"
                   }`}
                 >
                   {isDanger ? (
-                    <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                    <AlertTriangle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                   ) : isWarning ? (
-                    <AlertCircle className="w-4 h-4" aria-hidden="true" />
+                    <AlertCircle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                   ) : (
-                    <Info className="w-4 h-4" aria-hidden="true" />
+                    <Info className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[11px] font-medium text-[#6B7280] block">
+                  <span className="text-[12px] font-medium text-[var(--text-muted)] block">
                     {alert.category}
                   </span>
-                  <h5 className="text-[13px] font-semibold text-[#111827] truncate mt-0.5">
+                  <h5 className="text-[13px] font-semibold text-[var(--text-primary)] truncate mt-0.5">
                     {alert.title}
                   </h5>
-                  <p className="text-[12px] text-[#374151] line-clamp-2 mt-0.5 leading-[1.4]">
+                  <p className="text-[12px] text-[var(--text-secondary)] line-clamp-2 mt-0.5 leading-[1.4]">
                     {alert.message}
                   </p>
                 </div>
@@ -84,9 +84,9 @@ export function ClassAlertsBanner({ alerts = [], onSelectClass, onSelectRoom }) 
                     if (alert.roomId && onSelectRoom) onSelectRoom(alert.roomId);
                   }}
                   aria-label="Voir les détails"
-                  className="shrink-0 w-7 h-7 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#374151] flex items-center justify-center transition-colors self-center cursor-pointer"
+                  className="shrink-0 w-7 h-7 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] flex items-center justify-center transition-colors self-center cursor-pointer"
                 >
-                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                  <ChevronRight className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               )}
             </div>

@@ -80,10 +80,10 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-[18px] font-semibold text-[#111827] leading-[1.2]">
+          <h3 className="text-[18px] font-semibold text-[var(--text-primary)] leading-[1.2]">
             Matrice des affectations classes et salles
           </h3>
-          <p className="text-[13px] text-[#6B7280] mt-1">
+          <p className="text-[13px] text-[var(--text-muted)] mt-1">
             Supervision des espaces physiques et contrôle de charge par local
           </p>
         </div>
@@ -100,7 +100,7 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
 
       <Card className="p-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5 bg-[#F3F4F6] p-1 rounded-[6px]">
+          <div className="flex flex-wrap gap-1.5 bg-[var(--bg-muted)] p-1 rounded-[6px]">
             {filterOptions.map((opt) => (
               <button
                 key={opt.id}
@@ -108,8 +108,8 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
                 onClick={() => setFilterMode(opt.id)}
                 className={`px-3 py-1.5 rounded-[4px] text-[12px] font-medium transition-colors cursor-pointer tabular-nums ${
                   filterMode === opt.id
-                    ? "bg-white text-[#111827] border border-[#E5E7EB]"
-                    : "text-[#6B7280] hover:text-[#111827]"
+                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {opt.label}
@@ -133,7 +133,7 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
           description="Aucune classe ne correspond aux critères de filtre ou de recherche sélectionnés."
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
           {filteredAssignments.map(
             ({ class: cls, room, teacher, studentCount, isConflict, isSharedRoom }) => {
               const capPercent = room ? Math.round((studentCount / (room.capacite_max || 1)) * 100) : 0;
@@ -141,11 +141,11 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
               return (
                 <Card
                   key={cls.id}
-                  className={`flex flex-col justify-between space-y-4 ${
+                  className={`md:col-span-6 flex flex-col justify-between space-y-4 ${
                     isConflict
-                      ? "border-[#FECACA]"
+                      ? "border-[var(--status-error-border)]"
                       : isSharedRoom
-                      ? "border-[#FDE68A]"
+                      ? "border-[var(--status-warning-border)]"
                       : ""
                   }`}
                 >
@@ -156,12 +156,12 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
                           <Badge variant="info">
                             <span className="tabular-nums">{cls.code}</span>
                           </Badge>
-                          <span className="text-[12px] text-[#6B7280]">{cls.cycle}</span>
+                          <span className="text-[12px] text-[var(--text-muted)]">{cls.cycle}</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => onOpenClassDetail(cls.id)}
-                          className="text-[15px] font-semibold text-[#111827] hover:text-[#1D4ED8] transition-colors text-left mt-1.5 truncate block cursor-pointer"
+                          className="text-[15px] font-semibold text-[var(--text-primary)] hover:text-[var(--brand-text)] transition-colors text-left mt-1.5 truncate block cursor-pointer"
                         >
                           {cls.nom}
                         </button>
@@ -177,23 +177,23 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
                       />
                     </div>
 
-                    <div className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] grid grid-cols-2 gap-3 text-[13px]">
+                    <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] grid grid-cols-2 gap-3 text-[13px]">
                       <div className="space-y-1">
-                        <span className="text-[12px] font-medium text-[#6B7280] flex items-center gap-1">
-                          <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span className="text-[12px] font-medium text-[var(--text-muted)] flex items-center gap-1">
+                          <Users className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                           Effectif actuel
                         </span>
-                        <span className="font-semibold text-[#111827] tabular-nums block">
+                        <span className="font-semibold text-[var(--text-primary)] tabular-nums block">
                           {studentCount} élèves
                         </span>
-                        <span className="text-[12px] text-[#6B7280] truncate block">
+                        <span className="text-[12px] text-[var(--text-muted)] truncate block">
                           Titulaire : {teacher ? teacher.nom : "Non assigné"}
                         </span>
                       </div>
 
-                      <div className="space-y-1 border-l border-[#E5E7EB] pl-3">
-                        <span className="text-[12px] font-medium text-[#6B7280] flex items-center gap-1">
-                          <Building className="w-3.5 h-3.5" aria-hidden="true" />
+                      <div className="space-y-1 border-l border-[var(--border-hairline)] pl-3">
+                        <span className="text-[12px] font-medium text-[var(--text-muted)] flex items-center gap-1">
+                          <Building className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                           Salle physique
                         </span>
                         {room ? (
@@ -201,16 +201,16 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
                             <button
                               type="button"
                               onClick={() => onOpenRoomDetail(room.id)}
-                              className="font-semibold text-[#111827] hover:text-[#1D4ED8] transition-colors truncate block text-left cursor-pointer"
+                              className="font-semibold text-[var(--text-primary)] hover:text-[var(--brand-text)] transition-colors truncate block text-left cursor-pointer"
                             >
                               {room.nom} ({room.code})
                             </button>
-                            <span className="text-[12px] text-[#6B7280] tabular-nums block">
+                            <span className="text-[12px] text-[var(--text-muted)] tabular-nums block">
                               {room.capacite_max} places — {room.batiment}
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[#92400E] text-[12px] font-medium block">
+                          <span className="text-[var(--status-warning-text)] text-[12px] font-medium block">
                             Aucune salle affectée
                           </span>
                         )}
@@ -219,28 +219,28 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
 
                     {room && (
                       <div className="space-y-1.5">
-                        <div className="flex justify-between text-[12px] text-[#6B7280]">
+                        <div className="flex justify-between text-[12px] text-[var(--text-muted)]">
                           <span>Taux d&apos;occupation</span>
                           <span
                             className={`font-medium tabular-nums ${
                               capPercent > 100
-                                ? "text-[#991B1B]"
+                                ? "text-[var(--status-error-text)]"
                                 : capPercent > 85
-                                ? "text-[#92400E]"
-                                : "text-[#065F46]"
+                                ? "text-[var(--status-warning-text)]"
+                                : "text-[var(--status-success-text)]"
                             }`}
                           >
                             {capPercent}% ({studentCount}/{room.capacite_max} places)
                           </span>
                         </div>
-                        <div className="w-full h-1.5 bg-[#E5E7EB] rounded-full overflow-hidden">
+                        <div className="w-full h-1.5 bg-[var(--border-hairline)] rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all ${
                               capPercent > 100
-                                ? "bg-[#DC2626]"
+                                ? "bg-[var(--status-error-text)]"
                                 : capPercent > 85
-                                ? "bg-[#D97706]"
-                                : "bg-[#16A34A]"
+                                ? "bg-[var(--status-warning-text)]"
+                                : "bg-[var(--status-success-text)]"
                             }`}
                             style={{ width: `${Math.min(100, capPercent)}%` }}
                           />
@@ -250,13 +250,13 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
                   </div>
 
                   {isConflict ? (
-                    <div className="p-2.5 rounded-[6px] bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-[12px] flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <div className="p-2.5 rounded-[6px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-[var(--status-error-text)] text-[12px] flex items-center gap-2">
+                      <AlertTriangle className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>Sureffectif ou salle en maintenance. Réaffectation recommandée.</span>
                     </div>
                   ) : isSharedRoom ? (
-                    <div className="p-2.5 rounded-[6px] bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[12px] flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <div className="p-2.5 rounded-[6px] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] text-[var(--status-warning-text)] text-[12px] flex items-center gap-2">
+                      <AlertTriangle className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span>Salle partagée avec une autre classe active.</span>
                     </div>
                   ) : null}
@@ -269,22 +269,22 @@ export function AssignmentsTab({ onOpenAssignmentModal, onOpenClassDetail, onOpe
 
       {unassignedRooms.length > 0 && (
         <Card className="space-y-3">
-          <h4 className="text-[14px] font-semibold text-[#111827] flex items-center gap-2">
-            <Building className="w-4 h-4 text-[#16A34A]" aria-hidden="true" />
+          <h4 className="text-[14px] font-semibold text-[var(--text-primary)] flex items-center gap-2">
+            <Building className="w-[18px] h-[18px] text-[var(--status-success-text)]" strokeWidth={1.75} aria-hidden="true" />
             Salles disponibles sans classe affectée ({unassignedRooms.length})
           </h4>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
             {unassignedRooms.map((s) => (
               <div
                 key={s.id}
-                className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-between gap-2"
+                className="md:col-span-6 lg:col-span-4 p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <span className="text-[13px] font-medium text-[#111827] block truncate">
+                  <span className="text-[13px] font-medium text-[var(--text-primary)] block truncate">
                     {s.nom} ({s.code})
                   </span>
-                  <span className="text-[12px] text-[#6B7280] tabular-nums block">
+                  <span className="text-[12px] text-[var(--text-muted)] tabular-nums block">
                     {s.batiment} — {s.capacite_max} places ({s.surface || "--"} m²)
                   </span>
                 </div>

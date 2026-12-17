@@ -679,18 +679,43 @@ export function AppProvider({ children }) {
     try {
       const merged = { ...(data?.ecoleConfig || {}), ...newConfig };
       if (merged.landingProfilePhoto && String(merged.landingProfilePhoto).startsWith("data:")) {
-        merged.landingProfilePhoto = await uploadStudentPhoto("ecole_logo", merged.landingProfilePhoto);
+        merged.landingProfilePhoto = await uploadStudentPhoto("ecole_avatar", merged.landingProfilePhoto);
+      }
+      if (merged.logo && String(merged.logo).startsWith("data:")) {
+        merged.logo = await uploadStudentPhoto("ecole_logo", merged.logo);
+      }
+      if (Array.isArray(merged.landingSlides)) {
+        merged.landingSlides = await Promise.all(
+          merged.landingSlides.map(async (slide, idx) => {
+            if (slide?.image && String(slide.image).startsWith("data:")) {
+              const url = await uploadStudentPhoto(`ecole_slide_${idx}`, slide.image);
+              return { ...slide, image: url };
+            }
+            return slide;
+          })
+        );
+      }
+      if (Array.isArray(merged.landingCycles)) {
+        merged.landingCycles = await Promise.all(
+          merged.landingCycles.map(async (cycle, idx) => {
+            if (cycle?.image && String(cycle.image).startsWith("data:")) {
+              const url = await uploadStudentPhoto(`ecole_cycle_${idx}`, cycle.image);
+              return { ...cycle, image: url };
+            }
+            return cycle;
+          })
+        );
       }
       const saved = await saveEcoleConfigDoc(merged);
       setData((prev) => ({
         ...prev,
         ecoleConfig: saved || merged,
       }));
-      showToast("Configuration de l'établissement enregistrée dans la base !");
+      showToast("Configuration et photos enregistrées dans la base de données !");
       return saved || merged;
     } catch (error) {
       console.error("Erreur sauvegarde config:", error);
-      showToast("Erreur lors de l'enregistrement des paramètres.", "error");
+      showToast("Erreur lors de l'enregistrement des paramètres et photos.", "error");
       return null;
     } finally {
       setIsSaving(false);
@@ -710,20 +735,22 @@ export function AppProvider({ children }) {
       let photoUrl = newEleve.photo || null;
       const photoSource = newEleve.photoFile || newEleve.photo;
       if (photoSource && (photoSource instanceof Blob || (typeof photoSource === "string" && photoSource.startsWith("data:")))) {
-        try {
-          photoUrl = await uploadStudentPhoto(nextId, photoSource);
-        } catch (uploadErr) {
-          console.error("Erreur upload photo élève:", uploadErr);
-          showToast("Échec de l'envoi de la photo vers Firebase Storage. L'élève sera enregistré sans photo.", "error");
-          photoUrl = null;
-        }
+        photoUrl = await uploadStudentPhoto(nextId, photoSource);
       }
+
+      const toOptNum = (v) =>
+        v === "" || v === undefined || v === null || Number.isNaN(Number(v))
+          ? null
+          : Number(v);
 
       const { photoFile: _ignoredPhotoFile, ...restFields } = newEleve;
       const eleveWithId = {
         ...restFields,
         id: nextId,
         matricule,
+        classe_id: toOptNum(newEleve.classe_id),
+        niveau_id: toOptNum(newEleve.niveau_id),
+        option_id: toOptNum(newEleve.option_id),
         date_inscription:
           newEleve.date_inscription || new Date().toISOString().split("T")[0],
         photo: photoUrl,
@@ -822,20 +849,22 @@ export function AppProvider({ children }) {
       let photoUrl = updatedFields.photo !== undefined ? updatedFields.photo : prevStudent.photo || null;
       const photoSource = updatedFields.photoFile || updatedFields.photo;
       if (photoSource && (photoSource instanceof Blob || (typeof photoSource === "string" && photoSource.startsWith("data:")))) {
-        try {
-          photoUrl = await uploadStudentPhoto(studentId, photoSource);
-        } catch (uploadErr) {
-          console.error("Erreur upload photo élève:", uploadErr);
-          showToast("Échec de l'envoi de la nouvelle photo vers Firebase Storage.", "error");
-          photoUrl = prevStudent.photo && !String(prevStudent.photo).startsWith("data:") ? prevStudent.photo : null;
-        }
+        photoUrl = await uploadStudentPhoto(studentId, photoSource);
       }
+
+      const toOptNum = (v) =>
+        v === "" || v === undefined || v === null || Number.isNaN(Number(v))
+          ? null
+          : Number(v);
 
       const { photoFile: _ignoredPhotoFile, ...restFields } = updatedFields;
       const mergedStudent = {
         ...prevStudent,
         ...restFields,
         id: studentId,
+        classe_id: toOptNum(restFields.classe_id ?? prevStudent.classe_id),
+        niveau_id: toOptNum(restFields.niveau_id ?? prevStudent.niveau_id),
+        option_id: toOptNum(restFields.option_id ?? prevStudent.option_id),
         photo: photoUrl,
       };
 
@@ -987,7 +1016,11 @@ export function AppProvider({ children }) {
     try {
       const teacherId = Number(id);
       const prevTeacher = (data?.enseignants || []).find((t) => Number(t.id) === teacherId) || {};
-      const merged = { ...prevTeacher, ...updatedFields, id: teacherId };
+      let nextPhoto = updatedFields.photo !== undefined ? updatedFields.photo : prevTeacher.photo || "";
+      if (nextPhoto && String(nextPhoto).startsWith("data:")) {
+        nextPhoto = await uploadStudentPhoto(`teacher_${teacherId}`, nextPhoto);
+      }
+      const merged = { ...prevTeacher, ...updatedFields, id: teacherId, photo: nextPhoto };
       const saved = await saveCollectionDoc("enseignants", teacherId, merged);
       setData((prev) => ({
         ...prev,

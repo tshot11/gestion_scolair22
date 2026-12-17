@@ -212,7 +212,7 @@ export function ClassesView() {
       label: "Code",
       sortable: true,
       render: (cls) => (
-        <span className="font-mono text-[13px] font-medium text-[#1D4ED8] tabular-nums">
+        <span className="font-mono text-[13px] font-medium text-[var(--brand-text)] tabular-nums">
           {cls.code || `CLS-${cls.id}`}
         </span>
       ),
@@ -223,8 +223,8 @@ export function ClassesView() {
       sortable: true,
       render: (cls) => (
         <div>
-          <span className="font-medium text-[#111827] block">{cls.nom}</span>
-          <span className="text-[12px] text-[#6B7280]">
+          <span className="font-medium text-[var(--text-primary)] block">{cls.nom}</span>
+          <span className="text-[12px] text-[var(--text-muted)]">
             {cls.cycle} {cls.division ? `— Div. ${cls.division}` : ""}
           </span>
         </div>
@@ -236,9 +236,11 @@ export function ClassesView() {
       render: (cls) => {
         const titulaire = (data?.enseignants || []).find((t) => t.id === cls.prof_id);
         return titulaire ? (
-          <span className="text-[#111827]">{titulaire.nom} {titulaire.prenom}</span>
+          <span className="text-[var(--text-primary)]">
+            {titulaire.nom} {titulaire.prenom}
+          </span>
         ) : (
-          <span className="text-[#9CA3AF]">Non assigné</span>
+          <span className="text-[var(--text-faint)]">Non assigné</span>
         );
       },
     },
@@ -248,9 +250,11 @@ export function ClassesView() {
       render: (cls) => {
         const salle = (data?.salles || []).find((s) => s.id === cls.salle_id);
         return salle ? (
-          <span className="text-[#374151]">{salle.nom} ({salle.code})</span>
+          <span className="text-[var(--text-secondary)]">
+            {salle.nom} ({salle.code})
+          </span>
         ) : (
-          <span className="text-[#9CA3AF]">Aucune salle</span>
+          <span className="text-[var(--text-faint)]">Aucune salle</span>
         );
       },
     },
@@ -263,7 +267,7 @@ export function ClassesView() {
         const students = (data?.eleves || []).filter((e) => e.classe_id === cls.id);
         return (
           <div className="inline-flex items-center gap-2 tabular-nums">
-            <span className="font-medium text-[#111827]">
+            <span className="font-medium text-[var(--text-primary)]">
               {students.length} / {stats?.capacite_max}
             </span>
             <Badge
@@ -298,7 +302,7 @@ export function ClassesView() {
       label: "Code",
       sortable: true,
       render: (room) => (
-        <span className="font-mono text-[13px] font-medium text-[#1D4ED8] tabular-nums">
+        <span className="font-mono text-[13px] font-medium text-[var(--brand-text)] tabular-nums">
           {room.code}
         </span>
       ),
@@ -309,8 +313,8 @@ export function ClassesView() {
       sortable: true,
       render: (room) => (
         <div>
-          <span className="font-medium text-[#111827] block">{room.nom}</span>
-          <span className="text-[12px] text-[#6B7280]">{room.type}</span>
+          <span className="font-medium text-[var(--text-primary)] block">{room.nom}</span>
+          <span className="text-[12px] text-[var(--text-muted)]">{room.type}</span>
         </div>
       ),
     },
@@ -318,7 +322,7 @@ export function ClassesView() {
       key: "batiment",
       label: "Bâtiment / Étage",
       render: (room) => (
-        <span className="text-[#374151]">
+        <span className="text-[var(--text-secondary)]">
           {room.batiment} — {room.etage}
         </span>
       ),
@@ -336,7 +340,9 @@ export function ClassesView() {
       align: "right",
       sortable: true,
       render: (room) => (
-        <span className="tabular-nums font-medium text-[#065F46]">{room.capacite_max} places</span>
+        <span className="tabular-nums font-medium text-[var(--status-success-text)]">
+          {room.capacite_max} places
+        </span>
       ),
     },
     {
@@ -347,11 +353,11 @@ export function ClassesView() {
           (c) => c.salle_id === room.id && c.statut === "active"
         );
         return assignedClasses.length > 0 ? (
-          <span className="text-[#111827] font-medium">
+          <span className="text-[var(--text-primary)] font-medium">
             {assignedClasses.map((c) => c.nom).join(", ")}
           </span>
         ) : (
-          <span className="text-[#9CA3AF]">Libre</span>
+          <span className="text-[var(--text-faint)]">Libre</span>
         );
       },
     },
@@ -381,10 +387,12 @@ export function ClassesView() {
   ];
 
   return (
-    <div className="space-y-6 pb-20 sm:pb-8">
+    <div className="space-y-6">
       <PageHeader
         title="Classes et salles pédagogiques"
-        subtitle={`Structure des promotions, affectation des locaux et régulation des effectifs — Année ${data?.ecoleConfig?.annee_courante || "2025-2026"}`}
+        subtitle={`Structure des promotions, affectation des locaux et régulation des effectifs — Année ${
+          data?.ecoleConfig?.annee_courante || "2025-2026"
+        }`}
         action={
           <>
             <Button
@@ -422,18 +430,18 @@ export function ClassesView() {
         <Tabs tabs={mainTabs} activeTab={mainTab} onChange={setMainTab} className="flex-1" />
 
         {(mainTab === "classes" || mainTab === "salles") && (
-          <div className="flex items-center gap-1 bg-[#F3F4F6] p-1 rounded-[6px] self-start sm:self-auto shrink-0">
+          <div className="flex items-center gap-1 bg-[var(--bg-muted)] border border-[var(--border-hairline)] p-1 rounded-[6px] self-start sm:self-auto shrink-0">
             <button
               type="button"
               onClick={() => setViewMode("grid")}
               aria-label="Affichage en grille"
               className={`p-1.5 rounded-[4px] transition-colors cursor-pointer ${
                 viewMode === "grid"
-                  ? "bg-white text-[#111827] border border-[#E5E7EB]"
-                  : "text-[#6B7280] hover:text-[#111827]"
+                  ? "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+              <LayoutGrid className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -441,11 +449,11 @@ export function ClassesView() {
               aria-label="Affichage en liste"
               className={`p-1.5 rounded-[4px] transition-colors cursor-pointer ${
                 viewMode === "list"
-                  ? "bg-white text-[#111827] border border-[#E5E7EB]"
-                  : "text-[#6B7280] hover:text-[#111827]"
+                  ? "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <List className="w-4 h-4" aria-hidden="true" />
+              <List className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -565,7 +573,7 @@ export function ClassesView() {
                   }
                 />
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
                   {filteredClasses.map((classe) => {
                     const stats = getClassStats(classe.id);
                     const students = (data?.eleves || []).filter((e) => e.classe_id === classe.id);
@@ -573,142 +581,146 @@ export function ClassesView() {
                     const salle = (data?.salles || []).find((s) => s.id === classe.salle_id);
 
                     return (
-                      <Card key={classe.id} className="flex flex-col justify-between space-y-4">
-                        <div className="space-y-3">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[12px] font-medium text-[#1D4ED8]">
-                                  {classe.cycle || "Cycle"}
-                                </span>
-                                {classe.division && (
-                                  <span className="text-[12px] text-[#6B7280]">
-                                    Div. {classe.division}
+                      <div key={classe.id} className="md:col-span-6 lg:col-span-4">
+                        <Card className="h-full flex flex-col justify-between space-y-4">
+                          <div className="space-y-3">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-[12px] font-medium text-[var(--brand-text)]">
+                                    {classe.cycle || "Cycle"}
                                   </span>
-                                )}
-                                {classe.statut === "archivee" && (
-                                  <Badge variant="neutral">Archivée</Badge>
-                                )}
+                                  {classe.division && (
+                                    <span className="text-[12px] text-[var(--text-muted)]">
+                                      Div. {classe.division}
+                                    </span>
+                                  )}
+                                  {classe.statut === "archivee" && (
+                                    <Badge variant="neutral">Archivée</Badge>
+                                  )}
+                                </div>
+                                <h3 className="text-[16px] font-semibold text-[var(--text-primary)] mt-1 truncate">
+                                  {classe.nom}
+                                </h3>
                               </div>
-                              <h3 className="text-[16px] font-semibold text-[#111827] mt-1 truncate">
-                                {classe.nom}
-                              </h3>
+
+                              <div className="w-9 h-9 rounded-[6px] bg-[var(--brand-tint)] border border-[var(--brand-border)] text-[var(--brand-text-strong)] flex items-center justify-center shrink-0">
+                                <BookOpen className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                              </div>
                             </div>
 
-                            <div className="w-9 h-9 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
-                              <BookOpen className="w-4 h-4" aria-hidden="true" />
-                            </div>
-                          </div>
+                            <div className="space-y-2 bg-[var(--bg-subtle)] p-3 rounded-[6px] border border-[var(--border-hairline)]">
+                              <div className="flex justify-between items-center text-[13px]">
+                                <span className="text-[var(--text-muted)]">Effectif inscrit</span>
+                                <div className="flex items-center gap-2 tabular-nums">
+                                  <span className="font-semibold text-[var(--text-primary)]">
+                                    {students.length} / {stats?.capacite_max}
+                                  </span>
+                                  <Badge
+                                    variant={
+                                      stats?.alert_status === "surcharge"
+                                        ? "error"
+                                        : stats?.alert_status === "alerte"
+                                        ? "warning"
+                                        : "success"
+                                    }
+                                  >
+                                    {stats?.taux_occupation}%
+                                  </Badge>
+                                </div>
+                              </div>
 
-                          <div className="space-y-2 bg-[#F9FAFB] p-3 rounded-[6px] border border-[#E5E7EB]">
-                            <div className="flex justify-between items-center text-[13px]">
-                              <span className="text-[#6B7280]">Effectif inscrit</span>
-                              <div className="flex items-center gap-2 tabular-nums">
-                                <span className="font-semibold text-[#111827]">
-                                  {students.length} / {stats?.capacite_max}
-                                </span>
-                                <Badge
-                                  variant={
-                                    stats?.alert_status === "surcharge"
-                                      ? "error"
-                                      : stats?.alert_status === "alerte"
-                                      ? "warning"
-                                      : "success"
-                                  }
+                              <div className="w-full h-1.5 bg-[var(--border-hairline)] rounded-full overflow-hidden">
+                                <div
+                                  className="h-full rounded-full transition-all duration-200"
+                                  style={{
+                                    width: `${Math.min(100, stats?.taux_occupation || 0)}%`,
+                                    backgroundColor:
+                                      stats?.alert_status === "surcharge"
+                                        ? "var(--status-error)"
+                                        : stats?.alert_status === "alerte"
+                                        ? "var(--status-warning)"
+                                        : "var(--status-success)",
+                                  }}
+                                />
+                              </div>
+
+                              <div className="flex justify-between items-center text-[12px] text-[var(--text-muted)] tabular-nums">
+                                <span>Garçons : {stats?.garcons}</span>
+                                <span>Filles : {stats?.filles}</span>
+                              </div>
+                            </div>
+
+                            <div className="space-y-2 text-[13px]">
+                              <div className="flex items-center justify-between p-2 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <GraduationCap className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                  <span className="text-[var(--text-muted)] truncate">
+                                    Titulaire :{" "}
+                                    <strong className="font-medium text-[var(--text-primary)]">
+                                      {titulaire ? `${titulaire.nom} ${titulaire.prenom}` : "Non assigné"}
+                                    </strong>
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenAssignTitulaire(classe)}
+                                  className="text-[12px] font-medium text-[var(--brand-text)] hover:underline shrink-0 ml-2 cursor-pointer"
                                 >
-                                  {stats?.taux_occupation}%
-                                </Badge>
+                                  Changer
+                                </button>
                               </div>
-                            </div>
 
-                            <div className="w-full h-1.5 bg-[#E5E7EB] rounded-full overflow-hidden">
-                              <div
-                                className={`h-full rounded-full transition-all duration-300 ${
-                                  stats?.alert_status === "surcharge"
-                                    ? "bg-[#DC2626]"
-                                    : stats?.alert_status === "alerte"
-                                    ? "bg-[#D97706]"
-                                    : "bg-[#16A34A]"
-                                }`}
-                                style={{ width: `${Math.min(100, stats?.taux_occupation || 0)}%` }}
-                              />
-                            </div>
-
-                            <div className="flex justify-between items-center text-[12px] text-[#6B7280] tabular-nums">
-                              <span>Garçons : {stats?.garcons}</span>
-                              <span>Filles : {stats?.filles}</span>
+                              <div className="flex items-center justify-between p-2 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <MapPin className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                  <span className="text-[var(--text-muted)] truncate">
+                                    Salle :{" "}
+                                    <strong className="font-medium text-[var(--text-primary)]">
+                                      {salle ? `${salle.nom} (${salle.code})` : "Aucune salle"}
+                                    </strong>
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenAssignRoom(classe)}
+                                  className="text-[12px] font-medium text-[var(--brand-text)] hover:underline shrink-0 ml-2 cursor-pointer"
+                                >
+                                  Changer
+                                </button>
+                              </div>
                             </div>
                           </div>
 
-                          <div className="space-y-2 text-[13px]">
-                            <div className="flex items-center justify-between p-2 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <GraduationCap className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
-                                <span className="text-[#6B7280] truncate">
-                                  Titulaire :{" "}
-                                  <strong className="font-medium text-[#111827]">
-                                    {titulaire ? `${titulaire.nom} ${titulaire.prenom}` : "Non assigné"}
-                                  </strong>
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => handleOpenAssignTitulaire(classe)}
-                                className="text-[12px] font-medium text-[#1D4ED8] hover:underline shrink-0 ml-2 cursor-pointer"
-                              >
-                                Changer
-                              </button>
-                            </div>
-
-                            <div className="flex items-center justify-between p-2 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB]">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <MapPin className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
-                                <span className="text-[#6B7280] truncate">
-                                  Salle :{" "}
-                                  <strong className="font-medium text-[#111827]">
-                                    {salle ? `${salle.nom} (${salle.code})` : "Aucune salle"}
-                                  </strong>
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => handleOpenAssignRoom(classe)}
-                                className="text-[12px] font-medium text-[#1D4ED8] hover:underline shrink-0 ml-2 cursor-pointer"
-                              >
-                                Changer
-                              </button>
-                            </div>
+                          <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center gap-2">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              icon={Users}
+                              className="flex-1"
+                              onClick={() => handleOpenClassDetail(classe.id)}
+                            >
+                              Détails ({students.length})
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              icon={Edit}
+                              iconOnly
+                              aria-label="Modifier la classe"
+                              onClick={() => handleOpenEditClass(classe)}
+                            />
+                            <Button
+                              variant="destructiveOutline"
+                              size="sm"
+                              icon={Trash2}
+                              iconOnly
+                              aria-label="Supprimer la classe"
+                              onClick={() => setClassToDelete(classe)}
+                            />
                           </div>
-                        </div>
-
-                        <div className="pt-3 border-t border-[#E5E7EB] flex items-center gap-2">
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            icon={Users}
-                            className="flex-1"
-                            onClick={() => handleOpenClassDetail(classe.id)}
-                          >
-                            Détails ({students.length})
-                          </Button>
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            icon={Edit}
-                            iconOnly
-                            aria-label="Modifier la classe"
-                            onClick={() => handleOpenEditClass(classe)}
-                          />
-                          <Button
-                            variant="destructiveOutline"
-                            size="sm"
-                            icon={Trash2}
-                            iconOnly
-                            aria-label="Supprimer la classe"
-                            onClick={() => setClassToDelete(classe)}
-                          />
-                        </div>
-                      </Card>
+                        </Card>
+                      </div>
                     );
                   })}
                 </div>
@@ -836,7 +848,7 @@ export function ClassesView() {
                   }
                 />
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
                   {filteredRooms.map((room) => {
                     const roomStats = getRoomStats(room.id);
                     const assignedClasses = (data?.classes || []).filter(
@@ -844,122 +856,131 @@ export function ClassesView() {
                     );
 
                     return (
-                      <Card key={room.id} className="flex flex-col justify-between space-y-4">
-                        <div className="space-y-3">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <Badge variant="info">
-                                  <span className="tabular-nums">{room.code}</span>
-                                </Badge>
-                                <span className="text-[12px] text-[#6B7280] truncate">{room.type}</span>
+                      <div key={room.id} className="md:col-span-6 lg:col-span-4">
+                        <Card className="h-full flex flex-col justify-between space-y-4">
+                          <div className="space-y-3">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <Badge variant="info">
+                                    <span className="tabular-nums">{room.code}</span>
+                                  </Badge>
+                                  <span className="text-[12px] text-[var(--text-muted)] truncate">
+                                    {room.type}
+                                  </span>
+                                </div>
+                                <h3 className="text-[16px] font-semibold text-[var(--text-primary)] mt-1 truncate">
+                                  {room.nom}
+                                </h3>
                               </div>
-                              <h3 className="text-[16px] font-semibold text-[#111827] mt-1 truncate">
-                                {room.nom}
-                              </h3>
+
+                              <Badge
+                                variant={
+                                  room.etat === "bon_etat"
+                                    ? "success"
+                                    : room.etat === "maintenance" || room.etat === "hors_service"
+                                    ? "error"
+                                    : "warning"
+                                }
+                              >
+                                {room.etat === "bon_etat"
+                                  ? "Opérationnelle"
+                                  : room.etat === "maintenance"
+                                  ? "Maintenance"
+                                  : room.etat === "hors_service"
+                                  ? "Hors service"
+                                  : "À surveiller"}
+                              </Badge>
                             </div>
 
-                            <Badge
-                              variant={
-                                room.etat === "bon_etat"
-                                  ? "success"
-                                  : room.etat === "maintenance" || room.etat === "hors_service"
-                                  ? "error"
-                                  : "warning"
-                              }
+                            <div className="grid grid-cols-2 gap-3 p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[13px]">
+                              <div>
+                                <span className="text-[12px] text-[var(--text-muted)] block">
+                                  Surface et dim.
+                                </span>
+                                <strong className="font-semibold text-[var(--text-primary)] tabular-nums">
+                                  {room.surface} m²
+                                </strong>
+                                <span className="text-[12px] text-[var(--text-muted)] tabular-nums block">
+                                  {room.longueur}m × {room.largeur}m
+                                </span>
+                              </div>
+
+                              <div>
+                                <span className="text-[12px] text-[var(--text-muted)] block">
+                                  Capacité max.
+                                </span>
+                                <strong className="font-semibold text-[var(--status-success-text)] tabular-nums">
+                                  {room.capacite_max} places
+                                </strong>
+                                <span className="text-[12px] text-[var(--text-muted)] tabular-nums block">
+                                  Ratio : {roomStats?.surface_par_eleve} m²/él.
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="space-y-1.5 text-[13px] text-[var(--text-secondary)]">
+                              <p className="flex items-center gap-2">
+                                <Building className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span className="truncate">
+                                  {room.batiment} — {room.etage}
+                                </span>
+                              </p>
+                              <p className="flex items-center gap-2 tabular-nums">
+                                <Wrench className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span>
+                                  {roomStats?.equipementsCount} équipements (
+                                  {roomStats?.equipementsEnBonEtat} en bon état)
+                                </span>
+                              </p>
+                              <p className="flex items-center gap-2">
+                                <BookOpen className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span className="font-medium text-[var(--text-primary)] truncate">
+                                  {assignedClasses.length > 0
+                                    ? `Affectée à : ${assignedClasses.map((c) => c.nom).join(", ")}`
+                                    : "Aucune classe rattachée"}
+                                </span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center gap-2">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              icon={Wrench}
+                              className="flex-1"
+                              onClick={() => handleOpenRoomDetail(room.id)}
                             >
-                              {room.etat === "bon_etat"
-                                ? "Opérationnelle"
-                                : room.etat === "maintenance"
-                                ? "Maintenance"
-                                : room.etat === "hors_service"
-                                ? "Hors service"
-                                : "À surveiller"}
-                            </Badge>
+                              Inventaire
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              icon={Layers}
+                              iconOnly
+                              aria-label="Affecter une classe"
+                              onClick={() => handleOpenAssignClassToRoom(room)}
+                            />
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              icon={Edit}
+                              iconOnly
+                              aria-label="Modifier la salle"
+                              onClick={() => handleOpenEditRoom(room)}
+                            />
+                            <Button
+                              variant="destructiveOutline"
+                              size="sm"
+                              icon={Trash2}
+                              iconOnly
+                              aria-label="Supprimer la salle"
+                              onClick={() => handleDeleteRoomAttempt(room)}
+                            />
                           </div>
-
-                          <div className="grid grid-cols-2 gap-3 p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] text-[13px]">
-                            <div>
-                              <span className="text-[12px] text-[#6B7280] block">Surface et dim.</span>
-                              <strong className="font-semibold text-[#111827] tabular-nums">
-                                {room.surface} m²
-                              </strong>
-                              <span className="text-[12px] text-[#6B7280] tabular-nums block">
-                                {room.longueur}m × {room.largeur}m
-                              </span>
-                            </div>
-
-                            <div>
-                              <span className="text-[12px] text-[#6B7280] block">Capacité max.</span>
-                              <strong className="font-semibold text-[#065F46] tabular-nums">
-                                {room.capacite_max} places
-                              </strong>
-                              <span className="text-[12px] text-[#6B7280] tabular-nums block">
-                                Ratio : {roomStats?.surface_par_eleve} m²/él.
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="space-y-1.5 text-[13px] text-[#374151]">
-                            <p className="flex items-center gap-2">
-                              <Building className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
-                              <span className="truncate">
-                                {room.batiment} — {room.etage}
-                              </span>
-                            </p>
-                            <p className="flex items-center gap-2 tabular-nums">
-                              <Wrench className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
-                              <span>
-                                {roomStats?.equipementsCount} équipements ({roomStats?.equipementsEnBonEtat} en bon état)
-                              </span>
-                            </p>
-                            <p className="flex items-center gap-2">
-                              <BookOpen className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />
-                              <span className="font-medium text-[#111827] truncate">
-                                {assignedClasses.length > 0
-                                  ? `Affectée à : ${assignedClasses.map((c) => c.nom).join(", ")}`
-                                  : "Aucune classe rattachée"}
-                              </span>
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="pt-3 border-t border-[#E5E7EB] flex items-center gap-2">
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            icon={Wrench}
-                            className="flex-1"
-                            onClick={() => handleOpenRoomDetail(room.id)}
-                          >
-                            Inventaire
-                          </Button>
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            icon={Layers}
-                            iconOnly
-                            aria-label="Affecter une classe"
-                            onClick={() => handleOpenAssignClassToRoom(room)}
-                          />
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            icon={Edit}
-                            iconOnly
-                            aria-label="Modifier la salle"
-                            onClick={() => handleOpenEditRoom(room)}
-                          />
-                          <Button
-                            variant="destructiveOutline"
-                            size="sm"
-                            icon={Trash2}
-                            iconOnly
-                            aria-label="Supprimer la salle"
-                            onClick={() => handleDeleteRoomAttempt(room)}
-                          />
-                        </div>
-                      </Card>
+                        </Card>
+                      </div>
                     );
                   })}
                 </div>
@@ -1054,7 +1075,9 @@ export function ClassesView() {
         }}
         title="Forcer la suppression de la salle"
         objectName={forceRoomDelete?.room?.nom}
-        description={`${forceRoomDelete?.error || ""} Voulez-vous forcer la suppression et détacher automatiquement les classes associées ?`}
+        description={`${
+          forceRoomDelete?.error || ""
+        } Voulez-vous forcer la suppression et détacher automatiquement les classes associées ?`}
         confirmLabel="Forcer la suppression"
       />
     </div>

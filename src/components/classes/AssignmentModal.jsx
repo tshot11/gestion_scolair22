@@ -131,9 +131,9 @@ export function AssignmentModal({ isOpen, onClose, initialClass = null, initialR
         </Select>
 
         {targetClass && targetRoom && (
-          <div className="p-4 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-3">
+          <div className="p-4 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3">
             <div className="flex items-center justify-between text-[13px]">
-              <span className="font-medium text-[#374151]">Vérification de concordance</span>
+              <span className="font-medium text-[var(--text-secondary)]">Vérification de concordance</span>
               <Badge variant={targetRoom.capacite_max >= classStudentsCount ? "success" : "error"}>
                 <span className="tabular-nums">
                   {classStudentsCount} élèves / {targetRoom.capacite_max} places
@@ -142,18 +142,18 @@ export function AssignmentModal({ isOpen, onClose, initialClass = null, initialR
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-[13px]">
-              <div className="p-3 rounded-[6px] bg-white border border-[#E5E7EB] space-y-0.5">
-                <span className="text-[12px] text-[#6B7280] block">Classe</span>
-                <span className="font-semibold text-[#111827] truncate block">{targetClass.nom}</span>
-                <span className="text-[12px] text-[#6B7280] tabular-nums">
+              <div className="p-3 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] space-y-0.5">
+                <span className="text-[12px] text-[var(--text-muted)] block">Classe</span>
+                <span className="font-semibold text-[var(--text-primary)] truncate block">{targetClass.nom}</span>
+                <span className="text-[12px] text-[var(--text-muted)] tabular-nums">
                   Effectif : {classStudentsCount} élèves
                 </span>
               </div>
 
-              <div className="p-3 rounded-[6px] bg-white border border-[#E5E7EB] space-y-0.5">
-                <span className="text-[12px] text-[#6B7280] block">Salle</span>
-                <span className="font-semibold text-[#111827] truncate block">{targetRoom.nom}</span>
-                <span className="text-[12px] text-[#065F46] tabular-nums">
+              <div className="p-3 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] space-y-0.5">
+                <span className="text-[12px] text-[var(--text-muted)] block">Salle</span>
+                <span className="font-semibold text-[var(--text-primary)] truncate block">{targetRoom.nom}</span>
+                <span className="text-[12px] text-[var(--status-success-text)] tabular-nums">
                   Capacité : {targetRoom.capacite_max} places
                 </span>
               </div>
@@ -162,26 +162,26 @@ export function AssignmentModal({ isOpen, onClose, initialClass = null, initialR
         )}
 
         {warnings.length > 0 && (
-          <div className="p-4 rounded-[8px] bg-[#FFFBEB] border border-[#FDE68A] space-y-2.5">
-            <div className="flex items-center gap-2 text-[#92400E] font-semibold text-[13px]">
-              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <div className="p-4 rounded-[8px] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] space-y-2.5">
+            <div className="flex items-center gap-2 text-[var(--status-warning-text)] font-semibold text-[13px]">
+              <AlertTriangle className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Avertissements de compatibilité ({warnings.length})</span>
             </div>
 
-            <ul className="space-y-1 text-[12px] text-[#92400E] pl-5 list-disc">
+            <ul className="space-y-1 text-[12px] text-[var(--status-warning-text)] pl-5 list-disc">
               {warnings.map((w, idx) => (
                 <li key={idx}>{w}</li>
               ))}
             </ul>
 
-            <label className="flex items-start gap-2 pt-2 border-t border-[#FDE68A] cursor-pointer">
+            <label className="flex items-start gap-2 pt-2 border-t border-[var(--status-warning-border)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={overrideWarning}
                 onChange={(e) => setOverrideWarning(e.target.checked)}
-                className="mt-0.5 rounded border-[#D1D5DB] text-[#1D4ED8] focus:ring-[#1D4ED8]"
+                className="mt-0.5 rounded border-[var(--border-strong)] accent-[var(--brand-primary)] focus:ring-[var(--brand-ring)]"
               />
-              <span className="text-[12px] text-[#92400E] font-medium">
+              <span className="text-[12px] text-[var(--status-warning-text)] font-medium">
                 Je valide cette affectation malgré les avertissements indiqués.
               </span>
             </label>

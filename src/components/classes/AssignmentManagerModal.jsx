@@ -132,9 +132,9 @@ export function AssignmentManagerModal({
             ]}
           />
           {currentSelectedClass && (
-            <p className="text-[12px] text-[#6B7280] mt-1 tabular-nums">
+            <p className="text-[12px] text-[var(--text-muted)] mt-1 tabular-nums">
               Effectif actuel :{" "}
-              <strong className="font-medium text-[#111827]">{classStudentsCount} élèves</strong>
+              <strong className="font-medium text-[var(--text-primary)]">{classStudentsCount} élèves</strong>
             </p>
           )}
         </div>
@@ -170,8 +170,8 @@ export function AssignmentManagerModal({
         )}
 
         {isRoomOverloaded && (
-          <div className="p-3 rounded-[6px] bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-[13px] flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="p-3 rounded-[6px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)] text-[var(--status-error-text)] text-[13px] flex items-start gap-2">
+            <AlertTriangle className="w-[18px] h-[18px] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <strong className="font-semibold block">Risque de surcharge d&apos;effectif</strong>
               <span className="text-[12px]">
@@ -183,8 +183,8 @@ export function AssignmentManagerModal({
         )}
 
         {isRoomInMaintenance && (
-          <div className="p-3 rounded-[6px] bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[13px] flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="p-3 rounded-[6px] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)] text-[var(--status-warning-text)] text-[13px] flex items-start gap-2">
+            <AlertTriangle className="w-[18px] h-[18px] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <strong className="font-semibold block">Salle en maintenance</strong>
               <span className="text-[12px]">
@@ -195,8 +195,8 @@ export function AssignmentManagerModal({
         )}
 
         {otherClassesInRoom && otherClassesInRoom.length > 0 && (
-          <div className="p-3 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E40AF] text-[13px] flex items-start gap-2">
-            <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="p-3 rounded-[6px] bg-[var(--status-info-bg)] border border-[var(--status-info-border)] text-[var(--status-info-text)] text-[13px] flex items-start gap-2">
+            <Info className="w-[18px] h-[18px] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <strong className="font-semibold block">Espace partagé</strong>
               <span className="text-[12px]">

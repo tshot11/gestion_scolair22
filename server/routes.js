@@ -895,6 +895,37 @@ router.delete('/data/:collection/:id', authenticate, async (req, res) => {
 
 
 // ==========================================
+// PERSISTENT MEDIA SERVING (From Firestore `media`)
+// ==========================================
+router.get('/media/:id', async (req, res) => {
+  try {
+    const mediaId = String(req.params.id || '').trim();
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(mediaId)) {
+      return res.status(400).send('Invalid media ID');
+    }
+    const snap = await getDoc(doc(db, 'media', mediaId));
+    if (!snap.exists()) {
+      return res.status(404).send('Media not found');
+    }
+    const { dataUrl, mimeType } = snap.data() || {};
+    if (!dataUrl || typeof dataUrl !== 'string') {
+      return res.status(404).send('Media content missing');
+    }
+    const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+    if (!match) {
+      return res.status(422).send('Invalid media payload');
+    }
+    const buffer = Buffer.from(match[2], 'base64');
+    res.setHeader('Content-Type', mimeType || match[1] || 'image/jpeg');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.send(buffer);
+  } catch (error) {
+    console.error('Erreur lecture media:', error);
+    return res.status(500).send('Erreur serveur média');
+  }
+});
+
+// ==========================================
 // GENERIC STATE SYNC (For AppContext)
 // ==========================================
 router.get('/sync/state', async (req, res) => {

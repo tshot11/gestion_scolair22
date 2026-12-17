@@ -6,11 +6,11 @@ function FieldLabel({ htmlFor, label, required }) {
   return (
     <label
       htmlFor={htmlFor}
-      className="block text-[12px] font-medium text-[#374151] mb-1.5 leading-[1.4]"
+      className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5 leading-[1.4]"
     >
       {label}
       {required && (
-        <span className="text-[#DC2626] ml-1" aria-hidden="true">
+        <span className="text-[var(--status-error-icon)] ml-1" aria-hidden="true">
           *
         </span>
       )}
@@ -21,15 +21,19 @@ function FieldLabel({ htmlFor, label, required }) {
 function FieldFeedback({ id, error, helperText }) {
   if (error) {
     return (
-      <p id={id} className="mt-1.5 flex items-start gap-1.5 text-[12px] text-[#DC2626]" role="alert">
-        <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+      <p
+        id={id}
+        className="mt-1.5 flex items-start gap-1.5 text-[12px] text-[var(--status-error-text)]"
+        role="alert"
+      >
+        <AlertCircle className="w-[18px] h-[18px] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
         <span>{error}</span>
       </p>
     );
   }
   if (helperText) {
     return (
-      <p id={id} className="mt-1.5 text-[12px] text-[#6B7280] leading-[1.4]">
+      <p id={id} className="mt-1.5 text-[12px] text-[var(--text-muted)] leading-[1.4]">
         {helperText}
       </p>
     );
@@ -62,7 +66,8 @@ export const Input = React.forwardRef(function Input(
       <div className="relative flex items-center">
         {Icon && (
           <Icon
-            className="w-4 h-4 text-[#6B7280] absolute left-3 pointer-events-none shrink-0"
+            className="w-[18px] h-[18px] text-[var(--text-muted)] absolute left-3 pointer-events-none shrink-0"
+            strokeWidth={1.75}
             aria-hidden="true"
           />
         )}
@@ -72,11 +77,11 @@ export const Input = React.forwardRef(function Input(
           required={required}
           aria-invalid={error ? "true" : undefined}
           aria-describedby={error || helperText ? feedbackId : undefined}
-          className={`w-full h-10 bg-white border rounded-[6px] text-[14px] text-[#111827] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8] disabled:bg-[#F9FAFB] disabled:text-[#6B7280] disabled:cursor-not-allowed ${
+          className={`w-full h-10 bg-[var(--bg-input)] border rounded-[6px] text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed ${
             error
-              ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20"
-              : "border-[#E5E7EB] hover:border-[#D1D5DB]"
-          } ${Icon ? "pl-9" : "px-3"} ${rightElement ? "pr-10" : Icon ? "pr-3" : ""} ${className}`}
+              ? "border-[var(--status-error-icon)] focus:border-[var(--status-error-icon)] focus:ring-[var(--status-error-bg)]"
+              : "border-[var(--border-hairline)] hover:border-[var(--border-strong)]"
+          } ${Icon ? "pl-10" : "px-3"} ${rightElement ? "pr-10" : Icon ? "pr-3" : ""} ${className}`}
           {...props}
         />
         {rightElement && (
@@ -123,9 +128,9 @@ export function SearchInput({
             type="button"
             onClick={handleClear}
             aria-label="Effacer la recherche"
-            className="w-6 h-6 rounded-[4px] flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+            className="w-6 h-6 rounded-[4px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" aria-hidden="true" />
+            <X className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </button>
         ) : null
       }
@@ -162,10 +167,10 @@ export const Select = React.forwardRef(function Select(
         required={required}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={error || helperText ? feedbackId : undefined}
-        className={`w-full h-10 bg-white border rounded-[6px] px-3 text-[14px] text-[#111827] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8] disabled:bg-[#F9FAFB] disabled:text-[#6B7280] disabled:cursor-not-allowed ${
+        className={`w-full h-10 bg-[var(--bg-input)] border rounded-[6px] px-3 text-[14px] text-[var(--text-primary)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed ${
           error
-            ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20"
-            : "border-[#E5E7EB] hover:border-[#D1D5DB]"
+            ? "border-[var(--status-error-icon)] focus:border-[var(--status-error-icon)] focus:ring-[var(--status-error-bg)]"
+            : "border-[var(--border-hairline)] hover:border-[var(--border-strong)]"
         } ${className}`}
         {...props}
       >
@@ -210,10 +215,10 @@ export const Textarea = React.forwardRef(function Textarea(
         required={required}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={error || helperText ? feedbackId : undefined}
-        className={`w-full bg-white border rounded-[6px] px-3 py-2.5 text-[14px] text-[#111827] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8] disabled:bg-[#F9FAFB] disabled:text-[#6B7280] ${
+        className={`w-full bg-[var(--bg-input)] border rounded-[6px] px-3 py-2.5 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] ${
           error
-            ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20"
-            : "border-[#E5E7EB] hover:border-[#D1D5DB]"
+            ? "border-[var(--status-error-icon)] focus:border-[var(--status-error-icon)] focus:ring-[var(--status-error-bg)]"
+            : "border-[var(--border-hairline)] hover:border-[var(--border-strong)]"
         } ${className}`}
         {...props}
       />
@@ -224,8 +229,8 @@ export const Textarea = React.forwardRef(function Textarea(
 
 export function RequiredFieldsNotice({ className = "" }) {
   return (
-    <p className={`text-[12px] text-[#6B7280] ${className}`}>
-      Les champs marqués d&apos;un <span className="text-[#DC2626] font-medium">*</span> sont obligatoires.
+    <p className={`text-[12px] text-[var(--text-muted)] ${className}`}>
+      Les champs marqués d&apos;un <span className="text-[var(--status-error-icon)] font-medium">*</span> sont obligatoires.
     </p>
   );
 }

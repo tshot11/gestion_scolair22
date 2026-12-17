@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useApp } from "../../context/AppContext";
-import { ShieldAlert, Plus, CheckCircle2 } from "lucide-react";
+import { Plus, CheckCircle2 } from "lucide-react";
 import {
   PageHeader,
   Table,
@@ -95,10 +95,10 @@ export function DisciplineView() {
           : null;
         return (
           <div>
-            <div className="font-medium text-[#111827]">
+            <div className="font-medium text-[var(--text-primary)]">
               {eleve ? `${eleve.nom} ${eleve.prenom}` : "Élève"}
             </div>
-            <div className="text-[12px] text-[#6B7280]">{classe?.nom || "—"}</div>
+            <div className="text-[12px] text-[var(--text-muted)]">{classe?.nom || "—"}</div>
           </div>
         );
       },
@@ -108,7 +108,9 @@ export function DisciplineView() {
       label: "Date",
       sortable: true,
       render: (inc) => (
-        <span className="tabular-nums text-[#374151]">{formatDateFR(inc.date)}</span>
+        <span className="tabular-nums text-[var(--text-secondary)]">
+          {formatDateFR(inc.date)}
+        </span>
       ),
     },
     {
@@ -131,9 +133,9 @@ export function DisciplineView() {
       label: "Faits et sanction",
       render: (inc) => (
         <div className="max-w-sm">
-          <div className="text-[13px] text-[#111827] truncate">{inc.description}</div>
+          <div className="text-[13px] text-[var(--text-primary)] truncate">{inc.description}</div>
           {inc.sanction && (
-            <div className="text-[12px] text-[#6B7280] truncate">
+            <div className="text-[12px] text-[var(--text-muted)] truncate">
               Mesure : {inc.sanction}
             </div>
           )}
@@ -143,7 +145,9 @@ export function DisciplineView() {
     {
       key: "rapporte_par",
       label: "Rapporté par",
-      render: (inc) => <span className="text-[#374151]">{inc.rapporte_par || "—"}</span>,
+      render: (inc) => (
+        <span className="text-[var(--text-secondary)]">{inc.rapporte_par || "—"}</span>
+      ),
     },
     {
       key: "statut",

@@ -77,13 +77,75 @@ export async function testConnection() {
 
 testConnection();
 
+function blobOrDataUrlToCompactImage(input) {
+  return new Promise((resolve, reject) => {
+    const processImageSrc = (src) => {
+      if (typeof Image === "undefined" || typeof document === "undefined") {
+        resolve(src);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          const MAX_DIM = 960;
+          let { width, height } = img;
+          if (width > height && width > MAX_DIM) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          } else if (height >= width && height > MAX_DIM) {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+          canvas.width = Math.max(1, width);
+          canvas.height = Math.max(1, height);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          let out = canvas.toDataURL("image/jpeg", 0.72);
+          if (out.length > 700000) {
+            out = canvas.toDataURL("image/jpeg", 0.5);
+          }
+          if (out.length > 700000) {
+            out = canvas.toDataURL("image/jpeg", 0.35);
+          }
+          resolve(out);
+        } catch (err) {
+          reject(err);
+        }
+      };
+      img.onerror = () => reject(new Error("Impossible de lire le fichier image."));
+      img.src = src;
+    };
+
+    if (typeof input === "string") {
+      if (input.length <= 700000 && /^data:image\/(jpeg|jpg|png|webp|gif);base64,/.test(input)) {
+        resolve(input);
+      } else {
+        processImageSrc(input);
+      }
+      return;
+    }
+
+    if (input instanceof Blob || input instanceof File) {
+      const reader = new FileReader();
+      reader.onload = (e) => processImageSrc(e.target.result);
+      reader.onerror = () => reject(new Error("Erreur de lecture du fichier."));
+      reader.readAsDataURL(input);
+      return;
+    }
+
+    reject(new Error("Format d'image non pris en charge."));
+  });
+}
+
 /**
- * Upload a student photo (File, Blob, or dataURL) to Firebase Storage
- * and return its public download URL.
+ * Persist an uploaded photo (File, Blob, or dataURL) in Firestore (`media/{id}`)
+ * and return its permanent `/api/media/{id}` URL so it survives page refreshes and deployments.
  */
 export async function uploadStudentPhoto(studentKey, fileOrDataUrl) {
   if (!fileOrDataUrl) return null;
-  // Already a remote HTTPS URL or local static asset path
+  // Already a remote HTTPS URL, /api/media/ URL, or static asset path
   if (
     typeof fileOrDataUrl === "string" &&
     !fileOrDataUrl.startsWith("data:")
@@ -91,23 +153,34 @@ export async function uploadStudentPhoto(studentKey, fileOrDataUrl) {
     return fileOrDataUrl;
   }
 
-  const safeKey = String(studentKey || Date.now()).replace(/[^a-zA-Z0-9_-]/g, "_");
-  const storagePath = `students/${safeKey}/avatar_${Date.now()}.jpg`;
-  const storageRef = ref(storage, storagePath);
+  const compactDataUrl = await blobOrDataUrlToCompactImage(fileOrDataUrl);
+  const mimeMatch = compactDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,/);
+  const mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";
 
-  if (typeof fileOrDataUrl === "string" && fileOrDataUrl.startsWith("data:")) {
-    await uploadString(storageRef, fileOrDataUrl, "data_url");
-    return await getDownloadURL(storageRef);
+  const safeKey = String(studentKey || "img")
+    .replace(/[^a-zA-Z0-9_-]/g, "_")
+    .slice(0, 48);
+  const rand = Math.random().toString(36).slice(2, 7);
+  const mediaId = `${safeKey}_${Date.now()}_${rand}`;
+
+  const mediaRef = doc(db, "media", mediaId);
+  const payload = {
+    id: mediaId,
+    dataUrl: compactDataUrl,
+    mimeType,
+    updatedAt: new Date().toISOString(),
+  };
+
+  try {
+    await setDoc(mediaRef, payload);
+    const verifySnap = await getDoc(mediaRef);
+    if (!verifySnap.exists()) {
+      throw new Error("La photo n'a pas pu être confirmée dans la base de données.");
+    }
+    return `/api/media/${mediaId}`;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `media/${mediaId}`);
   }
-
-  if (fileOrDataUrl instanceof Blob || fileOrDataUrl instanceof File) {
-    await uploadBytes(storageRef, fileOrDataUrl, {
-      contentType: fileOrDataUrl.type || "image/jpeg",
-    });
-    return await getDownloadURL(storageRef);
-  }
-
-  return null;
 }
 
 export {

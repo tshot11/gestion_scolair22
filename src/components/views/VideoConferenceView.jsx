@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useApp } from "../../context/AppContext";
-import { db, doc, setDoc } from "../../firebase";
 import {
   Video,
   Users,
@@ -8,6 +7,7 @@ import {
   PhoneOff,
   Plus,
 } from "lucide-react";
+import { db, doc, setDoc } from "../../firebase";
 import {
   PageHeader,
   Card,
@@ -174,17 +174,17 @@ export function VideoConferenceView() {
 
   if (inCall) {
     return (
-      <div className="flex-1 w-full flex flex-col min-h-[80vh] gap-4 pb-20 sm:pb-8">
-        <Card className="px-5 py-3.5 flex items-center justify-between gap-4 shrink-0">
+      <div className="flex-1 w-full flex flex-col min-h-[80vh] gap-4">
+        <Card className="px-5 py-3 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
-              <Video className="w-4 h-4" aria-hidden="true" />
+            <div className="w-9 h-9 rounded-[6px] bg-[var(--brand-tint)] border border-[var(--brand-border)] text-[var(--brand-text)] flex items-center justify-center shrink-0">
+              <Video className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[#111827] truncate">
+              <h2 className="text-[15px] font-semibold text-[var(--text-primary)] truncate">
                 {activeMeeting?.title || "Salle de réunion virtuelle"}
               </h2>
-              <p className="text-[12px] text-[#6B7280] font-mono tabular-nums">
+              <p className="text-[12px] text-[var(--text-muted)] font-mono tabular-nums">
                 ID : {activeMeeting?.id}
               </p>
             </div>
@@ -198,7 +198,7 @@ export function VideoConferenceView() {
           </div>
         </Card>
 
-        <div className="flex-1 bg-[#111827] rounded-[8px] border border-[#E5E7EB] relative overflow-hidden flex items-center justify-center min-h-[60vh]">
+        <div className="flex-1 bg-[#090F1E] rounded-[8px] border border-[var(--border-hairline)] relative overflow-hidden flex items-center justify-center min-h-[60vh]">
           <div ref={jitsiContainer} className="w-full h-full min-h-[60vh] absolute inset-0" />
         </div>
       </div>
@@ -206,24 +206,24 @@ export function VideoConferenceView() {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl pb-20 sm:pb-8">
+    <div className="space-y-6">
       <PageHeader
         title="Visioconférence et réunions"
         subtitle="Rejoignez un cours en ligne ou une réunion parents-professeurs"
       />
 
-      <div className={`grid grid-cols-1 ${canCreate ? "md:grid-cols-2" : ""} gap-5`}>
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
         {canCreate && (
-          <Card className="flex flex-col justify-between space-y-5">
+          <Card className="md:col-span-6 flex flex-col justify-between space-y-5">
             <div className="space-y-3">
-              <div className="w-10 h-10 rounded-[6px] bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] flex items-center justify-center">
-                <Plus className="w-5 h-5" aria-hidden="true" />
+              <div className="w-10 h-10 rounded-[6px] bg-[var(--status-success-bg)] border border-[var(--status-success-border)] text-[var(--status-success-text)] flex items-center justify-center">
+                <Plus className="w-[22px] h-[22px]" strokeWidth={1.75} aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-[18px] font-semibold text-[#111827] leading-[1.2]">
+                <h2 className="text-[18px] font-semibold text-[var(--text-primary)] leading-[1.2]">
                   Nouvelle réunion
                 </h2>
-                <p className="text-[13px] text-[#6B7280] mt-1 leading-[1.5]">
+                <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.5]">
                   Démarrez une séance instantanée pour vos élèves ou collègues. Une notification devient immédiatement visible dans le portail des élèves.
                 </p>
               </div>
@@ -245,13 +245,13 @@ export function VideoConferenceView() {
           </Card>
         )}
 
-        <Card className="flex flex-col space-y-4">
+        <Card className={`${canCreate ? "md:col-span-6" : "md:col-span-12"} flex flex-col space-y-4`}>
           <CardHeader
             title="Réunions en cours"
             subtitle="Sélectionnez une séance active pour la rejoindre"
             action={
-              <div className="w-9 h-9 rounded-[6px] bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center">
-                <Users className="w-4 h-4" aria-hidden="true" />
+              <div className="w-9 h-9 rounded-[6px] bg-[var(--brand-tint)] border border-[var(--brand-border)] text-[var(--brand-text)] flex items-center justify-center">
+                <Users className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
               </div>
             }
           />
@@ -261,13 +261,13 @@ export function VideoConferenceView() {
               activeMeetings.map((meeting) => (
                 <div
                   key={meeting.id}
-                  className="p-3.5 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-between gap-3"
+                  className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <h3 className="text-[14px] font-semibold text-[#111827] truncate">
+                    <h3 className="text-[14px] font-semibold text-[var(--text-primary)] truncate">
                       {meeting.title}
                     </h3>
-                    <p className="text-[12px] text-[#6B7280] mt-0.5 truncate">
+                    <p className="text-[12px] text-[var(--text-muted)] mt-0.5 truncate">
                       Animé par : {meeting.hostName}
                     </p>
                   </div>

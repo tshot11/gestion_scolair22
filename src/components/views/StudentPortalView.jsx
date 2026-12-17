@@ -31,6 +31,7 @@ import {
   Select,
   Textarea,
   EmptyState,
+  SensitiveValue,
 } from "../ui";
 import { formatDateFR, getInitials } from "../../utils/format";
 
@@ -241,16 +242,16 @@ export function StudentPortalView() {
   ];
 
   return (
-    <div className="space-y-6 pb-20 sm:pb-8">
+    <div className="space-y-6">
       {/* Header Profil Élève */}
       <Card>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center overflow-hidden shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[var(--brand-tint)] border border-[var(--brand-border)] flex items-center justify-center overflow-hidden shrink-0">
               {eleve?.photo ? (
                 <img src={eleve.photo} alt={fullName} className="w-full h-full object-cover" />
               ) : (
-                <span className="text-[20px] font-semibold text-[#1D4ED8]">
+                <span className="text-[20px] font-semibold text-[var(--brand-text-strong)]">
                   {getInitials(eleve?.nom, eleve?.prenom)}
                 </span>
               )}
@@ -258,10 +259,10 @@ export function StudentPortalView() {
 
             <div className="space-y-2">
               <div>
-                <h1 className="text-[22px] sm:text-[24px] font-semibold text-[#111827] leading-[1.2]">
+                <h1 className="text-[24px] font-semibold text-[var(--text-primary)] leading-[1.2]">
                   {fullName || "Élève"}
                 </h1>
-                <p className="text-[14px] text-[#6B7280] mt-1">
+                <p className="text-[14px] text-[var(--text-muted)] mt-1">
                   {classe?.nom || "Classe non assignée"}
                   {opt ? ` — Option ${opt.nom}` : ""}
                 </p>
@@ -269,8 +270,14 @@ export function StudentPortalView() {
 
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                 <Badge variant="info">
-                  <span className="tabular-nums">
-                    Matricule : {eleve?.matricule || "En attente"}
+                  <span className="inline-flex items-center gap-1">
+                    <span>Matricule :</span>
+                    <SensitiveValue
+                      value={eleve?.matricule}
+                      type="matricule"
+                      storageKey={`sp_hdr_mat_${eleve?.id}`}
+                      label="votre matricule"
+                    />
                   </span>
                 </Badge>
                 <Badge variant="neutral">
@@ -311,24 +318,25 @@ export function StudentPortalView() {
       {/* Tabs Navigation */}
       <Tabs tabs={portalTabs} activeTab={activeTab} onChange={setActiveTab} />
 
-      {/* TAB 1: DASHBOARD OVERVIEW (Minimal, uncluttered) */}
+      {/* TAB 1: DASHBOARD OVERVIEW */}
       {activeTab === "dashboard" && (
         <Card className="py-12 px-6">
           <div className="flex flex-col items-center justify-center text-center max-w-lg mx-auto space-y-6">
-            <div className="w-24 h-24 rounded-full border-2 border-[#E5E7EB] overflow-hidden bg-[#F3F4F6] flex items-center justify-center">
+            <div className="w-24 h-24 rounded-full border-2 border-[var(--border-hairline)] overflow-hidden bg-[var(--bg-muted)] flex items-center justify-center">
               {eleve?.photo ? (
                 <img src={eleve.photo} alt={fullName} className="w-full h-full object-cover" />
               ) : (
-                <User className="w-10 h-10 text-[#6B7280]" aria-hidden="true" />
+                <User className="w-[28px] h-[28px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
               )}
             </div>
 
             <div className="space-y-1.5">
-              <h2 className="text-[20px] font-semibold text-[#111827] leading-[1.2]">
+              <h2 className="text-[20px] font-semibold text-[var(--text-primary)] leading-[1.2]">
                 {fullName || "Portail élève"}
               </h2>
-              <p className="text-[14px] text-[#6B7280]">
-                Utilisez les onglets ci-dessus pour consulter votre dossier, vos cotes, votre assiduité ou rejoindre un cours en ligne.
+              <p className="text-[14px] text-[var(--text-muted)]">
+                Utilisez les onglets ci-dessus pour consulter votre dossier, vos cotes, votre
+                assiduité ou rejoindre un cours en ligne.
               </p>
             </div>
 
@@ -372,95 +380,113 @@ export function StudentPortalView() {
             }
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-[8px] p-4 space-y-3">
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#111827]">
-                <User className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+            <div className="md:col-span-4 bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[8px] p-4 space-y-3">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
+                <User className="w-[18px] h-[18px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
                 <span>État civil</span>
               </div>
               <div className="space-y-2.5 text-[13px]">
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Nom complet</span>
-                  <strong className="text-[#111827] font-medium">{fullName || "—"}</strong>
+                  <span className="text-[var(--text-muted)] block text-[12px]">Nom complet</span>
+                  <strong className="text-[var(--text-primary)] font-medium">{fullName || "—"}</strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Sexe</span>
-                  <strong className="text-[#111827] font-medium">
+                  <span className="text-[var(--text-muted)] block text-[12px]">Sexe</span>
+                  <strong className="text-[var(--text-primary)] font-medium">
                     {eleve?.sexe === "M" ? "Masculin" : "Féminin"}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Date et lieu de naissance</span>
-                  <strong className="text-[#111827] font-medium tabular-nums">
+                  <span className="text-[var(--text-muted)] block text-[12px]">
+                    Date et lieu de naissance
+                  </span>
+                  <strong className="text-[var(--text-primary)] font-medium tabular-nums">
                     {eleve?.date_naissance ? formatDateFR(eleve.date_naissance) : "—"} à{" "}
                     {eleve?.lieu_naissance || "—"}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Nationalité</span>
-                  <strong className="text-[#111827] font-medium">
+                  <span className="text-[var(--text-muted)] block text-[12px]">Nationalité</span>
+                  <strong className="text-[var(--text-primary)] font-medium">
                     {eleve?.nationalite || "Congolaise (RDC)"}
                   </strong>
                 </div>
               </div>
             </div>
 
-            <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-[8px] p-4 space-y-3">
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#111827]">
-                <GraduationCap className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+            <div className="md:col-span-4 bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[8px] p-4 space-y-3">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
+                <GraduationCap className="w-[18px] h-[18px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Scolarité</span>
               </div>
               <div className="space-y-2.5 text-[13px]">
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Matricule officiel</span>
-                  <strong className="text-[#111827] font-mono font-medium tabular-nums">
-                    {eleve?.matricule || "—"}
+                  <span className="text-[var(--text-muted)] block text-[12px]">Matricule officiel</span>
+                  <strong className="text-[var(--text-primary)] font-mono font-medium">
+                    <SensitiveValue
+                      value={eleve?.matricule}
+                      type="matricule"
+                      storageKey={`sp_prof_mat_${eleve?.id}`}
+                      label="votre matricule"
+                    />
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Classe</span>
-                  <strong className="text-[#111827] font-medium">{classe?.nom || "—"}</strong>
+                  <span className="text-[var(--text-muted)] block text-[12px]">Classe</span>
+                  <strong className="text-[var(--text-primary)] font-medium">
+                    {classe?.nom || "—"}
+                  </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Option / Section</span>
-                  <strong className="text-[#111827] font-medium">
+                  <span className="text-[var(--text-muted)] block text-[12px]">Option / Section</span>
+                  <strong className="text-[var(--text-primary)] font-medium">
                     {opt?.nom || "—"} ({classe?.section || "—"})
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Salle</span>
-                  <strong className="text-[#111827] font-medium">{salle?.nom || "—"}</strong>
+                  <span className="text-[var(--text-muted)] block text-[12px]">Salle</span>
+                  <strong className="text-[var(--text-primary)] font-medium">
+                    {salle?.nom || "—"}
+                  </strong>
                 </div>
               </div>
             </div>
 
-            <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-[8px] p-4 space-y-3">
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#111827]">
-                <Phone className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+            <div className="md:col-span-4 bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[8px] p-4 space-y-3">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
+                <Phone className="w-[18px] h-[18px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Contacts et tuteur</span>
               </div>
               <div className="space-y-2.5 text-[13px]">
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Responsable</span>
-                  <strong className="text-[#111827] font-medium">
+                  <span className="text-[var(--text-muted)] block text-[12px]">Responsable</span>
+                  <strong className="text-[var(--text-primary)] font-medium">
                     {eleve?.nom_tuteur || eleve?.nom_parent || "—"} ({eleve?.lien_tuteur || "—"})
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Téléphone</span>
-                  <strong className="text-[#111827] font-medium tabular-nums">
+                  <span className="text-[var(--text-muted)] block text-[12px]">Téléphone</span>
+                  <strong className="text-[var(--text-primary)] font-medium tabular-nums">
                     {eleve?.telephone_tuteur || eleve?.telephone || "—"}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">E-mail personnel</span>
-                  <strong className="text-[#111827] font-medium">
-                    {eleve?.email_eleve || eleve?.email || "—"}
+                  <span className="text-[var(--text-muted)] block text-[12px]">E-mail personnel</span>
+                  <strong className="text-[var(--text-primary)] font-medium">
+                    <SensitiveValue
+                      value={eleve?.email_eleve || eleve?.email}
+                      type="email"
+                      storageKey={`sp_prof_mail_${eleve?.id}`}
+                      label="votre e-mail"
+                    />
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] block text-[12px]">Adresse</span>
-                  <strong className="text-[#111827] font-medium">{eleve?.adresse || "—"}</strong>
+                  <span className="text-[var(--text-muted)] block text-[12px]">Adresse</span>
+                  <strong className="text-[var(--text-primary)] font-medium">
+                    {eleve?.adresse || "—"}
+                  </strong>
                 </div>
               </div>
             </div>
@@ -499,61 +525,71 @@ export function StudentPortalView() {
             />
           ) : (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
                 <div>
-                  <span className="text-[#6B7280] text-[12px] font-medium block mb-1">
+                  <span className="text-[var(--text-muted)] text-[12px] font-medium block mb-1">
                     Moyenne générale
                   </span>
-                  <strong className="text-[#111827] text-[20px] font-semibold tabular-nums">
+                  <strong className="text-[var(--text-primary)] text-[20px] font-semibold tabular-nums">
                     {moyenne}/20
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] text-[12px] font-medium block mb-1">
+                  <span className="text-[var(--text-muted)] text-[12px] font-medium block mb-1">
                     Pourcentage
                   </span>
-                  <strong className="text-[#1D4ED8] text-[20px] font-semibold tabular-nums">
+                  <strong className="text-[var(--brand-text)] text-[20px] font-semibold tabular-nums">
                     {pourcentage}%
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] text-[12px] font-medium block mb-1">
+                  <span className="text-[var(--text-muted)] text-[12px] font-medium block mb-1">
                     Points pondérés
                   </span>
-                  <strong className="text-[#111827] text-[20px] font-semibold tabular-nums">
+                  <strong className="text-[var(--text-primary)] text-[20px] font-semibold tabular-nums">
                     {totalPoints}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[#6B7280] text-[12px] font-medium block mb-1">Mention</span>
-                  <strong className="text-[#065F46] text-[15px] font-semibold">{mention}</strong>
+                  <span className="text-[var(--text-muted)] text-[12px] font-medium block mb-1">
+                    Mention
+                  </span>
+                  <strong className="text-[var(--status-success-text)] text-[15px] font-semibold">
+                    {mention}
+                  </strong>
                 </div>
               </div>
 
-              <div className="overflow-x-auto border border-[#E5E7EB] rounded-none">
+              <div className="overflow-x-auto border border-[var(--border-hairline)] rounded-none">
                 <table className="w-full text-left text-[14px] border-collapse">
-                  <thead className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
+                  <thead className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)]">
                     <tr>
-                      <th className="py-2.5 px-4 text-[12px] font-medium text-[#6B7280]">Matière</th>
-                      <th className="py-2.5 px-4 text-[12px] font-medium text-[#6B7280] text-center">
+                      <th className="py-2.5 px-4 text-[12px] font-medium text-[var(--text-muted)]">
+                        Matière
+                      </th>
+                      <th className="py-2.5 px-4 text-[12px] font-medium text-[var(--text-muted)] text-center">
                         Coeff.
                       </th>
-                      <th className="py-2.5 px-4 text-[12px] font-medium text-[#6B7280] text-right">
+                      <th className="py-2.5 px-4 text-[12px] font-medium text-[var(--text-muted)] text-right">
                         Note
                       </th>
-                      <th className="py-2.5 px-4 text-[12px] font-medium text-[#6B7280]">
+                      <th className="py-2.5 px-4 text-[12px] font-medium text-[var(--text-muted)]">
                         Appréciation
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E5E7EB] bg-white">
+                  <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
                     {resultats.map((res, idx) => (
-                      <tr key={idx} className="hover:bg-[#F9FAFB] transition-colors">
+                      <tr key={idx} className="hover:bg-[var(--bg-hover)] transition-colors">
                         <td className="py-3 px-4">
-                          <div className="font-medium text-[#111827]">{res.cours_nom}</div>
-                          <div className="text-[12px] text-[#6B7280]">{res.enseignant_nom}</div>
+                          <div className="font-medium text-[var(--text-primary)]">
+                            {res.cours_nom}
+                          </div>
+                          <div className="text-[12px] text-[var(--text-muted)]">
+                            {res.enseignant_nom}
+                          </div>
                         </td>
-                        <td className="py-3 px-4 text-center tabular-nums text-[#374151]">
+                        <td className="py-3 px-4 text-center tabular-nums text-[var(--text-secondary)]">
                           {res.coefficient}
                         </td>
                         <td className="py-3 px-4 text-right tabular-nums">
@@ -569,7 +605,7 @@ export function StudentPortalView() {
                             {res.note} / 20
                           </Badge>
                         </td>
-                        <td className="py-3 px-4 text-[#374151]">
+                        <td className="py-3 px-4 text-[var(--text-secondary)]">
                           {res.appreciation || "Satisfaisant"}
                         </td>
                       </tr>
@@ -591,50 +627,60 @@ export function StudentPortalView() {
           />
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB]">
-              <span className="text-[#6B7280] text-[12px] font-medium block mb-1">
+            <div className="p-3.5 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+              <span className="text-[var(--text-muted)] text-[12px] font-medium block mb-1">
                 Séances totales
               </span>
-              <span className="text-[20px] font-semibold text-[#111827] tabular-nums">
+              <span className="text-[20px] font-semibold text-[var(--text-primary)] tabular-nums">
                 {attendanceStats.total}
               </span>
             </div>
-            <div className="p-3.5 rounded-[8px] bg-[#ECFDF5] border border-[#A7F3D0]">
-              <span className="text-[#065F46] text-[12px] font-medium block mb-1">Présences</span>
-              <span className="text-[20px] font-semibold text-[#065F46] tabular-nums">
+            <div className="p-3.5 rounded-[8px] bg-[var(--status-success-bg)] border border-[var(--status-success-border)]">
+              <span className="text-[var(--status-success-text)] text-[12px] font-medium block mb-1">
+                Présences
+              </span>
+              <span className="text-[20px] font-semibold text-[var(--status-success-text)] tabular-nums">
                 {attendanceStats.presents}
               </span>
             </div>
-            <div className="p-3.5 rounded-[8px] bg-[#FEF2F2] border border-[#FECACA]">
-              <span className="text-[#991B1B] text-[12px] font-medium block mb-1">Absences</span>
-              <span className="text-[20px] font-semibold text-[#991B1B] tabular-nums">
+            <div className="p-3.5 rounded-[8px] bg-[var(--status-error-bg)] border border-[var(--status-error-border)]">
+              <span className="text-[var(--status-error-text)] text-[12px] font-medium block mb-1">
+                Absences
+              </span>
+              <span className="text-[20px] font-semibold text-[var(--status-error-text)] tabular-nums">
                 {attendanceStats.absences}
               </span>
             </div>
-            <div className="p-3.5 rounded-[8px] bg-[#FFFBEB] border border-[#FDE68A]">
-              <span className="text-[#92400E] text-[12px] font-medium block mb-1">Retards</span>
-              <span className="text-[20px] font-semibold text-[#92400E] tabular-nums">
+            <div className="p-3.5 rounded-[8px] bg-[var(--status-warning-bg)] border border-[var(--status-warning-border)]">
+              <span className="text-[var(--status-warning-text)] text-[12px] font-medium block mb-1">
+                Retards
+              </span>
+              <span className="text-[20px] font-semibold text-[var(--status-warning-text)] tabular-nums">
                 {attendanceStats.retards}
               </span>
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-[#E5E7EB] rounded-none">
+          <div className="overflow-x-auto border border-[var(--border-hairline)] rounded-none">
             <table className="w-full text-left text-[14px] border-collapse">
-              <thead className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
+              <thead className="bg-[var(--bg-subtle)] border-b border-[var(--border-hairline)]">
                 <tr>
-                  <th className="py-2.5 px-4 text-[12px] font-medium text-[#6B7280]">Date</th>
-                  <th className="py-2.5 px-4 text-[12px] font-medium text-[#6B7280] text-center">
+                  <th className="py-2.5 px-4 text-[12px] font-medium text-[var(--text-muted)]">
+                    Date
+                  </th>
+                  <th className="py-2.5 px-4 text-[12px] font-medium text-[var(--text-muted)] text-center">
                     Statut
                   </th>
-                  <th className="py-2.5 px-4 text-[12px] font-medium text-[#6B7280]">Motif</th>
+                  <th className="py-2.5 px-4 text-[12px] font-medium text-[var(--text-muted)]">
+                    Motif
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB] bg-white">
+              <tbody className="divide-y divide-[var(--border-hairline)] bg-[var(--bg-surface)]">
                 {pointages.length > 0 ? (
                   pointages.map((pt, idx) => (
-                    <tr key={idx} className="hover:bg-[#F9FAFB] transition-colors">
-                      <td className="py-3 px-4 font-medium text-[#111827] tabular-nums">
+                    <tr key={idx} className="hover:bg-[var(--bg-hover)] transition-colors">
+                      <td className="py-3 px-4 font-medium text-[var(--text-primary)] tabular-nums">
                         {formatDateFR(pt.date)}
                       </td>
                       <td className="py-3 px-4 text-center">
@@ -654,12 +700,12 @@ export function StudentPortalView() {
                             : "Absent"}
                         </Badge>
                       </td>
-                      <td className="py-3 px-4 text-[#6B7280]">{pt.motif || "—"}</td>
+                      <td className="py-3 px-4 text-[var(--text-muted)]">{pt.motif || "—"}</td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="3" className="py-8 text-center text-[#6B7280]">
+                    <td colSpan="3" className="py-8 text-center text-[var(--text-muted)]">
                       Aucun pointage récent à afficher.
                     </td>
                   </tr>
@@ -689,27 +735,27 @@ export function StudentPortalView() {
               {incidents.map((inc) => (
                 <div
                   key={inc.id}
-                  className="p-4 bg-[#F9FAFB] border border-[#FECACA] rounded-[8px] flex flex-col md:flex-row justify-between gap-4"
+                  className="p-4 bg-[var(--status-error-bg)] border border-[var(--status-error-border)] rounded-[8px] flex flex-col md:flex-row justify-between gap-4"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[14px] font-semibold text-[#111827]">
+                      <span className="text-[14px] font-semibold text-[var(--text-primary)]">
                         {inc.motif}
                       </span>
                       <Badge variant="error">{inc.gravite || "Moyenne"}</Badge>
                     </div>
-                    <p className="text-[13px] text-[#374151]">
+                    <p className="text-[13px] text-[var(--text-secondary)]">
                       {inc.description || "Non-respect des consignes en classe."}
                     </p>
-                    <div className="text-[12px] text-[#6B7280] tabular-nums">
+                    <div className="text-[12px] text-[var(--text-muted)] tabular-nums">
                       Date : {inc.date_incident ? formatDateFR(inc.date_incident) : "—"}
                     </div>
                   </div>
-                  <div className="shrink-0 bg-white p-3 rounded-[6px] border border-[#E5E7EB] self-start w-full md:w-auto">
-                    <span className="text-[12px] font-medium text-[#6B7280] block mb-0.5">
+                  <div className="shrink-0 bg-[var(--bg-surface)] p-3 rounded-[6px] border border-[var(--border-hairline)] self-start w-full md:w-auto">
+                    <span className="text-[12px] font-medium text-[var(--text-muted)] block mb-0.5">
                       Sanction
                     </span>
-                    <span className="text-[13px] text-[#111827] font-medium">
+                    <span className="text-[13px] text-[var(--text-primary)] font-medium">
                       {inc.sanction || "Retenue"}
                     </span>
                   </div>
@@ -742,12 +788,14 @@ export function StudentPortalView() {
                   <div
                     key={course.id}
                     className={`p-4 rounded-[8px] border flex flex-col justify-between gap-4 ${
-                      isLive ? "bg-white border-[#BFDBFE]" : "bg-[#F9FAFB] border-[#E5E7EB]"
+                      isLive
+                        ? "bg-[var(--bg-surface)] border-[var(--brand-border)]"
+                        : "bg-[var(--bg-subtle)] border-[var(--border-hairline)]"
                     }`}
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[12px] font-medium text-[#6B7280]">
+                        <span className="text-[12px] font-medium text-[var(--text-muted)]">
                           {course.matiere}
                         </span>
                         {isLive ? (
@@ -758,11 +806,13 @@ export function StudentPortalView() {
                       </div>
 
                       <div>
-                        <h4 className="text-[15px] font-semibold text-[#111827]">{course.titre}</h4>
+                        <h4 className="text-[15px] font-semibold text-[var(--text-primary)]">
+                          {course.titre}
+                        </h4>
                       </div>
 
-                      <div className="text-[13px] text-[#6B7280] flex items-center gap-2">
-                        <User className="w-4 h-4" aria-hidden="true" />
+                      <div className="text-[13px] text-[var(--text-muted)] flex items-center gap-2">
+                        <User className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                         <span>{course.professeur}</span>
                       </div>
                     </div>
@@ -803,18 +853,22 @@ export function StudentPortalView() {
                 <div
                   key={notif.id}
                   className={`p-4 rounded-[8px] border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-                    notif.lu ? "bg-[#F9FAFB] border-[#E5E7EB]" : "bg-white border-[#BFDBFE]"
+                    notif.lu
+                      ? "bg-[var(--bg-subtle)] border-[var(--border-hairline)]"
+                      : "bg-[var(--bg-surface)] border-[var(--brand-border)]"
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[14px] font-semibold text-[#111827]">
+                      <span className="text-[14px] font-semibold text-[var(--text-primary)]">
                         {notif.titre}
                       </span>
                       {!notif.lu && <Badge variant="info">Nouveau</Badge>}
                     </div>
-                    <p className="text-[13px] text-[#374151] leading-[1.5]">{notif.message}</p>
-                    <span className="text-[12px] text-[#6B7280] tabular-nums block pt-0.5">
+                    <p className="text-[13px] text-[var(--text-secondary)] leading-[1.5]">
+                      {notif.message}
+                    </p>
+                    <span className="text-[12px] text-[var(--text-muted)] tabular-nums block pt-0.5">
                       {notif.date}
                     </span>
                   </div>
@@ -880,7 +934,7 @@ export function StudentPortalView() {
             </div>
 
             <div>
-              <span className="block text-[12px] font-medium text-[#374151] mb-1.5">
+              <span className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5">
                 Niveau de priorité
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -891,8 +945,8 @@ export function StudentPortalView() {
                     onClick={() => setAlertForm({ ...alertForm, priority: p })}
                     className={`h-9 rounded-[6px] text-[13px] font-medium border transition-colors cursor-pointer ${
                       alertForm.priority === p
-                        ? "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]"
-                        : "bg-white border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
+                        ? "bg-[var(--brand-tint)] text-[var(--brand-text-strong)] border-[var(--brand-border)]"
+                        : "bg-[var(--bg-surface)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                     }`}
                   >
                     {p}
@@ -918,10 +972,11 @@ export function StudentPortalView() {
               placeholder="Décrivez précisément la situation..."
             />
 
-            <div className="p-3 rounded-[6px] bg-[#F9FAFB] border border-[#E5E7EB] text-[12px] text-[#6B7280] flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#6B7280] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[12px] text-[var(--text-muted)] flex items-start gap-2.5">
+              <ShieldCheck className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
               <span>
-                Ce signalement est associé à votre compte ({eleve?.nom} {eleve?.prenom}) et traité avec discrétion par la direction.
+                Ce signalement est associé à votre compte ({eleve?.nom} {eleve?.prenom}) et traité
+                avec discrétion par la direction.
               </span>
             </div>
 
@@ -963,11 +1018,11 @@ export function StudentPortalView() {
               {studentAlerts.map((alert) => (
                 <div
                   key={alert.id}
-                  className="p-4 rounded-[8px] bg-[#F9FAFB] border border-[#E5E7EB] space-y-2.5"
+                  className="p-4 rounded-[8px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-2.5"
                 >
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[14px] font-semibold text-[#111827]">
+                      <span className="text-[14px] font-semibold text-[var(--text-primary)]">
                         {alert.subject}
                       </span>
                       <Badge variant="neutral">{alert.category}</Badge>
@@ -975,16 +1030,16 @@ export function StudentPortalView() {
                     <Badge variant="info">{alert.status}</Badge>
                   </div>
 
-                  <p className="text-[13px] text-[#374151]">{alert.description}</p>
+                  <p className="text-[13px] text-[var(--text-secondary)]">{alert.description}</p>
 
                   {alert.adminNotes && (
-                    <div className="p-3 rounded-[6px] bg-white border border-[#E5E7EB] text-[13px] text-[#111827]">
+                    <div className="p-3 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[13px] text-[var(--text-primary)]">
                       <strong className="font-semibold block mb-0.5">Réponse :</strong>
                       {alert.adminNotes}
                     </div>
                   )}
 
-                  <div className="flex flex-wrap gap-4 pt-2 border-t border-[#E5E7EB] text-[12px] text-[#6B7280] tabular-nums">
+                  <div className="flex flex-wrap gap-4 pt-2 border-t border-[var(--border-hairline)] text-[12px] text-[var(--text-muted)] tabular-nums">
                     <span>Destinataire : {alert.recipient}</span>
                     <span>
                       Date : {new Date(alert.createdAt || Date.now()).toLocaleDateString("fr-FR")}
@@ -1071,21 +1126,21 @@ export function StudentPortalView() {
         }
       >
         {joiningClass && (
-          <div className="aspect-video bg-[#111827] rounded-[8px] border border-[#E5E7EB] relative flex flex-col justify-between p-5 overflow-hidden gap-4">
+          <div className="aspect-video bg-[#0B1120] rounded-[8px] border border-[var(--border-hairline)] relative flex flex-col justify-between p-5 overflow-hidden gap-4">
             <div className="flex justify-between items-center z-10">
               <div className="bg-white/10 px-3 py-1.5 rounded-[6px] text-[12px] font-medium text-white flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
+                <span className="w-2 h-2 rounded-full bg-[var(--status-success)]" />
                 Professeur connecté
               </div>
               <div className="bg-white/10 px-3 py-1.5 rounded-[6px] text-[12px] font-medium text-white flex items-center gap-1.5 tabular-nums">
-                <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                <Users className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 En ligne
               </div>
             </div>
 
             <div className="text-center z-10 space-y-2">
               <div className="w-14 h-14 rounded-full bg-white/10 text-white flex items-center justify-center mx-auto border border-white/20">
-                <GraduationCap className="w-7 h-7" aria-hidden="true" />
+                <GraduationCap className="w-[28px] h-[28px]" strokeWidth={1.75} aria-hidden="true" />
               </div>
               <h4 className="text-[14px] font-semibold text-white">
                 Flux vidéo chiffré de bout en bout
@@ -1102,13 +1157,13 @@ export function StudentPortalView() {
                 className={`p-3 rounded-[6px] transition-colors cursor-pointer ${
                   mediaPermissions.mic
                     ? "bg-white/15 text-white hover:bg-white/25"
-                    : "bg-[#DC2626] text-white"
+                    : "bg-[var(--status-error)] text-white"
                 }`}
               >
                 {mediaPermissions.mic ? (
-                  <Mic className="w-4 h-4" aria-hidden="true" />
+                  <Mic className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <MicOff className="w-4 h-4" aria-hidden="true" />
+                  <MicOff className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 )}
               </button>
               <button
@@ -1120,13 +1175,13 @@ export function StudentPortalView() {
                 className={`p-3 rounded-[6px] transition-colors cursor-pointer ${
                   mediaPermissions.camera
                     ? "bg-white/15 text-white hover:bg-white/25"
-                    : "bg-[#DC2626] text-white"
+                    : "bg-[var(--status-error)] text-white"
                 }`}
               >
                 {mediaPermissions.camera ? (
-                  <Camera className="w-4 h-4" aria-hidden="true" />
+                  <Camera className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 ) : (
-                  <VideoOff className="w-4 h-4" aria-hidden="true" />
+                  <VideoOff className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 )}
               </button>
               <Button

@@ -100,7 +100,7 @@ export function LibraryView() {
     currentUser?.role === "ENSEIGNANT";
 
   return (
-    <div className="space-y-6 pb-20 sm:pb-8">
+    <div className="space-y-6">
       <PageHeader
         title="Bibliothèque et médias"
         subtitle="Documentation, syllabus, mémoires et manuels scolaires classés par catégorie"
@@ -153,14 +153,14 @@ export function LibraryView() {
           </Select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E5E7EB]">
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-hairline)]">
           <button
             type="button"
             onClick={() => setFilterCategory("all")}
             className={`px-3 py-1 rounded-[6px] text-[12px] font-medium transition-colors cursor-pointer ${
               filterCategory === "all"
-                ? "bg-[#1D4ED8] text-white"
-                : "bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]"
+                ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
+                : "bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
             }`}
           >
             Toutes ({libraryItems.length})
@@ -175,8 +175,8 @@ export function LibraryView() {
                 onClick={() => setFilterCategory(cat)}
                 className={`px-3 py-1 rounded-[6px] text-[12px] font-medium transition-colors cursor-pointer tabular-nums ${
                   active
-                    ? "bg-[#1D4ED8] text-white"
-                    : "bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]"
+                    ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
+                    : "bg-[var(--bg-muted)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                 }`}
               >
                 {cat} ({count})
@@ -193,15 +193,26 @@ export function LibraryView() {
           description="Aucun ouvrage ne correspond à votre recherche ou à la catégorie sélectionnée."
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
           {filteredItems.map((item) => (
-            <Card key={item.id} className="flex flex-col justify-between space-y-4">
+            <Card
+              key={item.id}
+              className="md:col-span-6 lg:col-span-4 xl:col-span-3 flex flex-col justify-between space-y-4"
+            >
               <div>
-                <div className="h-28 bg-[#F9FAFB] border border-[#E5E7EB] rounded-[6px] flex items-center justify-center mb-3 relative">
-                  {item.type === "video" && <Video className="w-8 h-8 text-[#6B7280]" aria-hidden="true" />}
-                  {item.type === "pdf" && <FileText className="w-8 h-8 text-[#6B7280]" aria-hidden="true" />}
-                  {item.type === "book" && <Book className="w-8 h-8 text-[#6B7280]" aria-hidden="true" />}
-                  {item.type === "memory" && <Award className="w-8 h-8 text-[#6B7280]" aria-hidden="true" />}
+                <div className="h-28 bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[6px] flex items-center justify-center mb-3 relative">
+                  {item.type === "video" && (
+                    <Video className="w-[28px] h-[28px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                  {item.type === "pdf" && (
+                    <FileText className="w-[28px] h-[28px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                  {item.type === "book" && (
+                    <Book className="w-[28px] h-[28px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
+                  )}
+                  {item.type === "memory" && (
+                    <Award className="w-[28px] h-[28px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
+                  )}
 
                   <div className="absolute top-2 right-2 flex gap-1">
                     {item.required && <Badge variant="info">Requis</Badge>}
@@ -209,17 +220,17 @@ export function LibraryView() {
                   </div>
                 </div>
 
-                <span className="text-[11px] font-medium text-[#1D4ED8] block mb-1">
+                <span className="text-[12px] font-medium text-[var(--brand-text)] block mb-1">
                   {item.category}
                 </span>
-                <h3 className="text-[14px] font-semibold text-[#111827] line-clamp-2 leading-snug">
+                <h3 className="text-[14px] font-semibold text-[var(--text-primary)] line-clamp-2 leading-snug">
                   {item.title}
                 </h3>
-                <p className="text-[12px] text-[#6B7280] mt-1">{item.author}</p>
+                <p className="text-[12px] text-[var(--text-muted)] mt-1">{item.author}</p>
               </div>
 
-              <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
-                <span className="text-[13px] font-semibold text-[#111827] tabular-nums">
+              <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold text-[var(--text-primary)] tabular-nums">
                   {item.price === 0 ? "Gratuit" : `${item.price} $`}
                 </span>
                 <Button

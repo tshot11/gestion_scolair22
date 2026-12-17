@@ -27,14 +27,14 @@ export function PasswordField({
 
   const evaluation = evaluatePasswordStrength(value);
   const strengthBarColors = {
-    error: "bg-[#9CA3AF]",
-    warning: "bg-[#1D4ED8]",
-    success: "bg-[#059669]",
+    error: "bg-[var(--text-faint)]",
+    warning: "bg-[var(--brand-primary)]",
+    success: "bg-[var(--status-success-icon)]",
   };
   const strengthTextColors = {
-    error: "text-[#4B5563]",
-    warning: "text-[#1E40AF]",
-    success: "text-[#065F46]",
+    error: "text-[var(--text-muted)]",
+    warning: "text-[var(--brand-text)]",
+    success: "text-[var(--status-success-text)]",
   };
 
   return (
@@ -42,11 +42,11 @@ export function PasswordField({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-[12px] font-medium text-[#374151] mb-1.5 leading-[1.4]"
+          className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5 leading-[1.4]"
         >
           {label}
           {required && (
-            <span className="text-[#DC2626] ml-1" aria-hidden="true">
+            <span className="text-[var(--status-error-icon)] ml-1" aria-hidden="true">
               *
             </span>
           )}
@@ -65,10 +65,10 @@ export function PasswordField({
           autoComplete={autoComplete}
           aria-invalid={error ? "true" : undefined}
           aria-describedby={error || helperText ? feedbackId : undefined}
-          className={`w-full h-10 bg-white border rounded-[6px] pl-3 pr-10 text-[14px] text-[#111827] placeholder:text-[#9CA3AF] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8] disabled:bg-[#F9FAFB] disabled:text-[#6B7280] ${
+          className={`w-full h-10 bg-[var(--bg-input)] border rounded-[6px] pl-3 pr-10 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] ${
             error
-              ? "border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20"
-              : "border-[#E5E7EB] hover:border-[#D1D5DB]"
+              ? "border-[var(--status-error-icon)] focus:border-[var(--status-error-icon)] focus:ring-[var(--status-error-bg)]"
+              : "border-[var(--border-hairline)] hover:border-[var(--border-strong)]"
           } ${className}`}
           {...props}
         />
@@ -77,24 +77,24 @@ export function PasswordField({
           onClick={() => setRevealed((prev) => !prev)}
           aria-label={revealed ? "Masquer le mot de passe" : "Afficher le mot de passe"}
           aria-pressed={revealed}
-          className="absolute right-2 w-7 h-7 rounded-[4px] flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+          className="absolute right-2 w-7 h-7 rounded-[4px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
         >
           {revealed ? (
-            <EyeOff className="w-4 h-4" aria-hidden="true" />
+            <EyeOff className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <Eye className="w-4 h-4" aria-hidden="true" />
+            <Eye className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           )}
         </button>
       </div>
 
       {error && (
-        <p id={feedbackId} className="mt-1.5 flex items-start gap-1.5 text-[12px] text-[#DC2626]" role="alert">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+        <p id={feedbackId} className="mt-1.5 flex items-start gap-1.5 text-[12px] text-[var(--status-error-text)]" role="alert">
+          <AlertCircle className="w-[18px] h-[18px] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
           <span>{error}</span>
         </p>
       )}
       {!error && helperText && (
-        <p id={feedbackId} className="mt-1.5 text-[12px] text-[#6B7280]">
+        <p id={feedbackId} className="mt-1.5 text-[12px] text-[var(--text-muted)]">
           {helperText}
         </p>
       )}
@@ -102,7 +102,7 @@ export function PasswordField({
       {showStrength && String(value).length > 0 && (
         <div className="mt-2 space-y-1.5">
           <div className="flex items-center justify-between text-[12px]">
-            <span className="text-[#6B7280]">Robustesse du mot de passe</span>
+            <span className="text-[var(--text-muted)]">Robustesse du mot de passe</span>
             <span className={`font-medium ${strengthTextColors[evaluation.tone]}`}>
               {evaluation.level}
             </span>
@@ -114,7 +114,7 @@ export function PasswordField({
                 className={`rounded-full transition-colors ${
                   evaluation.passedCount >= step
                     ? strengthBarColors[evaluation.tone]
-                    : "bg-[#E5E7EB]"
+                    : "bg-[var(--border-hairline)]"
                 }`}
               />
             ))}
@@ -126,37 +126,37 @@ export function PasswordField({
         <ul className="mt-2 space-y-1 text-[12px]">
           <li
             className={`flex items-center gap-1.5 ${
-              evaluation.rules.minLength ? "text-[#065F46]" : "text-[#6B7280]"
+              evaluation.rules.minLength ? "text-[var(--status-success-text)]" : "text-[var(--text-muted)]"
             }`}
           >
             {evaluation.rules.minLength ? (
-              <Check className="w-3.5 h-3.5 text-[#059669] shrink-0" aria-hidden="true" />
+              <Check className="w-[18px] h-[18px] text-[var(--status-success-icon)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <Circle className="w-3 h-3 text-[#9CA3AF] shrink-0" aria-hidden="true" />
+              <Circle className="w-[18px] h-[18px] text-[var(--text-faint)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             )}
             <span>8 caractères minimum</span>
           </li>
           <li
             className={`flex items-center gap-1.5 ${
-              evaluation.rules.hasUppercase ? "text-[#065F46]" : "text-[#6B7280]"
+              evaluation.rules.hasUppercase ? "text-[var(--status-success-text)]" : "text-[var(--text-muted)]"
             }`}
           >
             {evaluation.rules.hasUppercase ? (
-              <Check className="w-3.5 h-3.5 text-[#059669] shrink-0" aria-hidden="true" />
+              <Check className="w-[18px] h-[18px] text-[var(--status-success-icon)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <Circle className="w-3 h-3 text-[#9CA3AF] shrink-0" aria-hidden="true" />
+              <Circle className="w-[18px] h-[18px] text-[var(--text-faint)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             )}
             <span>Une lettre majuscule</span>
           </li>
           <li
             className={`flex items-center gap-1.5 ${
-              evaluation.rules.hasDigit ? "text-[#065F46]" : "text-[#6B7280]"
+              evaluation.rules.hasDigit ? "text-[var(--status-success-text)]" : "text-[var(--text-muted)]"
             }`}
           >
             {evaluation.rules.hasDigit ? (
-              <Check className="w-3.5 h-3.5 text-[#059669] shrink-0" aria-hidden="true" />
+              <Check className="w-[18px] h-[18px] text-[var(--status-success-icon)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <Circle className="w-3 h-3 text-[#9CA3AF] shrink-0" aria-hidden="true" />
+              <Circle className="w-[18px] h-[18px] text-[var(--text-faint)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             )}
             <span>Un chiffre</span>
           </li>
@@ -181,7 +181,6 @@ export function CopyablePassword({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback for clipboard restrictions
       const textarea = document.createElement("textarea");
       textarea.value = String(value);
       textarea.style.position = "fixed";
@@ -198,7 +197,7 @@ export function CopyablePassword({
   return (
     <div className={className}>
       {label && (
-        <span className="block text-[12px] font-medium text-[#374151] mb-1.5">
+        <span className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5">
           {label}
         </span>
       )}
@@ -208,33 +207,33 @@ export function CopyablePassword({
           readOnly
           value={value}
           aria-label={label}
-          className="flex-1 h-10 bg-[#F9FAFB] border border-[#E5E7EB] rounded-[6px] px-3 font-mono text-[13px] text-[#111827] select-all focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8]"
+          className="flex-1 h-10 bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[6px] px-3 font-mono text-[13px] text-[var(--text-primary)] select-all focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)]"
         />
         <button
           type="button"
           onClick={handleCopy}
-          className="h-10 px-3 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[13px] font-medium text-[#111827] inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+          className="h-10 px-3 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] text-[13px] font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
         >
           {copied ? (
             <>
-              <Check className="w-4 h-4 text-[#059669]" aria-hidden="true" />
-              <span className="text-[#065F46]">Copié</span>
+              <Check className="w-[18px] h-[18px] text-[var(--status-success-icon)]" strokeWidth={1.75} aria-hidden="true" />
+              <span className="text-[var(--status-success-text)]">Copié</span>
             </>
           ) : (
             <>
-              <Copy className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+              <Copy className="w-[18px] h-[18px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
               <span>Copier</span>
             </>
           )}
         </button>
       </div>
       {copied && (
-        <p className="mt-1 text-[12px] text-[#065F46]">
+        <p className="mt-1 text-[12px] text-[var(--status-success-text)]">
           Copié dans le presse-papiers.
         </p>
       )}
       {!copied && helperText && (
-        <p className="mt-1 text-[12px] text-[#6B7280]">{helperText}</p>
+        <p className="mt-1 text-[12px] text-[var(--text-muted)]">{helperText}</p>
       )}
     </div>
   );

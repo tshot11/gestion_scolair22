@@ -1,18 +1,31 @@
 import React from "react";
+import { motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { SensitiveValue } from "./SensitiveValue";
 
 const BADGE_VARIANTS = {
-  success: "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]",
-  emerald: "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]",
-  warning: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]",
-  amber: "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]",
-  error: "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]",
-  rose: "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]",
-  info: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]",
-  blue: "bg-[#EFF6FF] text-[#1E40AF] border-[#BFDBFE]",
-  neutral: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]",
-  slate: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]",
-  purple: "bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]",
+  success:
+    "bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]",
+  emerald:
+    "bg-[var(--status-success-bg)] text-[var(--status-success-text)] border-[var(--status-success-border)]",
+  warning:
+    "bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]",
+  amber:
+    "bg-[var(--status-warning-bg)] text-[var(--status-warning-text)] border-[var(--status-warning-border)]",
+  error:
+    "bg-[var(--status-error-bg)] text-[var(--status-error-text)] border-[var(--status-error-border)]",
+  rose:
+    "bg-[var(--status-error-bg)] text-[var(--status-error-text)] border-[var(--status-error-border)]",
+  info:
+    "bg-[var(--brand-tint)] text-[var(--brand-text-strong)] border-[var(--brand-border)]",
+  blue:
+    "bg-[var(--status-info-bg)] text-[var(--status-info-text)] border-[var(--status-info-border)]",
+  neutral:
+    "bg-[var(--status-neutral-bg)] text-[var(--status-neutral-text)] border-[var(--status-neutral-border)]",
+  slate:
+    "bg-[var(--status-neutral-bg)] text-[var(--status-neutral-text)] border-[var(--status-neutral-border)]",
+  purple:
+    "bg-[var(--status-neutral-bg)] text-[var(--status-neutral-text)] border-[var(--status-neutral-border)]",
 };
 
 export function Badge({
@@ -27,7 +40,7 @@ export function Badge({
     <span
       className={`inline-flex items-center gap-1 h-[22px] px-2 rounded-full border text-[12px] font-medium leading-none whitespace-nowrap ${variantClasses} ${className}`}
     >
-      {Icon && <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />}
+      {Icon && <Icon className="w-[14px] h-[14px] shrink-0" strokeWidth={1.75} aria-hidden="true" />}
       <span>{children}</span>
     </span>
   );
@@ -43,16 +56,20 @@ export function StatCard({
   icon: Icon,
   onClick,
   loading = false,
+  sensitive = false,
+  sensitiveType = "amount",
+  maskKey,
+  emptyState,
   className = "",
 }) {
   if (loading) {
     return (
       <div
-        className={`bg-white border border-[#E5E7EB] rounded-[8px] p-4 flex flex-col justify-between min-h-[112px] ${className}`}
+        className={`h-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] p-4 flex flex-col justify-between min-h-[120px] ${className}`}
       >
-        <div className="h-3.5 w-28 bg-[#F3F4F6] rounded animate-pulse" />
-        <div className="h-7 w-24 bg-[#F3F4F6] rounded animate-pulse mt-3" />
-        <div className="h-3 w-36 bg-[#F3F4F6] rounded animate-pulse mt-2" />
+        <div className="h-3.5 w-28 bg-[var(--bg-muted)] rounded" />
+        <div className="h-7 w-24 bg-[var(--bg-muted)] rounded mt-3" />
+        <div className="h-3 w-36 bg-[var(--bg-muted)] rounded mt-2" />
       </div>
     );
   }
@@ -63,55 +80,112 @@ export function StatCard({
   const isUp = deltaPositive !== undefined ? deltaPositive : numericDelta > 0;
 
   const deltaColor = isNeutralDelta
-    ? "text-[#6B7280]"
+    ? "text-[var(--text-muted)]"
     : isUp
-    ? "text-[#065F46]"
-    : "text-[#991B1B]";
+    ? "text-[var(--status-success-text)]"
+    : "text-[var(--status-error-text)]";
 
-  const Tag = onClick ? "button" : "div";
+  const Wrapper = motion.div;
 
   return (
-    <Tag
-      type={onClick ? "button" : undefined}
+    <Wrapper
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.16, ease: "easeOut" }}
       onClick={onClick}
-      className={`w-full text-left bg-white border border-[#E5E7EB] rounded-[8px] p-4 flex flex-col justify-between min-h-[112px] transition-colors ${
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
         onClick
-          ? "hover:border-[#D1D5DB] hover:bg-[#F9FAFB] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick(e);
+              }
+            }
+          : undefined
+      }
+      className={`h-full w-full text-left bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[8px] p-4 flex flex-col justify-between min-h-[120px] transition-colors duration-150 ${
+        onClick
+          ? "hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           : ""
       } ${className}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-medium text-[#6B7280] leading-snug truncate">
+        <span className="text-[13px] font-medium text-[var(--text-muted)] leading-snug truncate">
           {label}
         </span>
-        {Icon && <Icon className="w-4 h-4 text-[#6B7280] shrink-0" aria-hidden="true" />}
-      </div>
-
-      <div className="mt-2 flex items-baseline justify-between gap-2 flex-wrap">
-        <span className="text-[24px] font-semibold text-[#111827] leading-[1.2] tabular-nums">
-          {value}
-        </span>
-        {hasDelta && (
-          <span className={`inline-flex items-center gap-0.5 text-[12px] font-medium tabular-nums ${deltaColor}`}>
-            {isNeutralDelta ? (
-              <Minus className="w-3.5 h-3.5" aria-hidden="true" />
-            ) : isUp ? (
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            ) : (
-              <ArrowDownRight className="w-3.5 h-3.5" aria-hidden="true" />
-            )}
-            <span>
-              {typeof delta === "number" && delta > 0 ? `+${delta}%` : typeof delta === "number" ? `${delta}%` : delta}
-            </span>
-          </span>
+        {Icon && (
+          <Icon
+            className="w-[18px] h-[18px] text-[var(--text-muted)] shrink-0"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
         )}
       </div>
 
-      {(subvalue || deltaLabel) && (
-        <p className="mt-1.5 text-[12px] text-[#6B7280] truncate">
-          {subvalue || deltaLabel}
-        </p>
+      {emptyState ? (
+        <div className="mt-3 space-y-2">
+          <p className="text-[13px] text-[var(--text-secondary)] leading-snug">
+            {emptyState.message}
+          </p>
+          {emptyState.actionLabel && emptyState.onAction && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                emptyState.onAction();
+              }}
+              className="text-[12px] font-medium text-[var(--brand-text)] hover:text-[var(--brand-text-strong)] hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] rounded-[4px]"
+            >
+              {emptyState.actionLabel}
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className="mt-2 flex items-baseline justify-between gap-2 flex-wrap">
+            <span className="text-[24px] font-semibold text-[var(--text-primary)] leading-[1.2] tabular-nums">
+              {sensitive ? (
+                <SensitiveValue
+                  value={value}
+                  type={sensitiveType}
+                  storageKey={maskKey}
+                  label={label}
+                />
+              ) : (
+                value
+              )}
+            </span>
+            {hasDelta && (
+              <span
+                className={`inline-flex items-center gap-0.5 text-[12px] font-medium tabular-nums ${deltaColor}`}
+              >
+                {isNeutralDelta ? (
+                  <Minus className="w-[14px] h-[14px]" strokeWidth={1.75} aria-hidden="true" />
+                ) : isUp ? (
+                  <ArrowUpRight className="w-[14px] h-[14px]" strokeWidth={1.75} aria-hidden="true" />
+                ) : (
+                  <ArrowDownRight className="w-[14px] h-[14px]" strokeWidth={1.75} aria-hidden="true" />
+                )}
+                <span>
+                  {typeof delta === "number" && delta > 0
+                    ? `+${delta}%`
+                    : typeof delta === "number"
+                    ? `${delta}%`
+                    : delta}
+                </span>
+              </span>
+            )}
+          </div>
+
+          {(subvalue || deltaLabel) && (
+            <p className="mt-2 text-[12px] text-[var(--text-muted)] truncate">
+              {subvalue || deltaLabel}
+            </p>
+          )}
+        </>
       )}
-    </Tag>
+    </Wrapper>
   );
 }

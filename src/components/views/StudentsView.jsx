@@ -32,6 +32,7 @@ import {
   CopyablePassword,
   RequiredFieldsNotice,
   AnimatedStudentCard,
+  SensitiveValue,
 } from "../ui";
 import { getInitials } from "../../utils/format";
 
@@ -304,7 +305,7 @@ export function StudentsView() {
         const classe = classes.find((c) => c.id === eleve.classe_id);
         return (
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] text-[#374151] flex items-center justify-center text-[12px] font-semibold shrink-0 overflow-hidden">
+            <div className="w-8 h-8 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center text-[12px] font-semibold shrink-0 overflow-hidden">
               {eleve.photo ? (
                 <img
                   src={eleve.photo}
@@ -316,14 +317,19 @@ export function StudentsView() {
               )}
             </div>
             <div className="min-w-0">
-              <div className="text-[14px] font-medium text-[#111827] truncate">
+              <div className="text-[14px] font-medium text-[var(--text-primary)] truncate">
                 {eleve.nom} {eleve.postnom || ""} {eleve.prenom}
               </div>
-              <div className="text-[12px] text-[#6B7280] truncate">
-                {classe?.nom || "Classe non assignée"} ·{" "}
-                <span className="font-mono tabular-nums">
-                  {eleve.matricule || `ELE-${eleve.id}`}
-                </span>
+              <div className="text-[12px] text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap">
+                <span>{classe?.nom || "Classe non assignée"}</span>
+                <span>·</span>
+                <SensitiveValue
+                  value={eleve.matricule || `ELE-${eleve.id}`}
+                  type="matricule"
+                  storageKey={`stu_mat_${eleve.id}`}
+                  label={`le matricule de ${eleve.nom}`}
+                  className="font-mono"
+                />
               </div>
             </div>
           </div>
@@ -345,7 +351,7 @@ export function StudentsView() {
         return opt ? (
           <Badge variant="info">{opt.code || opt.nom}</Badge>
         ) : (
-          <span className="text-[13px] text-[#6B7280]">Tronc commun</span>
+          <span className="text-[13px] text-[var(--text-muted)]">Tronc commun</span>
         );
       },
     },
@@ -356,10 +362,10 @@ export function StudentsView() {
       sortValue: (e) => e.nom_tuteur || "",
       render: (eleve) => (
         <div className="min-w-0">
-          <div className="text-[13px] font-medium text-[#111827] truncate">
+          <div className="text-[13px] font-medium text-[var(--text-primary)] truncate">
             {eleve.nom_tuteur || "Non renseigné"}
           </div>
-          <div className="text-[12px] text-[#6B7280] tabular-nums">
+          <div className="text-[12px] text-[var(--text-muted)] tabular-nums">
             {eleve.telephone_tuteur || eleve.telephone || "—"}
           </div>
         </div>
@@ -371,10 +377,15 @@ export function StudentsView() {
       render: (eleve) => {
         const email = eleve.email_eleve || eleve.email;
         return email ? (
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-0.5">
             <Badge variant="success">Compte actif</Badge>
-            <div className="text-[12px] text-[#6B7280] truncate mt-0.5 max-w-[180px]">
-              {email}
+            <div className="text-[12px] text-[var(--text-muted)]">
+              <SensitiveValue
+                value={email}
+                type="email"
+                storageKey={`stu_mail_${eleve.id}`}
+                label={`l'adresse e-mail de ${eleve.nom}`}
+              />
             </div>
           </div>
         ) : (
@@ -399,38 +410,38 @@ export function StudentsView() {
   ];
 
   return (
-    <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
+    <div className="space-y-6">
       <PageHeader
         showBack={false}
         title="Élèves et inscriptions"
         subtitle="Registre des élèves, affectations par classe et gestion des comptes portail."
         action={
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <div className="inline-flex rounded-[6px] border border-[#E5E7EB] bg-white p-0.5">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="inline-flex rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode("table")}
                 aria-label="Affichage en tableau"
-                className={`h-8 px-2.5 rounded-[4px] inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                className={`h-8 px-2.5 rounded-[4px] inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                   viewMode === "table"
-                    ? "bg-[#EFF6FF] text-[#1D4ED8]"
-                    : "text-[#6B7280] hover:text-[#111827]"
+                    ? "bg-[var(--brand-tint)] text-[var(--brand-text-strong)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <List className="w-4 h-4" aria-hidden="true" />
+                <List className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Tableau</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
                 aria-label="Affichage en grille"
-                className={`h-8 px-2.5 rounded-[4px] inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                className={`h-8 px-2.5 rounded-[4px] inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                   viewMode === "grid"
-                    ? "bg-[#EFF6FF] text-[#1D4ED8]"
-                    : "text-[#6B7280] hover:text-[#111827]"
+                    ? "bg-[var(--brand-tint)] text-[var(--brand-text-strong)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+                <LayoutGrid className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Cartes</span>
               </button>
             </div>
@@ -441,37 +452,47 @@ export function StudentsView() {
         }
       />
 
-      {/* 4 KPI Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          label="Effectif total"
-          value={eleves.length}
-          subvalue="Élèves enregistrés"
-          icon={Users}
-        />
-        <StatCard
-          label="Garçons / Filles"
-          value={`${eleves.filter((e) => e.sexe === "M").length} / ${eleves.filter((e) => e.sexe === "F").length}`}
-          subvalue="Répartition par genre"
-          icon={User}
-        />
-        <StatCard
-          label="Secondaire et humanités"
-          value={
-            eleves.filter((e) => {
-              const c = classes.find((cls) => cls.id === e.classe_id);
-              return c?.niveau_id === 4;
-            }).length
-          }
-          subvalue="Cycle long avec options"
-          icon={GraduationCap}
-        />
-        <StatCard
-          label="Comptes portail actifs"
-          value={eleves.filter((e) => e.email_eleve || e.email).length}
-          subvalue="Identifiants configurés"
-          icon={Key}
-        />
+      {/* 4 KPI Summary Cards in 12-column equal height grid */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+        <div className="md:col-span-6 xl:col-span-3">
+          <StatCard
+            label="Effectif total"
+            value={eleves.length}
+            subvalue="Élèves enregistrés"
+            icon={Users}
+          />
+        </div>
+        <div className="md:col-span-6 xl:col-span-3">
+          <StatCard
+            label="Garçons / Filles"
+            value={`${eleves.filter((e) => e.sexe === "M").length} / ${
+              eleves.filter((e) => e.sexe === "F").length
+            }`}
+            subvalue="Répartition par genre"
+            icon={User}
+          />
+        </div>
+        <div className="md:col-span-6 xl:col-span-3">
+          <StatCard
+            label="Secondaire et humanités"
+            value={
+              eleves.filter((e) => {
+                const c = classes.find((cls) => cls.id === e.classe_id);
+                return c?.niveau_id === 4;
+              }).length
+            }
+            subvalue="Cycle long avec options"
+            icon={GraduationCap}
+          />
+        </div>
+        <div className="md:col-span-6 xl:col-span-3">
+          <StatCard
+            label="Comptes portail actifs"
+            value={eleves.filter((e) => e.email_eleve || e.email).length}
+            subvalue="Identifiants configurés"
+            icon={Key}
+          />
+        </div>
       </div>
 
       {viewMode === "table" ? (
@@ -577,13 +598,12 @@ export function StudentsView() {
           ]}
         />
       ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredEleves.map((eleve) => {
-              const classe = classes.find((c) => c.id === eleve.classe_id);
-              return (
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+          {filteredEleves.map((eleve) => {
+            const classe = classes.find((c) => c.id === eleve.classe_id);
+            return (
+              <div key={eleve.id} className="md:col-span-6 lg:col-span-4">
                 <AnimatedStudentCard
-                  key={eleve.id}
                   eleve={eleve}
                   classeNom={classe?.nom}
                   onClick={() => {
@@ -591,9 +611,9 @@ export function StudentsView() {
                     setCurrentView("eleve-detail");
                   }}
                 />
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -625,8 +645,8 @@ export function StudentsView() {
 
           {activeTab === "identity" && (
             <div className="space-y-4">
-              <div className="flex items-center gap-4 pb-4 border-b border-[#E5E7EB]">
-                <div className="w-16 h-16 rounded-full bg-[#F3F4F6] border border-[#E5E7EB] flex items-center justify-center overflow-hidden shrink-0">
+              <div className="flex items-center gap-4 pb-4 border-b border-[var(--border-hairline)]">
+                <div className="w-16 h-16 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] flex items-center justify-center overflow-hidden shrink-0">
                   {formData.photo ? (
                     <img
                       src={formData.photo}
@@ -634,15 +654,15 @@ export function StudentsView() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <User className="w-7 h-7 text-[#9CA3AF]" aria-hidden="true" />
+                    <User className="w-[28px] h-[28px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
                   )}
                 </div>
                 <div className="space-y-1">
-                  <div className="text-[13px] font-medium text-[#111827]">
+                  <div className="text-[13px] font-medium text-[var(--text-primary)]">
                     Photo de profil
                   </div>
-                  <label className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[13px] font-medium text-[#111827] cursor-pointer transition-colors">
-                    <Camera className="w-4 h-4 text-[#6B7280]" aria-hidden="true" />
+                  <label className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] text-[13px] font-medium text-[var(--text-primary)] cursor-pointer transition-colors">
+                    <Camera className="w-[18px] h-[18px] text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
                     <span>Choisir une image</span>
                     <input
                       type="file"
@@ -727,20 +747,20 @@ export function StudentsView() {
                 />
               </div>
 
-              <label className="flex items-center gap-3 p-3 rounded-[6px] border border-[#E5E7EB] bg-[#F9FAFB] cursor-pointer">
+              <label className="flex items-center gap-3 p-3 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.est_boursier}
                   onChange={(e) =>
                     setFormData({ ...formData, est_boursier: e.target.checked })
                   }
-                  className="w-4 h-4 rounded border-[#D1D5DB] text-[#1D4ED8] focus:ring-[#1D4ED8]"
+                  className="w-4 h-4 rounded border-[var(--border-strong)] accent-[var(--brand-primary)]"
                 />
                 <div>
-                  <span className="text-[13px] font-medium text-[#111827] block">
+                  <span className="text-[13px] font-medium text-[var(--text-primary)] block">
                     Statut boursier ou cas social
                   </span>
-                  <span className="text-[12px] text-[#6B7280]">
+                  <span className="text-[12px] text-[var(--text-muted)]">
                     Bénéficie d&apos;une exonération ou réduction des frais scolaires.
                   </span>
                 </div>
@@ -917,7 +937,7 @@ export function StudentsView() {
             </div>
           )}
 
-          <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-3 flex-wrap">
+          <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center justify-between gap-3 flex-wrap">
             <Button
               type="button"
               variant="secondary"
