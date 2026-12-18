@@ -11,6 +11,7 @@ import {
   SensitiveValue,
 } from "../ui";
 import { getInitials } from "../../utils/format";
+import { findTeacherForUser } from "../../utils/teacherMatch";
 
 export function ResultsView() {
   const { data, saveResultat, showToast, currentUser } = useApp();
@@ -21,8 +22,10 @@ export function ResultsView() {
   const availableCours = useMemo(() => {
     let list = data?.cours || [];
     if (currentUser?.role === "ENSEIGNANT") {
-      const teacher = (data?.enseignants || []).find((t) => t.email === currentUser.email);
-      list = teacher ? list.filter((c) => c.enseignant_id === teacher.id) : [];
+      const teacher = findTeacherForUser(data?.enseignants || [], currentUser);
+      list = teacher
+        ? list.filter((c) => Number(c.enseignant_id) === Number(teacher.id))
+        : [];
     }
     return list;
   }, [data?.cours, data?.enseignants, currentUser]);

@@ -123,7 +123,7 @@ export const SYSTEM_ROLES = {
     username: "prof",
     defaultPassword: "123",
     defaultView: "resultats",
-    allowedViews: ["dashboard", "eleves", "eleve_portal", "presences", "bulletin", "resultats", "classes", "cours", "horaires", "discipline", "communication", "visio", "bibliotheque"],
+    allowedViews: ["dashboard", "enseignants", "eleves", "eleve_portal", "presences", "bulletin", "resultats", "classes", "cours", "horaires", "discipline", "communication", "visio", "bibliotheque"],
     user: { id: 5, username: "prof", first_name: "Jean", last_name: "Prof", role: "Enseignant", role_id: "ENSEIGNANT", avatar: "JP", is_authenticated: true },
   },
   enseignant: {
@@ -135,7 +135,7 @@ export const SYSTEM_ROLES = {
     username: "prof",
     defaultPassword: "123",
     defaultView: "resultats",
-    allowedViews: ["dashboard", "eleves", "eleve_portal", "presences", "bulletin", "resultats", "classes", "cours", "horaires", "discipline", "communication", "visio", "bibliotheque"],
+    allowedViews: ["dashboard", "enseignants", "eleves", "eleve_portal", "presences", "bulletin", "resultats", "classes", "cours", "horaires", "discipline", "communication", "visio", "bibliotheque"],
     user: { id: 5, username: "prof", first_name: "Jean", last_name: "Prof", role: "Enseignant", role_id: "ENSEIGNANT", avatar: "JP", is_authenticated: true },
   },
   TUTEUR: {
@@ -291,11 +291,56 @@ export function AppProvider({ children }) {
             ? baseData.equipements
             : DEFAULT_EQUIPEMENTS;
 
+        const mergedTeachersRaw = [
+          ...(fsCollections?.enseignants || baseData.enseignants || []),
+        ];
+        const mergedUsersRaw = [
+          ...(fsCollections?.utilisateurs || baseData.utilisateurs || []),
+        ];
+
+        let maxTeacherId = mergedTeachersRaw.reduce(
+          (max, t) => Math.max(max, Number(t.id) || 0),
+          0
+        );
+        const autoCreatedTeachers = [];
+        mergedUsersRaw.forEach((u) => {
+          if (String(u.role || "").toUpperCase() !== "ENSEIGNANT") return;
+          const uEmail = String(u.email || "").trim().toLowerCase();
+          const already = mergedTeachersRaw.find(
+            (t) =>
+              (t.user_id !== undefined &&
+                t.user_id !== null &&
+                String(t.user_id) === String(u.id)) ||
+              (uEmail && t.email && String(t.email).trim().toLowerCase() === uEmail)
+          );
+          if (!already) {
+            maxTeacherId += 1;
+            const teacherRec = {
+              id: maxTeacherId,
+              user_id: u.id,
+              nom: u.nom || "",
+              prenom: u.prenom || "",
+              email: u.email || "",
+              telephone: u.telephone || "",
+              photo: u.photo || "",
+              is_active: u.is_active !== false,
+            };
+            mergedTeachersRaw.push(teacherRec);
+            autoCreatedTeachers.push(teacherRec);
+          }
+        });
+
+        autoCreatedTeachers.forEach((tRec) => {
+          saveCollectionDoc("enseignants", tRec.id, tRec).catch(() => {});
+        });
+
         const mergedData = {
           ...baseData,
           ...(fsCollections || {}),
           ecoleConfig: mergedEcoleConfig,
           equipements: mergedEquipements,
+          enseignants: mergedTeachersRaw,
+          utilisateurs: mergedUsersRaw,
         };
 
         setData((prev) => ({
@@ -978,7 +1023,7 @@ export function AppProvider({ children }) {
     }
   };
 
-  /* CRUD Teachers */
+  /* CRUD Teachers (Unified with Utilisateurs role ENSEIGNANT) */
   const addTeacher = async (teacherData) => {
     setIsSaving(true);
     try {
@@ -986,6 +1031,9 @@ export function AppProvider({ children }) {
         ((data?.enseignants || []).length > 0
           ? Math.max(...(data?.enseignants || []).map((t) => Number(t.id) || 0))
           : 0) + 1;
+
+      const cleanEmail = String(teacherData.email || "").trim().toLowerCase();
+      const cleanPassword = String(teacherData.password || "").trim();
       let photoUrl = teacherData.photo || "";
       if (photoUrl && String(photoUrl).startsWith("data:")) {
         try {
@@ -994,13 +1042,110 @@ export function AppProvider({ children }) {
           photoUrl = "";
         }
       }
-      const newTeacher = { id: nextId, ...teacherData, photo: photoUrl, is_active: true };
+
+      // 1. Sync / create matching ENSEIGNANT user in Express API & Firestore utilisateurs
+      let linkedUserId = teacherData.user_id || null;
+      let syncedUserDoc = null;
+      const existingUsers = data?.utilisateurs || [];
+      const existingUser = existingUsers.find(
+        (u) =>
+          (linkedUserId && String(u.id) === String(linkedUserId)) ||
+          (cleanEmail && String(u.email || "").trim().toLowerCase() === cleanEmail)
+      );
+
+      if (cleanEmail) {
+        let serverUser = null;
+        try {
+          const token = localStorage.getItem("auth_token");
+          if (token && !existingUser && cleanPassword.length >= 6) {
+            const res = await fetch("/api/users", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                nom: String(teacherData.nom || "").trim(),
+                prenom: String(teacherData.prenom || "").trim(),
+                email: cleanEmail,
+                telephone: String(teacherData.telephone || "").trim(),
+                password: cleanPassword,
+                role: "ENSEIGNANT",
+                is_active: true,
+              }),
+            });
+            const json = await res.json().catch(() => ({}));
+            if (res.ok && json.user) {
+              serverUser = json.user;
+            }
+          }
+        } catch {}
+
+        linkedUserId = serverUser?.id || existingUser?.id || Date.now();
+        const userDoc = {
+          ...(existingUser || {}),
+          ...(serverUser || {}),
+          id: linkedUserId,
+          nom: String(teacherData.nom || existingUser?.nom || "").trim(),
+          prenom: String(teacherData.prenom || existingUser?.prenom || "").trim(),
+          email: cleanEmail,
+          telephone: String(teacherData.telephone || existingUser?.telephone || "").trim(),
+          role: "ENSEIGNANT",
+          is_active: true,
+          ...(cleanPassword ? { password: cleanPassword } : {}),
+        };
+        syncedUserDoc = await saveCollectionDoc("utilisateurs", linkedUserId, userDoc);
+      }
+
+      const newTeacher = {
+        id: nextId,
+        user_id: linkedUserId,
+        nom: String(teacherData.nom || "").trim(),
+        prenom: String(teacherData.prenom || "").trim(),
+        email: cleanEmail || String(teacherData.email || "").trim(),
+        telephone: String(teacherData.telephone || "").trim(),
+        photo: photoUrl,
+        is_active: true,
+      };
       const saved = await saveCollectionDoc("enseignants", nextId, newTeacher);
-      setData((prev) => ({
-        ...prev,
-        enseignants: [saved || newTeacher, ...(prev.enseignants || [])],
-      }));
-      showToast(`Enseignant ${teacherData.nom} enregistré.`);
+
+      // 2. Optionally assign selected courses right away
+      const selectedCourseIds = Array.isArray(teacherData.cours_ids)
+        ? teacherData.cours_ids.map(Number)
+        : [];
+      let updatedCours = data?.cours || [];
+      if (selectedCourseIds.length > 0) {
+        updatedCours = await Promise.all(
+          updatedCours.map(async (c) => {
+            if (selectedCourseIds.includes(Number(c.id))) {
+              const updatedCourse = { ...c, enseignant_id: nextId };
+              await saveCollectionDoc("cours", c.id, updatedCourse).catch(() => {});
+              return updatedCourse;
+            }
+            return c;
+          })
+        );
+      }
+
+      setData((prev) => {
+        const prevUsers = prev.utilisateurs || [];
+        const finalUsers = syncedUserDoc
+          ? prevUsers.some((u) => String(u.id) === String(syncedUserDoc.id))
+            ? prevUsers.map((u) =>
+                String(u.id) === String(syncedUserDoc.id) ? { ...u, ...syncedUserDoc } : u
+              )
+            : [syncedUserDoc, ...prevUsers]
+          : prevUsers;
+
+        return {
+          ...prev,
+          enseignants: [saved || newTeacher, ...(prev.enseignants || [])],
+          utilisateurs: finalUsers,
+          cours: updatedCours,
+        };
+      });
+
+      showToast(`Enseignant ${newTeacher.nom} ${newTeacher.prenom} enregistré.`);
       return saved || newTeacher;
     } catch (error) {
       console.error("Erreur addTeacher:", error);
@@ -1020,14 +1165,76 @@ export function AppProvider({ children }) {
       if (nextPhoto && String(nextPhoto).startsWith("data:")) {
         nextPhoto = await uploadStudentPhoto(`teacher_${teacherId}`, nextPhoto);
       }
-      const merged = { ...prevTeacher, ...updatedFields, id: teacherId, photo: nextPhoto };
+
+      const { password: newPassword, cours_ids: _ignoredCours, ...teacherFields } = updatedFields;
+      const merged = {
+        ...prevTeacher,
+        ...teacherFields,
+        id: teacherId,
+        photo: nextPhoto,
+      };
       const saved = await saveCollectionDoc("enseignants", teacherId, merged);
-      setData((prev) => ({
-        ...prev,
-        enseignants: (prev.enseignants || []).map((t) =>
-          Number(t.id) === teacherId ? saved || merged : t
-        ),
-      }));
+
+      // Sync changes back to linked user in utilisateurs + Express API
+      let syncedUser = null;
+      const linkedUser = (data?.utilisateurs || []).find(
+        (u) =>
+          (merged.user_id && String(u.id) === String(merged.user_id)) ||
+          (merged.email && u.email && String(u.email).trim().toLowerCase() === String(merged.email).trim().toLowerCase())
+      );
+      if (linkedUser || (merged.email && newPassword)) {
+        const targetUserId = linkedUser?.id || Date.now();
+        const userDoc = {
+          ...(linkedUser || {}),
+          id: targetUserId,
+          nom: merged.nom || linkedUser?.nom || "",
+          prenom: merged.prenom ?? linkedUser?.prenom ?? "",
+          email: (merged.email || linkedUser?.email || "").trim().toLowerCase(),
+          telephone: merged.telephone ?? linkedUser?.telephone ?? "",
+          role: "ENSEIGNANT",
+          is_active: merged.is_active !== false,
+          ...(newPassword && String(newPassword).trim() ? { password: String(newPassword).trim() } : {}),
+        };
+        syncedUser = await saveCollectionDoc("utilisateurs", targetUserId, userDoc);
+
+        try {
+          const token = localStorage.getItem("auth_token");
+          if (token) {
+            const endpoint = linkedUser ? `/api/users/${targetUserId}` : "/api/users";
+            const method = linkedUser ? "PUT" : "POST";
+            await fetch(endpoint, {
+              method,
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify(userDoc),
+            }).catch(() => {});
+          }
+        } catch {}
+
+        if (!merged.user_id) {
+          merged.user_id = targetUserId;
+          await saveCollectionDoc("enseignants", teacherId, { ...merged, user_id: targetUserId }).catch(() => {});
+        }
+      }
+
+      setData((prev) => {
+        const prevUsers = prev.utilisateurs || [];
+        const nextUsers = syncedUser
+          ? prevUsers.some((u) => String(u.id) === String(syncedUser.id))
+            ? prevUsers.map((u) => (String(u.id) === String(syncedUser.id) ? { ...u, ...syncedUser } : u))
+            : [syncedUser, ...prevUsers]
+          : prevUsers;
+
+        return {
+          ...prev,
+          enseignants: (prev.enseignants || []).map((t) =>
+            Number(t.id) === teacherId ? saved || merged : t
+          ),
+          utilisateurs: nextUsers,
+        };
+      });
       showToast("Dossier enseignant mis à jour.");
       return saved || merged;
     } catch (error) {
@@ -1043,22 +1250,363 @@ export function AppProvider({ children }) {
     setIsSaving(true);
     try {
       const teacherId = Number(id);
+      const targetTeacher = (data?.enseignants || []).find((t) => Number(t.id) === teacherId);
       await deleteCollectionDoc("enseignants", teacherId);
+
+      // Also delete linked user in utilisateurs & Express API
+      const linkedUsers = (data?.utilisateurs || []).filter(
+        (u) =>
+          (targetTeacher?.user_id && String(u.id) === String(targetTeacher.user_id)) ||
+          (targetTeacher?.email &&
+            u.email &&
+            String(u.email).trim().toLowerCase() === String(targetTeacher.email).trim().toLowerCase())
+      );
+
+      for (const u of linkedUsers) {
+        try {
+          const token = localStorage.getItem("auth_token");
+          if (token) {
+            await fetch(`/api/users/${u.id}`, {
+              method: "DELETE",
+              headers: { Authorization: `Bearer ${token}` },
+            }).catch(() => {});
+          }
+          await deleteCollectionDoc("utilisateurs", u.id).catch(() => {});
+        } catch {}
+      }
+
+      const linkedUserIds = new Set(linkedUsers.map((u) => String(u.id)));
+
       setData((prev) => ({
         ...prev,
         enseignants: (prev.enseignants || []).filter((t) => Number(t.id) !== teacherId),
-        cours: (prev.cours || []).map((c) =>
-          c.enseignant_id === teacherId ? { ...c, enseignant_id: null } : c
-        ),
+        utilisateurs: (prev.utilisateurs || []).filter((u) => !linkedUserIds.has(String(u.id))),
+        cours: (prev.cours || []).map((c) => {
+          if (Number(c.enseignant_id) === teacherId) {
+            const updated = { ...c, enseignant_id: null };
+            saveCollectionDoc("cours", c.id, updated).catch(() => {});
+            return updated;
+          }
+          return c;
+        }),
         classes: (prev.classes || []).map((c) =>
-          c.prof_id === teacherId ? { ...c, prof_id: null } : c
+          Number(c.prof_id) === teacherId ? { ...c, prof_id: null } : c
         ),
+        horaires: (prev.horaires || []).map((h) => {
+          if (Number(h.enseignant_id) === teacherId) {
+            const updated = { ...h, enseignant_id: null };
+            saveCollectionDoc("horaires", h.id, updated).catch(() => {});
+            return updated;
+          }
+          return h;
+        }),
       }));
-      showToast("Enseignant retiré du registre.");
+      showToast("Enseignant et compte utilisateur retirés.");
       return true;
     } catch (error) {
       console.error("Erreur deleteTeacher:", error);
       showToast("Erreur lors de la suppression de l'enseignant.", "error");
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  /* CRUD Courses (persisted in Firestore cours collection) */
+  const resolveCourseSectionInfo = (classeId) => {
+    if (!classeId) return {};
+    const cls = (data?.classes || []).find((c) => Number(c.id) === Number(classeId));
+    if (!cls) return {};
+    const niv = (data?.niveaux || []).find((n) => Number(n.id) === Number(cls.niveau_id));
+    const cyc = (data?.cycles || []).find(
+      (cy) => Number(cy.id) === Number(cls.cycle_id || niv?.cycle_id)
+    );
+    return {
+      niveau_id: cls.niveau_id ? Number(cls.niveau_id) : niv?.id ? Number(niv.id) : null,
+      cycle_id: cls.cycle_id ? Number(cls.cycle_id) : cyc?.id ? Number(cyc.id) : null,
+      section: cyc?.nom || cls.cycle || niv?.cycle_nom || cls.section || "Générale",
+      option_id: cls.option_id ? Number(cls.option_id) : null,
+    };
+  };
+
+  const addCourse = async (courseData) => {
+    setIsSaving(true);
+    try {
+      const nextId =
+        ((data?.cours || []).length > 0
+          ? Math.max(...(data?.cours || []).map((c) => Number(c.id) || 0))
+          : 0) + 1;
+      const classeId = courseData.classe_id ? Number(courseData.classe_id) : null;
+      const autoSection = resolveCourseSectionInfo(classeId);
+      const selectedCycle = courseData.cycle_id
+        ? (data?.cycles || []).find((cy) => Number(cy.id) === Number(courseData.cycle_id))
+        : null;
+
+      const newCourse = {
+        ...courseData,
+        id: nextId,
+        code: courseData.code?.trim() || `CRS-${String(nextId).padStart(3, "0")}`,
+        nom: String(courseData.nom || "").trim(),
+        coefficient: Number(courseData.coefficient) || 1,
+        volume_horaire: Number(courseData.volume_horaire) || 1,
+        classe_id: classeId,
+        enseignant_id: courseData.enseignant_id ? Number(courseData.enseignant_id) : null,
+        niveau_id: autoSection.niveau_id ?? (courseData.niveau_id ? Number(courseData.niveau_id) : null),
+        cycle_id:
+          autoSection.cycle_id ?? (courseData.cycle_id ? Number(courseData.cycle_id) : null),
+        section:
+          autoSection.section ||
+          courseData.section ||
+          selectedCycle?.nom ||
+          "Tronc commun",
+        option_id:
+          autoSection.option_id ?? (courseData.option_id ? Number(courseData.option_id) : null),
+      };
+
+      const saved = await saveCollectionDoc("cours", nextId, newCourse);
+      setData((prev) => ({
+        ...prev,
+        cours: [saved || newCourse, ...(prev.cours || [])],
+      }));
+      showToast(`Cours "${newCourse.nom}" enregistré dans le programme.`);
+      return saved || newCourse;
+    } catch (error) {
+      console.error("Erreur addCourse:", error);
+      showToast("Erreur lors de la création du cours.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const updateCourse = async (id, updatedFields) => {
+    setIsSaving(true);
+    try {
+      const courseId = Number(id);
+      const prevCourse = (data?.cours || []).find((c) => Number(c.id) === courseId) || {};
+      const classeId =
+        updatedFields.classe_id !== undefined
+          ? updatedFields.classe_id
+            ? Number(updatedFields.classe_id)
+            : null
+          : prevCourse.classe_id ?? null;
+
+      const autoSection = resolveCourseSectionInfo(classeId);
+      const cycleId =
+        autoSection.cycle_id ??
+        (updatedFields.cycle_id !== undefined
+          ? updatedFields.cycle_id
+            ? Number(updatedFields.cycle_id)
+            : null
+          : prevCourse.cycle_id ?? null);
+      const selectedCycle = cycleId
+        ? (data?.cycles || []).find((cy) => Number(cy.id) === Number(cycleId))
+        : null;
+
+      const merged = {
+        ...prevCourse,
+        ...updatedFields,
+        id: courseId,
+        coefficient: Number(updatedFields.coefficient ?? prevCourse.coefficient) || 1,
+        volume_horaire: Number(updatedFields.volume_horaire ?? prevCourse.volume_horaire) || 1,
+        classe_id: classeId,
+        enseignant_id:
+          updatedFields.enseignant_id !== undefined
+            ? updatedFields.enseignant_id
+              ? Number(updatedFields.enseignant_id)
+              : null
+            : prevCourse.enseignant_id ?? null,
+        niveau_id: autoSection.niveau_id ?? prevCourse.niveau_id ?? null,
+        cycle_id: cycleId,
+        section:
+          autoSection.section ||
+          updatedFields.section ||
+          selectedCycle?.nom ||
+          prevCourse.section ||
+          "Tronc commun",
+        option_id: autoSection.option_id ?? prevCourse.option_id ?? null,
+      };
+
+      const saved = await saveCollectionDoc("cours", courseId, merged);
+      setData((prev) => ({
+        ...prev,
+        cours: (prev.cours || []).map((c) =>
+          Number(c.id) === courseId ? saved || merged : c
+        ),
+      }));
+      showToast("Cours mis à jour avec succès.");
+      return saved || merged;
+    } catch (error) {
+      console.error("Erreur updateCourse:", error);
+      showToast("Erreur lors de la mise à jour du cours.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const deleteCourse = async (id) => {
+    setIsSaving(true);
+    try {
+      const courseId = Number(id);
+      await deleteCollectionDoc("cours", courseId);
+      setData((prev) => ({
+        ...prev,
+        cours: (prev.cours || []).filter((c) => Number(c.id) !== courseId),
+      }));
+      showToast("Cours supprimé du programme.");
+      return true;
+    } catch (error) {
+      console.error("Erreur deleteCourse:", error);
+      showToast("Erreur lors de la suppression du cours.", "error");
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const assignCoursesToTeacher = async (teacherId, selectedCourseIds = []) => {
+    setIsSaving(true);
+    try {
+      const tId = Number(teacherId);
+      const selectedSet = new Set(selectedCourseIds.map(Number));
+      const allCours = data?.cours || [];
+
+      const updatedList = await Promise.all(
+        allCours.map(async (c) => {
+          const cId = Number(c.id);
+          const isSelected = selectedSet.has(cId);
+          const currentlyOwned = Number(c.enseignant_id) === tId;
+
+          if (isSelected && !currentlyOwned) {
+            const updated = { ...c, enseignant_id: tId };
+            const saved = await saveCollectionDoc("cours", cId, updated);
+            return saved || updated;
+          }
+          if (!isSelected && currentlyOwned) {
+            const updated = { ...c, enseignant_id: null };
+            const saved = await saveCollectionDoc("cours", cId, updated);
+            return saved || updated;
+          }
+          return c;
+        })
+      );
+
+      setData((prev) => ({
+        ...prev,
+        cours: updatedList,
+      }));
+      showToast("Affectation des cours enregistrée pour cet enseignant.");
+      return true;
+    } catch (error) {
+      console.error("Erreur assignCoursesToTeacher:", error);
+      showToast("Erreur lors de l'attribution des cours.", "error");
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  /* CRUD Horaires / Emploi du temps (persisted in Firestore horaires collection) */
+  const addHoraire = async (horaireData) => {
+    setIsSaving(true);
+    try {
+      const nextId =
+        ((data?.horaires || []).length > 0
+          ? Math.max(...(data?.horaires || []).map((h) => Number(h.id) || 0))
+          : 0) + 1;
+      const newHoraire = {
+        id: nextId,
+        classe_id: horaireData.classe_id ? Number(horaireData.classe_id) : null,
+        cours_id: horaireData.cours_id ? Number(horaireData.cours_id) : null,
+        enseignant_id: horaireData.enseignant_id ? Number(horaireData.enseignant_id) : null,
+        salle_id: horaireData.salle_id ? Number(horaireData.salle_id) : null,
+        jour: horaireData.jour || "Lundi",
+        heure_debut: horaireData.heure_debut || "07:30",
+        heure_fin: horaireData.heure_fin || "08:20",
+      };
+      const saved = await saveCollectionDoc("horaires", nextId, newHoraire);
+      setData((prev) => ({
+        ...prev,
+        horaires: [saved || newHoraire, ...(prev.horaires || [])],
+      }));
+      showToast("Créneau ajouté à l'emploi du temps.");
+      return saved || newHoraire;
+    } catch (error) {
+      console.error("Erreur addHoraire:", error);
+      showToast("Erreur lors de la programmation du créneau.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const updateHoraire = async (id, updatedFields) => {
+    setIsSaving(true);
+    try {
+      const hId = Number(id);
+      const prevH = (data?.horaires || []).find((h) => Number(h.id) === hId) || {};
+      const merged = {
+        ...prevH,
+        ...updatedFields,
+        id: hId,
+        classe_id:
+          updatedFields.classe_id !== undefined
+            ? updatedFields.classe_id
+              ? Number(updatedFields.classe_id)
+              : null
+            : prevH.classe_id,
+        cours_id:
+          updatedFields.cours_id !== undefined
+            ? updatedFields.cours_id
+              ? Number(updatedFields.cours_id)
+              : null
+            : prevH.cours_id,
+        enseignant_id:
+          updatedFields.enseignant_id !== undefined
+            ? updatedFields.enseignant_id
+              ? Number(updatedFields.enseignant_id)
+              : null
+            : prevH.enseignant_id,
+        salle_id:
+          updatedFields.salle_id !== undefined
+            ? updatedFields.salle_id
+              ? Number(updatedFields.salle_id)
+              : null
+            : prevH.salle_id,
+      };
+      const saved = await saveCollectionDoc("horaires", hId, merged);
+      setData((prev) => ({
+        ...prev,
+        horaires: (prev.horaires || []).map((h) =>
+          Number(h.id) === hId ? saved || merged : h
+        ),
+      }));
+      showToast("Créneau mis à jour dans l'emploi du temps.");
+      return saved || merged;
+    } catch (error) {
+      console.error("Erreur updateHoraire:", error);
+      showToast("Erreur lors de la modification du créneau.", "error");
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const deleteHoraire = async (id) => {
+    setIsSaving(true);
+    try {
+      const hId = Number(id);
+      await deleteCollectionDoc("horaires", hId);
+      setData((prev) => ({
+        ...prev,
+        horaires: (prev.horaires || []).filter((h) => Number(h.id) !== hId),
+      }));
+      showToast("Créneau retiré de l'emploi du temps.");
+      return true;
+    } catch (error) {
+      console.error("Erreur deleteHoraire:", error);
+      showToast("Erreur lors de la suppression du créneau.", "error");
       return false;
     } finally {
       setIsSaving(false);
@@ -1231,7 +1779,7 @@ export function AppProvider({ children }) {
     }
   };
 
-  /* User Management CRUD synced with Express API + Firestore */
+  /* User Management CRUD synced with Express API + Firestore + Teachers */
   const saveUserRecord = async (userPayload, isEdit = false) => {
     setIsSaving(true);
     try {
@@ -1269,19 +1817,72 @@ export function AppProvider({ children }) {
       }
 
       const persisted = await saveCollectionDoc("utilisateurs", finalId, docToSave);
+      const savedUser = persisted || docToSave;
+
+      // Keep enseignants collection synchronized with ENSEIGNANT users
+      let nextTeachers = [...(data?.enseignants || [])];
+      const normalizedUserEmail = String(savedUser.email || "").trim().toLowerCase();
+      const existingTeacherIdx = nextTeachers.findIndex(
+        (t) =>
+          (t.user_id !== undefined && t.user_id !== null && String(t.user_id) === String(finalId)) ||
+          (normalizedUserEmail &&
+            t.email &&
+            String(t.email).trim().toLowerCase() === normalizedUserEmail)
+      );
+
+      if (String(savedUser.role || "").toUpperCase() === "ENSEIGNANT") {
+        if (existingTeacherIdx >= 0) {
+          const prevT = nextTeachers[existingTeacherIdx];
+          const updatedT = {
+            ...prevT,
+            user_id: finalId,
+            nom: savedUser.nom || prevT.nom || "",
+            prenom: savedUser.prenom ?? prevT.prenom ?? "",
+            email: savedUser.email || prevT.email || "",
+            telephone: savedUser.telephone ?? prevT.telephone ?? "",
+            is_active: savedUser.is_active !== false,
+          };
+          const savedT = await saveCollectionDoc("enseignants", prevT.id, updatedT);
+          nextTeachers[existingTeacherIdx] = savedT || updatedT;
+        } else {
+          const nextTeacherId =
+            (nextTeachers.length > 0
+              ? Math.max(...nextTeachers.map((t) => Number(t.id) || 0))
+              : 0) + 1;
+          const newT = {
+            id: nextTeacherId,
+            user_id: finalId,
+            nom: savedUser.nom || "",
+            prenom: savedUser.prenom || "",
+            email: savedUser.email || "",
+            telephone: savedUser.telephone || "",
+            photo: "",
+            is_active: savedUser.is_active !== false,
+          };
+          const savedT = await saveCollectionDoc("enseignants", nextTeacherId, newT);
+          nextTeachers = [savedT || newT, ...nextTeachers];
+        }
+      } else if (isEdit && existingTeacherIdx >= 0) {
+        // Role was changed away from ENSEIGNANT -> remove from enseignants
+        const removedTeacherId = nextTeachers[existingTeacherIdx].id;
+        await deleteCollectionDoc("enseignants", removedTeacherId).catch(() => {});
+        nextTeachers = nextTeachers.filter((_, idx) => idx !== existingTeacherIdx);
+      }
+
       setData((prev) => {
         const list = prev.utilisateurs || [];
         const exists = list.some((u) => String(u.id) === String(finalId));
         return {
           ...prev,
           utilisateurs: exists
-            ? list.map((u) => (String(u.id) === String(finalId) ? { ...u, ...(persisted || docToSave) } : u))
-            : [persisted || docToSave, ...list],
+            ? list.map((u) => (String(u.id) === String(finalId) ? { ...u, ...savedUser } : u))
+            : [savedUser, ...list],
+          enseignants: nextTeachers,
         };
       });
 
       showToast(isEdit ? "Utilisateur mis à jour avec succès." : "Utilisateur créé avec succès.");
-      return persisted || docToSave;
+      return savedUser;
     } catch (error) {
       console.error("Erreur saveUserRecord:", error);
       showToast(error?.message || "Erreur lors de l'enregistrement de l'utilisateur.", "error");
@@ -1304,9 +1905,28 @@ export function AppProvider({ children }) {
       if (userObj?.id) {
         await deleteCollectionDoc("utilisateurs", userObj.id);
       }
+
+      const normalizedEmail = String(userObj?.email || "").trim().toLowerCase();
+      const matchingTeachers = (data?.enseignants || []).filter(
+        (t) =>
+          (t.user_id !== undefined && t.user_id !== null && String(t.user_id) === String(userObj?.id)) ||
+          (normalizedEmail && t.email && String(t.email).trim().toLowerCase() === normalizedEmail)
+      );
+      const removedTeacherIds = new Set(matchingTeachers.map((t) => Number(t.id)));
+      for (const t of matchingTeachers) {
+        await deleteCollectionDoc("enseignants", t.id).catch(() => {});
+      }
+
       setData((prev) => ({
         ...prev,
         utilisateurs: (prev.utilisateurs || []).filter((u) => String(u.id) !== String(userObj.id)),
+        enseignants: (prev.enseignants || []).filter((t) => !removedTeacherIds.has(Number(t.id))),
+        cours: (prev.cours || []).map((c) =>
+          removedTeacherIds.has(Number(c.enseignant_id)) ? { ...c, enseignant_id: null } : c
+        ),
+        classes: (prev.classes || []).map((c) =>
+          removedTeacherIds.has(Number(c.prof_id)) ? { ...c, prof_id: null } : c
+        ),
       }));
       showToast("Compte utilisateur supprimé.");
       return true;
@@ -2529,6 +3149,13 @@ export function AppProvider({ children }) {
     addTeacher,
     updateTeacher,
     deleteTeacher,
+    addCourse,
+    updateCourse,
+    deleteCourse,
+    assignCoursesToTeacher,
+    addHoraire,
+    updateHoraire,
+    deleteHoraire,
     addFrais,
     updateFrais,
     deleteFrais,

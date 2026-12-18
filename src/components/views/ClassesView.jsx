@@ -37,6 +37,7 @@ import {
   EmptyState,
   ConfirmDeleteModal,
 } from "../ui";
+import { findTeacherForUser } from "../../utils/teacherMatch";
 
 export function ClassesView() {
   const {
@@ -88,17 +89,24 @@ export function ClassesView() {
   const filteredClasses = useMemo(() => {
     let base = classes;
     if (currentUser?.role === "ENSEIGNANT") {
-      const teacherRecord = (data?.enseignants || []).find((t) => t.email === currentUser.email);
+      const teacherRecord = findTeacherForUser(data?.enseignants || [], currentUser);
       if (teacherRecord) {
         base = classes.filter(
           (c) =>
-            c.prof_id === teacherRecord.id ||
+            Number(c.prof_id) === Number(teacherRecord.id) ||
             (data?.cours || []).some(
               (cours) =>
-                cours.enseignant_id === teacherRecord.id &&
-                (cours.classe_id === c.id || !cours.classe_id)
+                Number(cours.enseignant_id) === Number(teacherRecord.id) &&
+                (Number(cours.classe_id) === Number(c.id) || !cours.classe_id)
+            ) ||
+            (data?.horaires || []).some(
+              (h) =>
+                Number(h.enseignant_id) === Number(teacherRecord.id) &&
+                Number(h.classe_id) === Number(c.id)
             )
         );
+      } else {
+        base = [];
       }
     }
 

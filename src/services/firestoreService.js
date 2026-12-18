@@ -22,6 +22,7 @@ const COLLECTION_NAMES = [
   "salles",
   "enseignants",
   "cours",
+  "horaires",
   "pointages",
   "incidents",
   "resultats",

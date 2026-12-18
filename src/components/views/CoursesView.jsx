@@ -1,45 +1,87 @@
 import React, { useState, useMemo } from "react";
 import { useApp } from "../../context/AppContext";
-import { Plus, ExternalLink } from "lucide-react";
+import { Plus, ExternalLink, Pencil, Trash2, Sparkles, BookOpen } from "lucide-react";
 import {
   PageHeader,
   Table,
   Button,
   Badge,
   Modal,
+  ConfirmDeleteModal,
   Input,
   Select,
   RequiredFieldsNotice,
 } from "../ui";
+import { findTeacherForUser, resolveClassSectionInfo } from "../../utils/teacherMatch";
+
+const EMPTY_COURSE = {
+  nom: "",
+  code: "",
+  classe_id: "",
+  cycle_id: "",
+  enseignant_id: "",
+  coefficient: 1,
+  volume_horaire: 2,
+  description: "",
+  syllabus_url: "",
+};
 
 export function CoursesView() {
-  const { data, setData, currentUser, showToast } = useApp();
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const [filterOption, setFilterOption] = useState("all");
-  const [newCourse, setNewCourse] = useState({
-    nom: "",
-    classe_id: "",
-    enseignant_id: "",
-    coefficient: 1,
-    volume_horaire: 1,
-    syllabus_url: "",
-  });
+  const {
+    data,
+    currentUser,
+    isSaving,
+    addCourse,
+    updateCourse,
+    deleteCourse,
+    showToast,
+  } = useApp();
 
-  const canAdd =
-    currentUser?.role === "ADMIN" ||
-    currentUser?.role === "PREFET" ||
-    currentUser?.role === "SECRETAIRE" ||
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCourseId, setEditingCourseId] = useState(null);
+  const [courseToDelete, setCourseToDelete] = useState(null);
+  const [search, setSearch] = useState("");
+  const [filterCycle, setFilterCycle] = useState("all");
+  const [filterClasse, setFilterClasse] = useState("all");
+  const [form, setForm] = useState(EMPTY_COURSE);
+
+  const classes = data?.classes || [];
+  const niveaux = data?.niveaux || [];
+  const cycles = data?.cycles || [];
+  const options = data?.options || [];
+  const enseignants = data?.enseignants || [];
+
+  const roleUpper = String(currentUser?.role || "").toUpperCase();
+  const canManage =
+    roleUpper === "ADMIN" ||
+    roleUpper === "DIRECTEUR" ||
+    roleUpper === "PREFET" ||
+    roleUpper === "SECRETAIRE" ||
     currentUser?.role_id === "admin";
+
+  const isTeacher = roleUpper === "ENSEIGNANT";
+
+  const sortedClasses = useMemo(() => {
+    return [...classes].sort((a, b) => {
+      const ca = Number(a.cycle_id || 99);
+      const cb = Number(b.cycle_id || 99);
+      if (ca !== cb) return ca - cb;
+      return String(a.nom || "").localeCompare(String(b.nom || ""));
+    });
+  }, [classes]);
+
+  const selectedClassSection = useMemo(
+    () => resolveClassSectionInfo(form.classe_id, classes, niveaux, cycles, options),
+    [form.classe_id, classes, niveaux, cycles, options]
+  );
 
   const displayedCours = useMemo(() => {
     let list = data?.cours || [];
-    if (currentUser?.role === "ENSEIGNANT") {
-      const teacherRecord = (data?.enseignants || []).find(
-        (t) => t.email === currentUser.email
-      );
+
+    if (isTeacher) {
+      const teacherRecord = findTeacherForUser(enseignants, currentUser);
       if (teacherRecord) {
-        list = list.filter((c) => c.enseignant_id === teacherRecord.id);
+        list = list.filter((c) => Number(c.enseignant_id) === Number(teacherRecord.id));
       } else {
         list = [];
       }
@@ -47,45 +89,147 @@ export function CoursesView() {
 
     return list.filter((course) => {
       const q = search.trim().toLowerCase();
-      const teacher = (data?.enseignants || []).find((t) => t.id === course.enseignant_id);
+      const teacher = enseignants.find((t) => Number(t.id) === Number(course.enseignant_id));
+      const classInfo = resolveClassSectionInfo(
+        course.classe_id,
+        classes,
+        niveaux,
+        cycles,
+        options
+      );
+      const courseCycleId = course.cycle_id || classInfo.cycle_id;
+      const sectionText = course.section || classInfo.sectionLabel || "";
+
       const matchSearch =
         !q ||
         `${course.nom || ""} ${course.code || ""} ${course.description || ""} ${
-          teacher ? `${teacher.nom} ${teacher.prenom}` : ""
-        }`
+          classInfo.cls?.nom || ""
+        } ${sectionText} ${teacher ? `${teacher.nom} ${teacher.prenom}` : ""}`
           .toLowerCase()
           .includes(q);
-      const matchOption =
-        filterOption === "all" || String(course.option_id) === String(filterOption);
-      return matchSearch && matchOption;
-    });
-  }, [data?.cours, data?.enseignants, currentUser, search, filterOption]);
 
-  const handleAddCourse = (e) => {
-    e.preventDefault();
-    if (!newCourse.nom.trim()) return;
-    setData((prev) => ({
-      ...prev,
-      cours: [
-        ...(prev.cours || []),
-        {
-          id: Math.max(...(prev.cours || []).map((c) => c.id), 0) + 1,
-          ...newCourse,
-          classe_id: newCourse.classe_id ? Number(newCourse.classe_id) : null,
-          enseignant_id: newCourse.enseignant_id ? Number(newCourse.enseignant_id) : null,
-        },
-      ],
-    }));
-    showToast("Cours ajouté avec succès", "success");
-    setIsAddModalOpen(false);
-    setNewCourse({
-      nom: "",
-      classe_id: "",
-      enseignant_id: "",
-      coefficient: 1,
-      volume_horaire: 1,
-      syllabus_url: "",
+      const matchCycle =
+        filterCycle === "all" || String(courseCycleId || "") === String(filterCycle);
+
+      const matchClasse =
+        filterClasse === "all" || String(course.classe_id || "") === String(filterClasse);
+
+      return matchSearch && matchCycle && matchClasse;
     });
+  }, [
+    data?.cours,
+    enseignants,
+    classes,
+    niveaux,
+    cycles,
+    options,
+    currentUser,
+    isTeacher,
+    search,
+    filterCycle,
+    filterClasse,
+  ]);
+
+  const handleOpenCreate = () => {
+    setEditingCourseId(null);
+    setForm(EMPTY_COURSE);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (course) => {
+    const classInfo = resolveClassSectionInfo(
+      course.classe_id,
+      classes,
+      niveaux,
+      cycles,
+      options
+    );
+    setEditingCourseId(course.id);
+    setForm({
+      nom: course.nom || "",
+      code: course.code || "",
+      classe_id: course.classe_id ? String(course.classe_id) : "",
+      cycle_id: course.cycle_id
+        ? String(course.cycle_id)
+        : classInfo.cycle_id
+        ? String(classInfo.cycle_id)
+        : "",
+      enseignant_id: course.enseignant_id ? String(course.enseignant_id) : "",
+      coefficient: course.coefficient || 1,
+      volume_horaire: course.volume_horaire || 2,
+      description: course.description || "",
+      syllabus_url: course.syllabus_url || "",
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleSelectClassInForm = (classeIdStr) => {
+    if (!classeIdStr) {
+      setForm((prev) => ({ ...prev, classe_id: "" }));
+      return;
+    }
+    const info = resolveClassSectionInfo(classeIdStr, classes, niveaux, cycles, options);
+    setForm((prev) => ({
+      ...prev,
+      classe_id: classeIdStr,
+      cycle_id: info.cycle_id ? String(info.cycle_id) : prev.cycle_id,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.nom.trim()) {
+      showToast("Veuillez saisir le nom du cours.", "error");
+      return;
+    }
+
+    const classInfo = resolveClassSectionInfo(
+      form.classe_id,
+      classes,
+      niveaux,
+      cycles,
+      options
+    );
+    const chosenCycle =
+      cycles.find((cy) => String(cy.id) === String(form.cycle_id)) || classInfo.cycle;
+
+    const payload = {
+      nom: form.nom.trim(),
+      code: form.code.trim() || undefined,
+      classe_id: form.classe_id ? Number(form.classe_id) : null,
+      cycle_id: classInfo.cycle_id
+        ? Number(classInfo.cycle_id)
+        : form.cycle_id
+        ? Number(form.cycle_id)
+        : null,
+      niveau_id: classInfo.niveau_id || null,
+      option_id: classInfo.option_id || null,
+      section:
+        classInfo.sectionLabel ||
+        chosenCycle?.nom ||
+        "Tronc commun",
+      enseignant_id: form.enseignant_id ? Number(form.enseignant_id) : null,
+      coefficient: Number(form.coefficient) || 1,
+      volume_horaire: Number(form.volume_horaire) || 1,
+      description: form.description.trim(),
+      syllabus_url: form.syllabus_url.trim(),
+    };
+
+    const result = editingCourseId
+      ? await updateCourse(editingCourseId, payload)
+      : await addCourse(payload);
+
+    if (result) {
+      setIsModalOpen(false);
+      setEditingCourseId(null);
+      setForm(EMPTY_COURSE);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!courseToDelete) return;
+    await deleteCourse(courseToDelete.id);
+    setCourseToDelete(null);
   };
 
   const columns = [
@@ -95,7 +239,7 @@ export function CoursesView() {
       sortable: true,
       render: (c) => (
         <span className="font-mono text-[13px] font-medium text-[var(--text-secondary)] tabular-nums">
-          {c.code || `CRS-${c.id}`}
+          {c.code || `CRS-${String(c.id).padStart(3, "0")}`}
         </span>
       ),
     },
@@ -113,26 +257,43 @@ export function CoursesView() {
       ),
     },
     {
-      key: "enseignant_id",
-      label: "Enseignant",
+      key: "classe_id",
+      label: "Classe",
       render: (c) => {
-        const teacher = (data?.enseignants || []).find((t) => t.id === c.enseignant_id);
+        const cls = classes.find((cl) => Number(cl.id) === Number(c.classe_id));
         return (
-          <span className="text-[var(--text-secondary)]">
-            {teacher ? `${teacher.nom} ${teacher.prenom}` : "Non assigné"}
+          <span className="text-[13px] font-medium text-[var(--text-primary)]">
+            {cls ? cls.nom : "Tronc commun"}
           </span>
         );
       },
     },
     {
-      key: "option_id",
-      label: "Option / Classe",
+      key: "section",
+      label: "Section / Catégorie",
       render: (c) => {
-        const option = (data?.options || []).find((o) => o.id === c.option_id);
-        const cls = (data?.classes || []).find((cl) => cl.id === c.classe_id);
+        const classInfo = resolveClassSectionInfo(
+          c.classe_id,
+          classes,
+          niveaux,
+          cycles,
+          options
+        );
+        const cycle = cycles.find(
+          (cy) => Number(cy.id) === Number(c.cycle_id || classInfo.cycle_id)
+        );
+        const label = c.section || cycle?.nom || classInfo.sectionLabel || "Générale";
+        return <Badge variant="neutral">{label}</Badge>;
+      },
+    },
+    {
+      key: "enseignant_id",
+      label: "Enseignant",
+      render: (c) => {
+        const teacher = enseignants.find((t) => Number(t.id) === Number(c.enseignant_id));
         return (
-          <span className="text-[13px] text-[var(--text-muted)]">
-            {option ? option.nom : cls ? cls.nom : "Tronc commun"}
+          <span className="text-[var(--text-secondary)]">
+            {teacher ? `${teacher.nom} ${teacher.prenom || ""}`.trim() : "Non assigné"}
           </span>
         );
       },
@@ -158,23 +319,35 @@ export function CoursesView() {
   ];
 
   const activeChips = [];
-  if (filterOption !== "all") {
-    const opt = (data?.options || []).find((o) => String(o.id) === String(filterOption));
+  if (filterCycle !== "all") {
+    const cy = cycles.find((x) => String(x.id) === String(filterCycle));
     activeChips.push({
-      key: "option",
-      label: `Option : ${opt?.nom || filterOption}`,
-      onRemove: () => setFilterOption("all"),
+      key: "cycle",
+      label: `Section : ${cy?.nom || filterCycle}`,
+      onRemove: () => setFilterCycle("all"),
+    });
+  }
+  if (filterClasse !== "all") {
+    const cl = classes.find((x) => String(x.id) === String(filterClasse));
+    activeChips.push({
+      key: "classe",
+      label: `Classe : ${cl?.nom || filterClasse}`,
+      onRemove: () => setFilterClasse("all"),
     });
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Programme des cours et matières"
-        subtitle="Syllabus officiels, pondérations et coefficients de délibération."
+        title={isTeacher ? "Mes cours attribués" : "Programme des cours et matières"}
+        subtitle={
+          isTeacher
+            ? "Matières, classes et sections qui vous sont assignées."
+            : "Assignez chaque cours à une classe et à sa section pédagogique automatiquement."
+        }
         action={
-          canAdd && (
-            <Button variant="primary" icon={Plus} onClick={() => setIsAddModalOpen(true)}>
+          canManage && (
+            <Button variant="primary" icon={Plus} onClick={handleOpenCreate}>
               Ajouter un cours
             </Button>
           )
@@ -186,136 +359,250 @@ export function CoursesView() {
         columns={columns}
         searchValue={search}
         onSearchChange={(e) => setSearch(e.target.value)}
-        searchPlaceholder="Rechercher un cours, code ou enseignant..."
+        searchPlaceholder="Rechercher un cours, classe, section ou enseignant..."
         filters={[
           {
-            key: "option",
-            label: "Option",
-            value: filterOption,
-            onChange: setFilterOption,
+            key: "cycle",
+            label: "Section / Catégorie",
+            value: filterCycle,
+            onChange: setFilterCycle,
             options: [
-              { value: "all", label: "Toutes les options" },
-              ...(data?.options || []).map((o) => ({ value: String(o.id), label: o.nom })),
+              { value: "all", label: "Toutes les sections" },
+              ...cycles.map((cy) => ({ value: String(cy.id), label: cy.nom })),
+            ],
+          },
+          {
+            key: "classe",
+            label: "Classe",
+            value: filterClasse,
+            onChange: setFilterClasse,
+            options: [
+              { value: "all", label: "Toutes les classes" },
+              ...sortedClasses.map((cl) => ({ value: String(cl.id), label: cl.nom })),
             ],
           },
         ]}
         activeFilterChips={activeChips}
         onResetFilters={() => {
           setSearch("");
-          setFilterOption("all");
+          setFilterCycle("all");
+          setFilterClasse("all");
         }}
         emptyTitle="Aucun cours disponible"
         emptyDescription={
-          search || filterOption !== "all"
+          search || filterCycle !== "all" || filterClasse !== "all"
             ? "Aucun cours ne correspond aux critères sélectionnés."
+            : isTeacher
+            ? "Aucun cours ne vous est encore attribué par la direction."
             : "Aucun cours n'est encore configuré dans le programme."
         }
         emptyAction={
-          canAdd &&
+          canManage &&
           !search && (
-            <Button variant="primary" icon={Plus} onClick={() => setIsAddModalOpen(true)}>
+            <Button variant="primary" icon={Plus} onClick={handleOpenCreate}>
               Ajouter un cours
             </Button>
           )
         }
-        rowActions={(course) =>
-          course.syllabus_url
-            ? [
-                {
-                  key: "syllabus",
-                  label: "Ouvrir le syllabus",
-                  icon: ExternalLink,
-                  onClick: () => window.open(course.syllabus_url, "_blank", "noopener"),
-                },
-              ]
-            : []
-        }
+        rowActions={(course) => {
+          const actions = [];
+          if (course.syllabus_url) {
+            actions.push({
+              key: "syllabus",
+              label: "Ouvrir le syllabus",
+              icon: ExternalLink,
+              onClick: () => window.open(course.syllabus_url, "_blank", "noopener"),
+            });
+          }
+          if (canManage) {
+            actions.push(
+              {
+                key: "edit",
+                label: "Modifier ce cours",
+                icon: Pencil,
+                onClick: () => handleOpenEdit(course),
+              },
+              {
+                key: "delete",
+                label: "Supprimer ce cours",
+                icon: Trash2,
+                destructive: true,
+                onClick: () => setCourseToDelete(course),
+              }
+            );
+          }
+          return actions;
+        }}
       />
 
       <Modal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        title="Ajouter un cours"
-        subtitle="Définissez la pondération et l'enseignant responsable."
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingCourseId ? "Modifier le cours" : "Ajouter un cours"}
+        subtitle="Sélectionnez la classe ; la section pédagogique est attribuée automatiquement."
         size="md"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setIsAddModalOpen(false)}>
+            <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
               Annuler
             </Button>
-            <Button type="submit" form="course-create-form" variant="primary">
-              Créer le cours
+            <Button
+              type="submit"
+              form="course-form"
+              variant="primary"
+              loading={isSaving}
+              disabled={isSaving}
+            >
+              {editingCourseId ? "Enregistrer les modifications" : "Créer le cours"}
             </Button>
           </>
         }
       >
-        <form id="course-create-form" onSubmit={handleAddCourse} className="space-y-4">
+        <form id="course-form" onSubmit={handleSubmit} className="space-y-4">
           <RequiredFieldsNotice />
 
-          <Input
-            label="Nom du cours"
-            required
-            value={newCourse.nom}
-            onChange={(e) => setNewCourse({ ...newCourse, nom: e.target.value })}
-            placeholder="Ex : Mathématiques, Histoire..."
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Input
-              label="Pondération / Coefficient"
-              type="number"
-              min="1"
+              label="Nom du cours"
               required
-              value={newCourse.coefficient}
-              onChange={(e) =>
-                setNewCourse({ ...newCourse, coefficient: Number(e.target.value) })
-              }
+              value={form.nom}
+              onChange={(e) => setForm({ ...form, nom: e.target.value })}
+              placeholder="Ex : Mathématiques, Français..."
+              containerClassName="sm:col-span-2"
             />
             <Input
-              label="Heures (volume horaire)"
-              type="number"
-              min="1"
-              required
-              value={newCourse.volume_horaire}
-              onChange={(e) =>
-                setNewCourse({ ...newCourse, volume_horaire: Number(e.target.value) })
-              }
+              label="Code (optionnel)"
+              value={form.code}
+              onChange={(e) => setForm({ ...form, code: e.target.value })}
+              placeholder="Ex : MATH-7"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Select
-              label="Classe"
-              value={newCourse.classe_id}
-              onChange={(e) => setNewCourse({ ...newCourse, classe_id: e.target.value })}
+              label="Classe disponible"
+              value={form.classe_id}
+              onChange={(e) => handleSelectClassInForm(e.target.value)}
               options={[
-                { value: "", label: "Tronc commun (toutes classes)" },
-                ...(data?.classes || []).map((c) => ({ value: String(c.id), label: c.nom })),
+                { value: "", label: "Tronc commun (choisir section manuellement)" },
+                ...sortedClasses.map((c) => {
+                  const info = resolveClassSectionInfo(
+                    c.id,
+                    classes,
+                    niveaux,
+                    cycles,
+                    options
+                  );
+                  return {
+                    value: String(c.id),
+                    label: `${c.nom} (${info.sectionLabel})`,
+                  };
+                }),
               ]}
             />
+
             <Select
-              label="Enseignant"
-              value={newCourse.enseignant_id}
-              onChange={(e) => setNewCourse({ ...newCourse, enseignant_id: e.target.value })}
+              label="Catégorie / Section"
+              value={
+                selectedClassSection.cycle_id
+                  ? String(selectedClassSection.cycle_id)
+                  : form.cycle_id
+              }
+              disabled={Boolean(form.classe_id && selectedClassSection.cycle_id)}
+              onChange={(e) => setForm({ ...form, cycle_id: e.target.value })}
+              options={[
+                { value: "", label: "Sélectionner une section..." },
+                ...cycles.map((cy) => ({ value: String(cy.id), label: cy.nom })),
+              ]}
+            />
+          </div>
+
+          {form.classe_id ? (
+            <div className="p-3 rounded-[6px] bg-[var(--brand-tint)] border border-[var(--brand-border)] flex items-center gap-2.5 text-[13px] text-[var(--text-primary)]">
+              <Sparkles className="w-[18px] h-[18px] text-[var(--brand-text)] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <div>
+                Section attribuée automatiquement :{" "}
+                <strong className="font-semibold text-[var(--brand-text)]">
+                  {selectedClassSection.sectionLabel}
+                </strong>
+                {selectedClassSection.niveau?.nom && (
+                  <span className="text-[var(--text-muted)]">
+                    {" "}
+                    · {selectedClassSection.niveau.nom}
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : classes.length === 0 ? (
+            <div className="p-3 rounded-[6px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
+              <BookOpen className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>
+                Aucune classe créée pour le moment. Créez vos classes dans « Classes et salles » pour les lier directement ici.
+              </span>
+            </div>
+          ) : null}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Input
+              label="Pondération / Coeff."
+              type="number"
+              min="1"
+              required
+              value={form.coefficient}
+              onChange={(e) =>
+                setForm({ ...form, coefficient: Number(e.target.value) })
+              }
+            />
+            <Input
+              label="Heures / semaine"
+              type="number"
+              min="1"
+              required
+              value={form.volume_horaire}
+              onChange={(e) =>
+                setForm({ ...form, volume_horaire: Number(e.target.value) })
+              }
+            />
+            <Select
+              label="Enseignant responsable"
+              value={form.enseignant_id}
+              onChange={(e) => setForm({ ...form, enseignant_id: e.target.value })}
               options={[
                 { value: "", label: "Non attribué" },
-                ...(data?.enseignants || []).map((t) => ({
+                ...enseignants.map((t) => ({
                   value: String(t.id),
-                  label: `${t.nom} ${t.prenom}`,
+                  label: `${t.nom} ${t.prenom || ""}`.trim(),
                 })),
               ]}
             />
           </div>
 
           <Input
+            label="Description (optionnel)"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="Ex : Programme officiel EPSP 7ème année de base"
+          />
+
+          <Input
             label="Lien syllabus (optionnel)"
             type="url"
-            value={newCourse.syllabus_url}
-            onChange={(e) => setNewCourse({ ...newCourse, syllabus_url: e.target.value })}
+            value={form.syllabus_url}
+            onChange={(e) => setForm({ ...form, syllabus_url: e.target.value })}
             placeholder="https://..."
           />
         </form>
       </Modal>
+
+      <ConfirmDeleteModal
+        isOpen={Boolean(courseToDelete)}
+        onClose={() => setCourseToDelete(null)}
+        onConfirm={handleConfirmDelete}
+        isLoading={isSaving}
+        title="Supprimer le cours"
+        objectName={courseToDelete?.nom || ""}
+        description="Ce cours sera retiré du programme scolaire."
+      />
     </div>
   );
 }

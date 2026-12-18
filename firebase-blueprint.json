@@ -170,9 +170,31 @@
       "properties": {
         "id": { "type": "number" },
         "nom": { "type": "string", "maxLength": 140 },
-        "coefficient": { "type": "number" }
+        "coefficient": { "type": "number" },
+        "classe_id": { "type": "number" },
+        "niveau_id": { "type": "number" },
+        "cycle_id": { "type": "number" },
+        "section": { "type": "string", "maxLength": 120 },
+        "enseignant_id": { "type": "number" }
       },
       "required": ["id", "nom"]
+    },
+    "Horaire": {
+      "title": "Horaire",
+      "description": "Créneau hebdomadaire d'emploi du temps (classe, cours, enseignant, salle, jour et heures)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number" },
+        "classe_id": { "type": "number" },
+        "cours_id": { "type": "number" },
+        "enseignant_id": { "type": "number" },
+        "salle_id": { "type": "number" },
+        "jour": { "type": "string", "maxLength": 30 },
+        "heure_debut": { "type": "string", "maxLength": 20 },
+        "heure_fin": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "classe_id", "cours_id", "jour", "heure_debut", "heure_fin"]
     },
     "Pointage": {
       "title": "Pointage",
@@ -275,6 +297,10 @@
     "/cours/{coursId}": {
       "schema": { "$ref": "#/entities/Cours" },
       "description": "Cours et matières"
+    },
+    "/horaires/{horaireId}": {
+      "schema": { "$ref": "#/entities/Horaire" },
+      "description": "Emplois du temps hebdomadaires"
     },
     "/pointages/{pointageId}": {
       "schema": { "$ref": "#/entities/Pointage" },

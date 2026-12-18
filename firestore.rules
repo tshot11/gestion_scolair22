@@ -275,6 +275,13 @@ service cloud.firestore {
       allow delete: if isValidId(coursId);
     }
 
+    match /horaires/{horaireId} {
+      allow get: if isValidId(horaireId);
+      allow list: if resource.data is map;
+      allow create, update: if isValidId(horaireId) && isValidGenericRecord(incoming());
+      allow delete: if isValidId(horaireId);
+    }
+
     match /incidents/{incidentId} {
       allow get: if isValidId(incidentId);
       allow list: if resource.data is map;
