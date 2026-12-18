@@ -460,7 +460,7 @@ export function DashboardView() {
       </Card>
 
       {/* Detail Toggle (everything else hidden behind click) */}
-      <div className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
         <p className="text-[13px] text-[var(--text-muted)]">
           Graphiques financiers, raccourcis d&apos;administration et activité récente
         </p>
@@ -470,6 +470,7 @@ export function DashboardView() {
           icon={showDetails ? ChevronUp : ChevronDown}
           onClick={() => setShowDetails((prev) => !prev)}
           aria-expanded={showDetails}
+          className="self-start sm:self-auto shrink-0"
         >
           {showDetails ? "Masquer le détail" : "Voir le détail"}
         </Button>

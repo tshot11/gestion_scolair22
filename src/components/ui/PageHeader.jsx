@@ -39,11 +39,11 @@ export function PageHeader({
             </Button>
           )}
           <div className="min-w-0">
-            <h1 className="text-[24px] font-semibold text-[var(--text-primary)] leading-[1.2] tracking-[-0.01em] truncate">
+            <h1 className="text-[20px] sm:text-[24px] font-semibold text-[var(--text-primary)] leading-[1.2] tracking-[-0.01em] break-words">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-[14px] text-[var(--text-muted)] mt-1 leading-[1.5]">
+              <p className="text-[13px] sm:text-[14px] text-[var(--text-muted)] mt-1 leading-[1.5]">
                 {subtitle}
               </p>
             )}
@@ -52,7 +52,7 @@ export function PageHeader({
       </div>
 
       {action && (
-        <div className="flex items-center gap-2 flex-wrap shrink-0">{action}</div>
+        <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto sm:shrink-0">{action}</div>
       )}
     </div>
   );

@@ -124,7 +124,7 @@ export function AttendanceView() {
                   value: String(c.id),
                   label: `${c.nom} ${c.prenom}`,
                 }))}
-                containerClassName="w-56"
+                containerClassName="w-full sm:w-56"
               />
             )
           }
@@ -211,7 +211,7 @@ export function AttendanceView() {
 
             return (
               <div key={eleve.id} className="md:col-span-6 lg:col-span-4">
-                <Card className="h-full p-4 flex items-center justify-between gap-3">
+                <Card className="h-full p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-full bg-[var(--bg-muted)] border border-[var(--border-hairline)] text-[var(--text-secondary)] text-[13px] font-semibold flex items-center justify-center shrink-0">
                       {getInitials(eleve.prenom, eleve.nom)}
@@ -231,7 +231,7 @@ export function AttendanceView() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center justify-end gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => togglePointage && togglePointage(eleve.id, "present")}

@@ -77,7 +77,7 @@ export const Input = React.forwardRef(function Input(
           required={required}
           aria-invalid={error ? "true" : undefined}
           aria-describedby={error || helperText ? feedbackId : undefined}
-          className={`w-full h-10 bg-[var(--bg-input)] border rounded-[6px] text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed ${
+          className={`w-full h-10 bg-[var(--bg-input)] border rounded-[6px] text-[16px] sm:text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed ${
             error
               ? "border-[var(--status-error-icon)] focus:border-[var(--status-error-icon)] focus:ring-[var(--status-error-bg)]"
               : "border-[var(--border-hairline)] hover:border-[var(--border-strong)]"
@@ -167,7 +167,7 @@ export const Select = React.forwardRef(function Select(
         required={required}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={error || helperText ? feedbackId : undefined}
-        className={`w-full h-10 bg-[var(--bg-input)] border rounded-[6px] px-3 text-[14px] text-[var(--text-primary)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed ${
+        className={`w-full h-10 bg-[var(--bg-input)] border rounded-[6px] px-3 text-[16px] sm:text-[14px] text-[var(--text-primary)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed ${
           error
             ? "border-[var(--status-error-icon)] focus:border-[var(--status-error-icon)] focus:ring-[var(--status-error-bg)]"
             : "border-[var(--border-hairline)] hover:border-[var(--border-strong)]"
@@ -215,7 +215,7 @@ export const Textarea = React.forwardRef(function Textarea(
         required={required}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={error || helperText ? feedbackId : undefined}
-        className={`w-full bg-[var(--bg-input)] border rounded-[6px] px-3 py-2.5 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] ${
+        className={`w-full bg-[var(--bg-input)] border rounded-[6px] px-3 py-2.5 text-[16px] sm:text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--brand-ring)] focus:border-[var(--brand-primary)] disabled:bg-[var(--bg-subtle)] disabled:text-[var(--text-muted)] ${
           error
             ? "border-[var(--status-error-icon)] focus:border-[var(--status-error-icon)] focus:ring-[var(--status-error-bg)]"
             : "border-[var(--border-hairline)] hover:border-[var(--border-strong)]"

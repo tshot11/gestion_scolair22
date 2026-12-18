@@ -29,7 +29,7 @@ export function Card({ children, className = "", noPadding = false, animate = tr
 
 export function CardHeader({ title, subtitle, action, className = "" }) {
   return (
-    <div className={`flex items-start justify-between gap-4 mb-4 ${className}`}>
+    <div className={`flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 sm:gap-4 mb-4 ${className}`}>
       <div className="min-w-0">
         {title && (
           <h3 className="text-[14px] font-semibold text-[var(--text-primary)] leading-[1.2]">

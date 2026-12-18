@@ -49,7 +49,7 @@ export function BulletinView() {
                   setCurrentStudentId(id);
                   setSelectedEleveId(id);
                 }}
-                containerClassName="w-64"
+                containerClassName="w-full sm:w-64"
               >
                 {validStudents.map((e) => (
                   <option key={e.id} value={e.id}>
@@ -65,7 +65,7 @@ export function BulletinView() {
         />
       </div>
 
-      <div className="bg-[var(--bg-surface)] print:bg-white border border-[var(--border-hairline)] print:border-slate-300 rounded-[8px] print:rounded-none p-6 sm:p-8 text-[var(--text-primary)] print:text-black relative overflow-hidden bulletin-page">
+      <div className="bg-[var(--bg-surface)] print:bg-white border border-[var(--border-hairline)] print:border-slate-300 rounded-[8px] print:rounded-none p-4 sm:p-8 text-[var(--text-primary)] print:text-black relative overflow-hidden bulletin-page">
         {/* National Header */}
         <div className="text-center border-b-2 border-[var(--border-hairline)] print:border-slate-300 pb-5 mb-5 space-y-1">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] print:text-slate-700">

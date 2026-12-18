@@ -59,7 +59,7 @@ export function ReceiptView() {
         </Button>
       </div>
 
-      <div className="bg-[var(--bg-surface)] print:bg-white border border-[var(--border-hairline)] print:border-slate-300 rounded-[8px] print:rounded-none p-6 sm:p-8 text-[var(--text-primary)] print:text-black relative overflow-hidden bulletin-page">
+      <div className="bg-[var(--bg-surface)] print:bg-white border border-[var(--border-hairline)] print:border-slate-300 rounded-[8px] print:rounded-none p-4 sm:p-8 text-[var(--text-primary)] print:text-black relative overflow-hidden bulletin-page">
         <div className="text-center border-b-2 border-[var(--border-hairline)] print:border-slate-300 pb-5 mb-6 space-y-1">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] print:text-slate-700">
             RÉPUBLIQUE DÉMOCRATIQUE DU CONGO
@@ -152,7 +152,7 @@ export function ReceiptView() {
           </div>
         </div>
 
-        <div className="border border-[var(--border-hairline)] print:border-slate-300 rounded-none overflow-hidden mb-6">
+        <div className="border border-[var(--border-hairline)] print:border-slate-300 rounded-none overflow-x-auto mb-6">
           <table className="w-full text-left text-[13px] border-collapse">
             <thead className="bg-[var(--bg-subtle)] print:bg-slate-100 text-[var(--text-secondary)] print:text-slate-800 font-semibold border-b border-[var(--border-hairline)] print:border-slate-300">
               <tr>

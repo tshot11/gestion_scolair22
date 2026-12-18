@@ -55,14 +55,14 @@ export function MobileHeader({ onOpenMenu }) {
     : "";
 
   return (
-    <header className="lg:hidden sticky top-0 z-40 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] px-4 sm:px-6 py-2.5 w-full max-w-full no-print">
+    <header className="lg:hidden sticky top-0 z-40 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] px-3 sm:px-4 py-2 w-full max-w-full no-print">
       <div className="flex items-center justify-between gap-2 min-h-[44px]">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
           <button
             type="button"
             onClick={onOpenMenu}
             aria-label="Ouvrir le menu de navigation"
-            className="w-11 h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-primary)] shrink-0 cursor-pointer"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-primary)] shrink-0 cursor-pointer"
           >
             <Menu className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -72,7 +72,7 @@ export function MobileHeader({ onOpenMenu }) {
               type="button"
               onClick={goBack}
               aria-label="Retour"
-              className="w-11 h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-primary)] shrink-0 cursor-pointer"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-primary)] shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -83,15 +83,17 @@ export function MobileHeader({ onOpenMenu }) {
               <img
                 src={data.ecoleConfig.logo}
                 alt="Logo"
-                className="w-7 h-7 rounded-[6px] object-contain border border-[var(--border-hairline)] bg-[var(--bg-surface)] shrink-0"
+                className={`${canGoBack ? "hidden sm:block" : "block"} w-7 h-7 rounded-[6px] object-contain border border-[var(--border-hairline)] bg-[var(--bg-surface)] shrink-0`}
               />
             ) : (
-              <div className="w-7 h-7 rounded-[6px] bg-[var(--brand-tint)] border border-[var(--brand-border)] text-[var(--brand-text)] flex items-center justify-center shrink-0">
+              <div
+                className={`${canGoBack ? "hidden sm:flex" : "flex"} w-7 h-7 rounded-[6px] bg-[var(--brand-tint)] border border-[var(--brand-border)] text-[var(--brand-text)] items-center justify-center shrink-0`}
+              >
                 <School className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
               </div>
             )}
-            <div className="min-w-0">
-              <div className="text-[15px] font-semibold text-[var(--text-primary)] truncate leading-tight">
+            <div className="min-w-0 flex-1">
+              <div className="text-[14px] sm:text-[15px] font-semibold text-[var(--text-primary)] truncate leading-tight">
                 {title}
               </div>
               {userName && (
@@ -103,14 +105,14 @@ export function MobileHeader({ onOpenMenu }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <ThemeToggle size="mobile" />
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <ThemeToggle className="w-10 h-10 sm:w-11 sm:h-11" />
           {!isParentOrStudent && (
             <button
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
               aria-label="Recherche globale"
-              className="w-11 h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
             >
               <Search className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -119,11 +121,11 @@ export function MobileHeader({ onOpenMenu }) {
             type="button"
             onClick={() => setCurrentView("communication")}
             aria-label="Notifications et messagerie"
-            className="relative w-11 h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
+            className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:bg-[var(--bg-hover)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
           >
             <Bell className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             {stats.unread_notifications > 0 && (
-              <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-[var(--status-error-solid)] rounded-full ring-2 ring-[var(--bg-surface)]" />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-[var(--status-error-solid)] rounded-full ring-2 ring-[var(--bg-surface)]" />
             )}
           </button>
         </div>
